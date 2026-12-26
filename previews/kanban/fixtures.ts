@@ -106,6 +106,12 @@ export function pick<T>(list: T[], i: number) {
   return value;
 }
 export type RecordItem = {
+  ownerId?: string | null;
+  companyId?: string;
+  participants?: string[];
+  contacts?: string[];
+  revision?: number;
+
   id: string;
   title: string;
   stage: string;

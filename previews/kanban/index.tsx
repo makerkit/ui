@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Columns3, Layers, Moon, RotateCcw, Search, Sun, Users } from "lucide-react";
 import { KanbanBoard, type KanbanMove, type KanbanColumn, type MoveResult } from "@kit/kanban";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@kit/ui/select";
 import { Button } from "@kit/ui/button";
 import { Candidate, Deal, Issue } from "./cards";
 import {
@@ -15,7 +16,7 @@ import {
   type View,
 } from "./fixtures";
 
-const views: View[] = ["Pipeline", "Delivery", "Recruiting"];
+export const views: View[] = ["Pipeline", "Delivery", "Recruiting"];
 const dots = [
   "bg-slate-400",
   "bg-sky-500",
@@ -33,7 +34,11 @@ const boards = {
 const money = (value: number) => "$" + value.toLocaleString("en-US");
 
 export default function Playground() {
-  const [view, setView] = useState<View>("Pipeline");
+  return <BoardPreview />;
+}
+
+export function BoardPreview({ story }: { story?: View }) {
+  const [view, setView] = useState<View>(story ?? "Pipeline");
   const [scenario, setScenario] = useState("Default");
   const [dark, setDark] = useState(false);
   const [reset, setReset] = useState(0);
@@ -44,7 +49,8 @@ export default function Playground() {
   return (
     <main
       className={
-        "flex h-dvh flex-col gap-5 bg-background text-foreground " +
+        "flex flex-col gap-5 bg-background text-foreground " +
+        (story ? "h-full " : "h-dvh ") +
         (scenario === "Mobile" ? "mx-auto max-w-[390px]" : "")
       }
       style={
@@ -57,41 +63,52 @@ export default function Playground() {
         className="flex flex-wrap items-center gap-2 border-b px-4 py-3 md:px-7"
         aria-label="Examples"
       >
-        <div className="me-4 hidden items-center gap-2 text-sm font-semibold tracking-tight md:flex">
-          <span className="grid size-7 place-items-center rounded-md bg-primary text-primary-foreground">
-            <Columns3 size={17} />
-          </span>
-          MakerKit <span className="font-normal text-muted-foreground">/ Kanban</span>
-        </div>
-        <div className="flex gap-1 rounded-lg bg-muted p-1">
-          {views.map((name, i) => {
-            const Icon = pick([Layers, Columns3, Users], i);
-            return (
-              <button
-                key={name}
-                aria-pressed={view === name}
-                onClick={() => setView(name)}
-                className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-foreground/80 hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs sm:px-3"
-              >
-                <Icon size={14} />
-                {name}
-              </button>
-            );
-          })}
-        </div>
-        <select
-          aria-label="Scenario"
-          className={input + " ms-auto"}
+        {!story && (
+          <>
+            {" "}
+            <div className="me-4 hidden items-center gap-2 text-sm font-semibold tracking-tight md:flex">
+              <span className="grid size-7 place-items-center rounded-md bg-primary text-primary-foreground">
+                <Columns3 size={17} />
+              </span>
+              MakerKit <span className="font-normal text-muted-foreground">/ Kanban</span>
+            </div>
+            <div className="flex gap-1 rounded-lg bg-muted p-1">
+              {views.map((name, i) => {
+                const Icon = pick([Layers, Columns3, Users], i);
+                return (
+                  <button
+                    key={name}
+                    aria-pressed={view === name}
+                    onClick={() => setView(name)}
+                    className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-foreground/80 hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs sm:px-3"
+                  >
+                    <Icon size={14} />
+                    {name}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+        <Select
           value={scenario}
-          onChange={(event) => {
-            setScenario(event.target.value);
-            if (event.target.value === "Midnight") setDark(true);
+          onValueChange={(value) => {
+            if (value === null) return;
+            setScenario(value);
+            if (value === "Midnight") setDark(true);
           }}
         >
-          {scenarios.map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
+          <SelectTrigger aria-label="Scenario" className="ms-auto w-48 min-h-9">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false}>
+            {scenarios.map((name) => (
+              <SelectItem key={name} value={name}>
+                {name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Button
           aria-label="Reset example"
           variant="ghost"
@@ -127,6 +144,7 @@ function Example({ view, scenario }: { view: View; scenario: string }) {
       (row) => scenario !== "Empty column" || row.stage !== stages[1],
     ),
   );
+  const allOwners = view === "Recruiting" ? "All recruiters" : "All owners";
   const [owner, setOwner] = useState("");
   const [query, setQuery] = useState("");
   const [limits, setLimits] = useState<Record<string, number>>({});
@@ -224,17 +242,25 @@ function Example({ view, scenario }: { view: View; scenario: string }) {
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-        <select
-          aria-label="Owner"
-          className={input}
-          value={owner}
-          onChange={(event) => setOwner(event.target.value)}
+        <Select
+          value={owner || allOwners}
+          onValueChange={(value) => setOwner(value === allOwners ? "" : (value ?? ""))}
         >
-          <option value="">All {view === "Recruiting" ? "recruiters" : "owners"}</option>
-          {owners.map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
+          <SelectTrigger
+            aria-label={view === "Recruiting" ? "Recruiter" : "Owner"}
+            className="min-h-9 w-36"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false} align="end">
+            <SelectItem value={allOwners}>{allOwners}</SelectItem>
+            {owners.map((name) => (
+              <SelectItem key={name} value={name}>
+                {name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       {scenario === "Keyboard" && (
         <p>Tab to a move handle. Press Enter to choose a stage and position.</p>

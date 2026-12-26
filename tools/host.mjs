@@ -1,13 +1,104 @@
+import { mountExplorer } from "./explorer.mjs";
+import { components, selected, optimizerEntries } from "./component.mjs";
 import fs from "node:fs";
 import { resolve } from "node:path";
 import { randomBytes } from "node:crypto";
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
 import { snapshot, run, write, json, root } from "./shared.mjs";
-export function mount(cwd, name) {
+export function previewRoot(cwd, name) {
+  return cwd + "/apps/web" + (name.startsWith("tanstack-") ? "/src" : "") + "/components";
+}
+
+export function generateStart(cwd, name) {
+  if (!name.startsWith("tanstack-")) return;
+  if (name === "tanstack-prisma")
+    run(cwd, "pnpm", ["--filter", "@kit/database", "prisma:generate"]);
+  run(cwd + "/apps/web", "pnpm", ["generate-routes"]);
+}
+
+// Each partial preview declares its own dependencies. Watch precisely the
+// same files that were copied when the host was mounted.
+function previewFiles(entry, list) {
+  if (list.length === 1 && entry.standalone) return { [entry.standalone]: "index.tsx" };
+  if (entry.withoutTable && !list.some((e) => e.id === "data-table")) {
+    return Object.fromEntries(
+      entry.withoutTable.map((file) => [file, file === "start.tsx" ? "index.tsx" : file]),
+    );
+  }
+}
+export function mount(cwd, name, list = selected(undefined, name)) {
   const web = cwd + "/apps/web";
-  const page =
-    web + (name.startsWith("void") ? "/pages/kanban.tsx" : "/app/[locale]/kanban/page.tsx");
+  if (list.some((e) => e.id === "filters") && list.some((e) => e.id === "data-table")) {
+    const body = `try {return Response.json(directory(url))}catch{return Response.json({error:"Invalid directory request"},{status:400})}`;
+    if (name.startsWith("next"))
+      write(
+        web + "/app/api/filter-demo/route.ts",
+        `import {directory} from "../../../components/filters-preview/service"
+export function GET(request:Request){ const url=request.url; ${body} }`,
+      );
+    else
+      write(
+        web + "/routes/api/filter-demo.ts",
+        `import {defineHandler} from "void"
+import {directory} from "../../components/filters-preview/service"
+export const GET=defineHandler(c=>{const url=c.req.url; ${body} })`,
+      );
+  }
+  for (const entry of list) {
+    const dest = previewRoot(cwd, name) + "/" + entry.id + "-preview";
+    const files = previewFiles(entry, list);
+    if (!files && entry.previewHandler) {
+      const { path, module, handler } = entry.previewHandler;
+      const source = "components/" + entry.id + "-preview/" + module;
+      if (name.startsWith("next"))
+        write(
+          web + "/app/api/" + path + "/route.ts",
+          `export {${handler} as GET,${handler} as POST} from "../../../${source}"`,
+        );
+      else if (name.startsWith("void"))
+        write(
+          web + "/routes/api/" + path + ".ts",
+          `import {defineHandler} from "void"
+import {${handler}} from "../../${source}"
+export const GET=defineHandler(c=>${handler}(c.req.raw))
+export const POST=defineHandler(c=>${handler}(c.req.raw))`,
+        );
+    }
+    if (files) {
+      for (const [from, to] of Object.entries(files))
+        fs.cpSync(entry.preview + "/" + from, dest + "/" + to);
+    } else fs.cpSync(entry.preview, dest, { recursive: true });
+    if (name.startsWith("tanstack-")) {
+      write(
+        web + "/src/routes/" + entry.id + ".tsx",
+        `import { createFileRoute } from '@tanstack/react-router';
+import Playground from '../components/${entry.id}-preview';
+
+export const Route = createFileRoute('/${entry.id}')({ component: Playground });
+`,
+      );
+    } else {
+      const prefix = name.startsWith("void") ? "../" : "../../../";
+      const route = name.startsWith("void")
+        ? "/pages/" + entry.id + ".tsx"
+        : "/app/[locale]/" + entry.id + "/page.tsx";
+      write(
+        web + route,
+        "export {default} from '" + prefix + "components/" + entry.id + "-preview'\n",
+      );
+    }
+  }
+  if (name.startsWith("tanstack-")) {
+    if (!fs.existsSync(web + "/.env") && fs.existsSync(web + "/.env.template")) {
+      const template = fs.readFileSync(web + "/.env.template", "utf8");
+      write(
+        web + "/.env",
+        template + "\nBETTER_AUTH_SECRET=" + randomBytes(32).toString("hex") + "\n",
+      );
+    }
+    return;
+  }
   if (name.startsWith("void") && !fs.existsSync(web + "/.env"))
     write(
       web + "/.env",
@@ -15,18 +106,11 @@ export function mount(cwd, name) {
         randomBytes(32).toString("hex") +
         "\n",
     );
-  write(
-    page,
-    "export { default } from '" +
-      (name.startsWith("void") ? "../" : "../../../") +
-      "components/kanban-preview'\n",
-  );
-  fs.cpSync("previews/kanban", web + "/components/kanban-preview", { recursive: true });
 }
 export async function database(cwd, name, port) {
   if (name !== "void-internal-tools") return () => {};
-  const { derivedPort } = await import(cwd + "/tooling/dev-db/src/ports.mjs");
-  const dbPort = derivedPort(cwd, "database");
+  const { choosePorts } = await import(cwd + "/tooling/dev-db/src/ports.mjs");
+  const { database: dbPort } = await choosePorts({ root: cwd });
   write(
     cwd + "/apps/web/.env",
     `SITE_URL=http://localhost:${port}\nPRODUCT_NAME=Studio\nDATABASE_URL=postgresql://postgres:postgres@127.0.0.1:${dbPort}/postgres\n`,
@@ -56,7 +140,13 @@ export function serve(cwd, name, port) {
       "exec",
       ...(next
         ? ["next", "dev", "-H", "localhost"]
-        : ["vp", "dev", "--host", "127.0.0.1", "--strictPort"]),
+        : [
+            name.startsWith("tanstack-") ? "vite" : "vp",
+            "dev",
+            "--host",
+            "127.0.0.1",
+            "--strictPort",
+          ]),
       "--port",
       String(port),
     ],
@@ -71,7 +161,7 @@ export function serve(cwd, name, port) {
     if (process.argv[2] === "dev") process.exit(code ?? 1);
   });
   const stop = () => {
-    if (child.exitCode === null)
+    if (child.exitCode === null && child.pid !== undefined)
       try {
         process.kill(-child.pid, "SIGTERM");
       } catch {}
@@ -82,44 +172,112 @@ export function serve(cwd, name, port) {
   return stop;
 }
 if (process.argv[1] === resolve(import.meta.filename)) {
-  const name = process.argv[process.argv.indexOf("--host") + 1];
-  if (!name?.match(/^(next-|void-)/))
-    throw Error("Pass --host next-supabase or --host void-cloudflare");
-  const cwd = snapshot(name);
-  if (name.startsWith("void")) run(cwd, "node", [root + "/tools/void.cjs"]);
-  const pkg = cwd + "/packages/kanban";
+  const name = process.argv.includes("--host")
+    ? process.argv[process.argv.indexOf("--host") + 1]
+    : "next-supabase";
+  if (!name?.match(/^(next-|void-|tanstack-)/))
+    throw Error("Pass a supported kit with --host, for example tanstack-supabase");
+  const ids = process.argv.flatMap((arg, i) => {
+    if (arg !== "--component") return [];
+    const id = process.argv[i + 1];
+    if (!id || id.startsWith("-")) throw Error("Pass a component ID after --component");
+    return [id];
+  });
+  const requested = new Set(ids.map((id) => selected(id, name)[0].id));
+  const list = selected(undefined, name).filter(
+    (entry) => !requested.size || requested.has(entry.id),
+  );
+  const folder = requested.size ? [name, ...requested].join("-") : name;
+  const cwd = snapshot(name, process.env.HOST_FOLDER ?? folder);
   const web = cwd + "/apps/web/package.json";
-  function sync() {
-    fs.cpSync("components/kanban/src", pkg + "/src", { recursive: true });
-    mount(cwd, name);
-  }
-  sync();
-  fs.copyFileSync("components/kanban/package.json", pkg + "/package.json");
   const app = json(web);
-  app.dependencies["@kit/kanban"] = "workspace:*";
+  /** @type {Array<[string,string,(Record<string,string>|undefined)?]>} */
+  const watch = [];
+  // Standalone Properties uses the same workspace package without mounting its demo.
+  const packages = [...list];
+  if (list.some((e) => e.id === "properties") && !list.some((e) => e.id === "money-input")) {
+    packages.push(selected("money-input", name)[0]);
+  }
+  for (const entry of packages) {
+    const entries = optimizerEntries(
+      name === "void-internal-tools" ? "internal-tools" : name,
+      entry,
+    );
+    if (entries.length) run(cwd, "node", [root + "/tools/void.cjs", ...entries]);
+    const pkg = cwd + "/" + entry.destination;
+    fs.cpSync(entry.source + "/src", pkg + "/src", { recursive: true });
+    fs.copyFileSync(entry.source + "/package.json", pkg + "/package.json");
+    watch.push([entry.source + "/src", pkg + "/src"]);
+    if (!list.includes(entry)) continue;
+    app.dependencies[entry.packageName] = "workspace:*";
+    watch.push([
+      entry.preview,
+      previewRoot(cwd, name) + "/" + entry.id + "-preview",
+      previewFiles(entry, list),
+    ]);
+  }
+  mount(cwd, name, list);
   write(web, app);
   run(cwd, "pnpm", ["install", "--no-frozen-lockfile", "--prefer-offline"]);
+  if (process.argv[2] === "dev" || process.argv.includes("--explorer")) {
+    watch.push(mountExplorer(cwd, name, list, previewRoot(cwd, name)));
+  }
+  generateStart(cwd, name);
   const require = createRequire(web);
   const paths = Object.fromEntries(
-    ["button"].map((key) => ["@kit/ui/" + key, [require.resolve("@kit/ui/" + key)]]),
+    components
+      .flatMap((c) => c.uiExports)
+      .concat(["sheet"])
+      .map((key) => ["@kit/ui/" + key, [require.resolve("@kit/ui/" + key)]]),
   );
+  // Compile Calendar under its own host settings. Its DayPicker wrapper uses
+  // optional props differently from the stricter authoring workspace.
+  const ui = cwd + "/packages/ui";
+  const calendar = paths["@kit/ui/calendar"][0];
+  const output = ui + "/node_modules/.cache/filter-types";
+  write(output + "/tsconfig.json", {
+    extends: ui + "/tsconfig.json",
+    include: [calendar],
+    exclude: [],
+    compilerOptions: {
+      noEmit: false,
+      declaration: true,
+      emitDeclarationOnly: true,
+      rootDir: ui + "/src",
+      outDir: output,
+      tsBuildInfoFile: output + "/info.tsbuildinfo",
+    },
+  });
+  run(root, "pnpm", ["exec", "tsc", "-p", output + "/tsconfig.json"]);
+  paths["@kit/ui/calendar"] = [calendar.replace(ui + "/src", output).replace(/\.tsx?$/, ".d.ts")];
   write("tsconfig.host.json", {
-    compilerOptions: { paths: { ...paths, "@kit/kanban": ["./components/kanban/src/index.ts"] } },
+    compilerOptions: {
+      paths: {
+        ...paths,
+        ...Object.fromEntries(
+          components.flatMap((c) => [
+            [c.packageName, ["./" + c.source + "/src/index.ts"]],
+            ...(c.subpaths ?? []).map((key) => [
+              c.packageName + "/" + key,
+              ["./" + c.source + "/src/" + key + ".ts"],
+            ]),
+          ]),
+        ),
+      },
+    },
   });
   if (process.argv[2] === "dev") {
-    for (const [dir, dest] of [
-      ["components/kanban/src", pkg + "/src"],
-      ["previews/kanban", cwd + "/apps/web/components/kanban-preview"],
-    ]) {
+    for (const [dir, dest, files] of watch) {
       fs.watch(dir, { recursive: true }, (_, file) => {
         if (!file || !/\.tsx?$/.test(file)) return;
+        if (files && !Object.hasOwn(files, file)) return;
         const from = dir + "/" + file;
-        const to = dest + "/" + file;
+        const to = dest + "/" + (files?.[file] ?? file);
         if (fs.existsSync(from)) write(to, fs.readFileSync(from, "utf8"));
         else fs.rmSync(to, { force: true });
       });
     }
-    const port = process.env.PORT ?? (name.startsWith("void") ? 5173 : 3100);
+    const port = process.env.PORT ?? (name.startsWith("next") ? 3100 : 5173);
     await database(cwd, name, port);
     serve(cwd, name, port);
   }

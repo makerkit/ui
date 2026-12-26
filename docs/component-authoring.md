@@ -1,6 +1,6 @@
-# Adding a second component
+# Adding an editable component
 
-Begin with two real callers, one page of records and a failure case. Define what the app owns. Confirm the smallest public UI surface in the pinned kits and add only those exports to the editor resolver.
+Begin with two real callers, one page of records and a failure case. Define what the app owns. Confirm the smallest public UI surface in the pinned kits and list those exports in `tools/component.mjs`. The editor and registry generator share this declaration. See the [workspace package contract](distribution.md#workspace-packages).
 
 Create a private ESM package under components with an explicit source export, React peers, catalog development versions, workspace UI and only justified runtime dependencies. Extend the authoring hook for that package. Mark interactive entries as client code. Reuse semantic tokens. Put business fixtures under previews, keep transport out of the component and keep deterministic rules testable.
 

@@ -1,3 +1,4 @@
+import { selected } from "./component.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
@@ -27,7 +28,7 @@ const hash = createHash("sha256")
   .digest("hex");
 write(stage + "/hashes.json", { [file]: hash });
 const { cwd, env } = install("next-supabase", "upgrade-" + Date.now(), stage);
-mount(cwd, "next-supabase");
+mount(cwd, "next-supabase", selected("kanban", "next-supabase"));
 run(cwd, "node", ["--import", root + "/tools/stage.mjs", root + "/tools/decisions.mjs"], {
   ...env,
   RELEASE_B: root + "/artifacts",

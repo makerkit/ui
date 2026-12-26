@@ -1,7 +1,7 @@
 version: "1"
 nodes:
   - id: wire
-    name: Add Kanban to web
+    name: Add {{id}} to web
     type: automatic
     steps:
       - name: Add workspace dependency
@@ -10,9 +10,9 @@ nodes:
             const fs = require("node:fs")
             const path = "apps/web/package.json"
             const app = JSON.parse(fs.readFileSync(path, "utf8"))
-            const current = app.dependencies["@kit/kanban"]
-            if (current && current !== "workspace:*") throw Error("Check existing Kanban dependency")
-            app.dependencies["@kit/kanban"] = "workspace:*"
+            const current = app.dependencies["@kit/{{id}}"]
+            if (current && current !== "workspace:*") throw Error("Check existing {{id}} dependency")
+            app.dependencies["@kit/{{id}}"] = "workspace:*"
             fs.writeFileSync(path, JSON.stringify(app, null, 2) + "\n")
           '
       - name: Install workspace dependencies

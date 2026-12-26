@@ -1,5 +1,6 @@
+import { components, optimizerEntries } from "./component.mjs";
 import fs from "node:fs";
-import { snapshot, run, root } from "./shared.mjs";
+import { snapshot, run } from "./shared.mjs";
 const cli = snapshot("cli");
 const mods = snapshot("plugins-codemods");
 const handoff = snapshot("makerkit");
@@ -11,9 +12,6 @@ run(handoff, "pnpm", [
   "--ignore-scripts",
 ]);
 run(handoff, "pnpm", ["--filter", "@makerkit/handoff", "build"]);
-if (fs.existsSync("tools/cli.patch") && !fs.existsSync(cli + "/src/utils/kanban.ts"))
-  run(cli, "git", ["apply", root + "/tools/cli.patch"]);
-run(cli, "git", ["apply", "--reverse", "--check", root + "/tools/cli.patch"]);
 fs.copyFileSync("tools/pilot.ts.template", cli + "/src/pilot.ts");
 const config = cli + "/tsdown.config.js";
 fs.writeFileSync(
@@ -22,40 +20,45 @@ fs.writeFileSync(
     .readFileSync(config, "utf8")
     .replace("entry: ['src/index.ts']", "entry: ['src/index.ts','src/pilot.ts']"),
 );
-for (const variant of ["next-supabase", "next-drizzle", "void-cloudflare"]) {
-  const dir = mods + "/codemods/" + variant + "/kanban";
-  fs.mkdirSync(dir, { recursive: true });
-  let workflow = fs.readFileSync("tools/workflow.yaml", "utf8");
-  if (variant === "void-cloudflare") {
-    const code = fs
-      .readFileSync("tools/void.cjs", "utf8")
-      .trim()
-      .replaceAll("'", "'\\''")
-      .split("\n")
-      .map((line) => "          " + line)
-      .join("\n");
-    workflow += `      - name: Optimize drag sensors with React on both runtimes
+for (const component of components)
+  for (const variant of Object.keys(component.kits)) {
+    const dir = mods + "/codemods/" + variant + "/" + component.id;
+    fs.mkdirSync(dir, { recursive: true });
+    let workflow = fs
+      .readFileSync("tools/workflow.yaml", "utf8")
+      .replaceAll("{{id}}", component.id);
+    const entries = optimizerEntries(variant, component);
+    if (entries.length) {
+      const args = entries.map((entry) => "'" + entry.replaceAll("'", "'\\''") + "'").join(" ");
+      const code = fs
+        .readFileSync("tools/void.cjs", "utf8")
+        .trim()
+        .replaceAll("'", "'\\''")
+        .split("\n")
+        .map((line) => "          " + line)
+        .join("\n");
+      workflow += `      - name: Optimize workspace dependencies on both runtimes
         run: |
           node -e '
 ${code}
-          '
+          ' optimize ${args}
 `;
-  }
-  fs.writeFileSync(dir + "/workflow.yaml", workflow);
-  fs.writeFileSync(
-    dir + "/codemod.yaml",
-    `schema_version: "1.0"
-name: "@makerkit/${variant}-kanban"
+    }
+    fs.writeFileSync(dir + "/workflow.yaml", workflow);
+    fs.writeFileSync(
+      dir + "/codemod.yaml",
+      `schema_version: "1.0"
+name: "@makerkit/${variant}-${component.id}"
 version: "0.1.0"
-description: "Wire the Kanban workspace package"
+description: "Wire the ${component.id} workspace package"
 author: MakerKit
 workflow: workflow.yaml
 category: migration
 targets:
   languages: ["typescript"]
 `,
-  );
-}
+    );
+  }
 const workspace = cli + "/pnpm-workspace.yaml";
 if (!fs.readFileSync(workspace, "utf8").includes("allowBuilds:"))
   fs.appendFileSync(workspace, "\nallowBuilds:\n  esbuild: false\n");

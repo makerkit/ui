@@ -90,7 +90,15 @@ export function Deal({ row, open }: { row: RecordItem; open: () => void }) {
     </div>
   );
 }
-export function Issue({ row, open }: { row: RecordItem; open: () => void }) {
+export function Issue({
+  row,
+  open,
+  showOwner = true,
+}: {
+  row: RecordItem;
+  open: () => void;
+  showOwner?: boolean;
+}) {
   const done = row.stage === "Done" ? 5 : (row.n + Math.floor(row.n / 5)) % 5;
   return (
     <div className="space-y-2.5">
@@ -111,7 +119,7 @@ export function Issue({ row, open }: { row: RecordItem; open: () => void }) {
           {done}/5
         </span>
         <span className="ms-auto">Jun {10 + (row.n % 18)}</span>
-        <Avatar name={row.owner} />
+        {showOwner && <Avatar name={row.owner} />}
         <button
           aria-label={"Actions for " + row.title}
           onClick={open}

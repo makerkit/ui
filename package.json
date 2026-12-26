@@ -13,7 +13,7 @@
     "api-report": "node tools/report.mjs",
     "test:browser": "playwright test",
     "test:consumer": "node tools/matrix.mjs next-supabase",
-    "test:compatibility": "node tools/matrix.mjs next-supabase void-cloudflare void-internal-tools next-drizzle",
+    "test:compatibility": "node tools/matrix.mjs next-supabase void-cloudflare void-internal-tools next-drizzle tanstack-supabase tanstack-drizzle tanstack-prisma",
     "ready": "pnpm build && pnpm check && pnpm test && pnpm api-report --check",
     "releasecheck": "pnpm ready && pnpm test:compatibility",
     "host": "node tools/host.mjs prepare",

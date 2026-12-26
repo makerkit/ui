@@ -1,3 +1,6 @@
+import { measureEntities } from "./entity-performance.mjs";
+import { measureFilters } from "./filters-performance.mjs";
+import { measureTable } from "./table-performance.mjs";
 import { chromium } from "@playwright/test";
 import { write } from "./shared.mjs";
 const browser = await chromium.launch();
@@ -16,7 +19,8 @@ try {
   }
   const start = await sample();
   const time = Date.now();
-  await page.getByLabel("Scenario").selectOption("1,000 records");
+  await page.getByRole("combobox", { name: "Scenario" }).click();
+  await page.getByRole("option", { name: "1,000 records" }).click();
   await page.waitForFunction(() => document.querySelectorAll("[data-card]").length === 120);
   const load = Date.now() - time;
   const large = await sample();
@@ -49,6 +53,9 @@ try {
   const result = { browser: browser.version(), start, load, large, stats, after: await sample() };
   console.log(result);
   write("artifacts/performance.json", result);
+  await measureEntities(browser, page.url());
+  await measureTable(browser, page.url());
+  await measureFilters(browser, page.url());
 } finally {
   await browser.close();
 }

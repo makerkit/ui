@@ -1,3 +1,4 @@
+import { component } from "./component.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { resolve } from "node:path";
@@ -29,11 +30,16 @@ fs.renameSync(pkg, pkg + ".bak");
 await assert.rejects(add, /partial install/);
 const ui = "packages/ui/package.json";
 const original = read(ui);
-const broken = JSON.parse(original);
-delete broken.exports["./button"];
-write(ui, broken);
-await assert.rejects(add, /requires a supported kit/);
-write(ui, original);
+for (const name of component.uiExports) {
+  const broken = JSON.parse(original);
+  delete broken.exports["./" + name];
+  write(ui, broken);
+  try {
+    await assert.rejects(add, /Missing required UI export/);
+  } finally {
+    write(ui, original);
+  }
+}
 assert.equal(read(model), before);
 fs.renameSync(pkg + ".bak", pkg);
 const gapIsPreserved = async (version) => {

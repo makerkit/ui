@@ -3,7 +3,11 @@ import { AxeBuilder } from "@axe-core/playwright";
 
 const lane = (page: Page, id: string) => page.locator('[data-column="' + id + '"]');
 const handle = (page: Page, id = "0") => page.locator('[data-handle="' + id + '"]');
-const scenario = (page: Page, value: string) => page.getByLabel("Scenario").selectOption(value);
+async function choose(page: Page, name: string, value: string) {
+  await page.getByRole("combobox", { name, exact: true }).click();
+  await page.getByRole("option", { name: value, exact: true }).click();
+}
+const scenario = (page: Page, value: string) => choose(page, "Scenario", value);
 const errors = new WeakMap<Page, string[]>();
 test.beforeEach(async ({ page }) => {
   const issues: string[] = [];
@@ -23,7 +27,7 @@ test.afterEach(({ page }) => {
 });
 async function move(page: Page, to = "Qualified") {
   await handle(page).press("Enter");
-  await page.getByRole("dialog").getByLabel("Column").selectOption(to);
+  await choose(page, "Column", to);
   await page.getByRole("button", { name: "Move", exact: true }).press("Enter");
 }
 async function point(locator: Locator, portion = 0.5) {
@@ -43,10 +47,19 @@ test("keyboard move restores focus and persists after reload", async ({ page }) 
   await handle(page).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("combobox", { name: "Column" })).toBeFocused();
-  await page.keyboard.press("q");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("option", { name: "Lead" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("option", { name: "Qualified" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("combobox", { name: "Column" })).toContainText("Qualified");
+  await expect(page.getByRole("combobox", { name: "Column" })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("combobox", { name: "Position" })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Move", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByText("Fjord Labs moved to Qualified")).toBeVisible();
   await expect(handle(page)).toBeFocused();
@@ -55,6 +68,25 @@ test("keyboard move restores focus and persists after reload", async ({ page }) 
     "data-card",
     "0",
   );
+});
+test("selects filter recruiters and place moves at a chosen anchor", async ({ page }) => {
+  await handle(page).click();
+  await choose(page, "Column", "Qualified");
+  await choose(page, "Position", "After Northstar");
+  await page.getByRole("button", { name: "Move", exact: true }).click();
+  await expect(page.getByText("Fjord Labs moved to Qualified")).toBeVisible();
+  await expect(lane(page, "Qualified").locator("[data-card]").nth(1)).toHaveAttribute(
+    "data-card",
+    "0",
+  );
+  await page.getByRole("button", { name: "Recruiting" }).click();
+  const cards = page.locator("[data-card]");
+  const initial = await cards.count();
+  await choose(page, "Recruiter", "Ada Lin");
+  expect(await cards.count()).toBeGreaterThan(0);
+  expect(await cards.count()).toBeLessThan(initial);
+  await choose(page, "Recruiter", "All recruiters");
+  await expect(cards).toHaveCount(initial);
 });
 test("pointer reorders then crosses stages", async ({ page }) => {
   await drag(page, page.locator('[data-card="6"]'), 0.8);
@@ -90,7 +122,7 @@ test("mouse drag opens a live slot, updates totals and cancels without saving", 
   await expect(target.locator("[data-card]").nth(1)).toHaveAttribute("data-card", "0");
   await page.keyboard.press("Escape");
   await page.mouse.up();
-  await expect(page.locator("[data-placeholder]")).toHaveCount(0);
+  await expect(page.locator("[data-board] [data-placeholder]")).toHaveCount(0);
   await expect(source.locator("[data-card]").first()).toHaveAttribute("data-card", "0");
   await expect(target.locator("header")).toContainText("$72,000");
   await expect(handle(page)).toBeFocused();
@@ -99,6 +131,7 @@ test("mouse drag opens a live slot, updates totals and cancels without saving", 
 test("an empty lane previews the first card before drop", async ({ page }) => {
   await scenario(page, "Empty column");
   const target = lane(page, "Qualified");
+  await expect(target.getByText("No cards")).toBeVisible();
   const start = await point(handle(page));
   const end = await point(target, 0.25);
   await page.mouse.move(start.x, start.y);
@@ -119,7 +152,11 @@ test("restricted actions, review and independent pages", async ({ page }) => {
   await scenario(page, "Default");
   await page.getByText("Delivery", { exact: true }).click();
   await handle(page).click();
-  await expect(page.locator('dialog option[value="Done"]')).toHaveCount(0);
+  await page.getByRole("combobox", { name: "Column" }).click();
+  await expect(page.getByRole("option", { name: "Planned" })).toBeVisible();
+  await expect(page.getByRole("option", { name: "Done" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByLabel("Actions for Audit checkout redirects").click();
   await page.getByText("Assign to Ada").click();
@@ -174,7 +211,8 @@ test.describe("mobile", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
   test("touch move", async ({ page }) => {
     await handle(page).tap();
-    await page.getByRole("dialog").getByLabel("Column").selectOption("Qualified");
+    await page.getByRole("combobox", { name: "Column" }).tap();
+    await page.getByRole("option", { name: "Qualified" }).tap();
     await page.getByRole("button", { name: "Move", exact: true }).tap();
     await expect(page.getByText("Fjord Labs moved to Qualified")).toBeVisible();
   });

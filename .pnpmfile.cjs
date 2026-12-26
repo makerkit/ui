@@ -2,7 +2,18 @@
 module.exports = {
   hooks: {
     readPackage(pkg) {
-      if (pkg.name === "@kit/kanban") delete pkg.dependencies["@kit/ui"];
+      if (
+        [
+          "@kit/kanban",
+          "@kit/data-table",
+          "@kit/filters",
+          "@kit/entity-picker",
+          "@kit/money-input",
+          "@kit/properties",
+          "@kit/editor",
+        ].includes(pkg.name)
+      )
+        delete pkg.dependencies["@kit/ui"];
       return pkg;
     },
   },

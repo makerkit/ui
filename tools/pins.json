@@ -6,7 +6,16 @@
     "eb72a84ff2c4a801cbc68a60e73070548ef513f4ba4ddb2b3f1147ec38206ef4"
   ],
   "next-drizzle": ["next-drizzle-saas-kit-turbo", "3598406a551fb61ca77fcf6717cf93a8c33437d5"],
-  "cli": ["cli", "bafd3a22baa63b45c719a2456f5c7700c603bd65"],
+  "cli": ["cli", "ca3f530dc28df4e60a9f715c086ac04e5d89a30b"],
   "plugins-codemods": ["plugins-codemods", "de3eeb1547c02d929eaa096fa582acb934cddff5"],
-  "makerkit": ["makerkit", "8de57d6ab481fe3094c3497ad6ff3b6fdb7962ba"]
+  "makerkit": ["makerkit", "8de57d6ab481fe3094c3497ad6ff3b6fdb7962ba"],
+  "tanstack-supabase": [
+    "tanstack-supabase-saas-kit-turbo",
+    "5399719fb9f0d3542cd1d24e23023c61812a8ef6"
+  ],
+  "tanstack-drizzle": [
+    "tanstack-drizzle-saas-kit-turbo",
+    "63fd261291484fc0d12a58dd29027d701282afdc"
+  ],
+  "tanstack-prisma": ["tanstack-prisma-saas-kit-turbo", "f4b5496f58fb982c4a7bb115aa2162dc27870601"]
 }
