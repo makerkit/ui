@@ -232,15 +232,45 @@ export const moneyInput = {
   uiExports: ["button", "input", "popover"],
   optimizeDeps: {},
 };
-export const components = [component, table, filters, entity, properties, editor, moneyInput].map(
-  (entry) => ({
-    ...entry,
-    packageName: "@kit/" + entry.id,
-    source: "components/" + entry.id,
-    destination: "packages/" + entry.id,
-    preview: "previews/" + entry.id,
-  }),
-);
+export const timeline = {
+  id: "timeline",
+  title: "Activity Timeline",
+  description: "Record history, team activity and threaded discussions",
+  spec: "timeline.spec.ts",
+  standalone: "minimal.tsx",
+  kits: component.kits,
+  files: ["anchor.tsx", "comment.tsx", "index.ts", "item.tsx", "model.ts", "timeline.tsx"],
+  reports: ["index", "model", "item", "timeline", "comment"],
+  subpaths: ["model"],
+  uiExports: [
+    "alert-dialog",
+    "avatar",
+    "button",
+    "collapsible",
+    "dropdown-menu",
+    "item",
+    "separator",
+    "skeleton",
+    "tabs",
+  ],
+  optimizeDeps: {},
+};
+export const components = [
+  component,
+  table,
+  filters,
+  entity,
+  properties,
+  editor,
+  moneyInput,
+  timeline,
+].map((entry) => ({
+  ...entry,
+  packageName: "@kit/" + entry.id,
+  source: "components/" + entry.id,
+  destination: "packages/" + entry.id,
+  preview: "previews/" + entry.id,
+}));
 export function selected(id, host) {
   const variant = host === "void-internal-tools" ? "internal-tools" : host;
   const list = components.filter((c) => (!id || c.id === id) && (!variant || c.kits[variant]));

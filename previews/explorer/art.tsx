@@ -151,6 +151,21 @@ export function Artwork({ id }: { id: string }) {
           <Board />
         ) : id === "data-table" ? (
           <Table />
+        ) : id === "timeline" ? (
+          <div className="w-[82%] rounded-xl bg-background p-[4cqw] text-foreground shadow-sm">
+            <div className="mb-[2cqw] font-semibold">Deal history</div>
+            {["Ada approved the proposal", "Mei added a comment", "Stage changed to Review"].map(
+              (text, i) => (
+                <div
+                  key={text}
+                  className="relative ms-2 border-s py-[2cqw] ps-[4cqw] text-muted-foreground"
+                >
+                  <span className="absolute top-1/2 start-0 size-[2cqw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground ring-2 ring-background" />
+                  {i === 1 ? <strong className="text-foreground">{text}</strong> : text}
+                </div>
+              ),
+            )}
+          </div>
         ) : id === "editor" ? (
           <div className="w-[83%] rounded-[2cqw] bg-white p-[3cqw] shadow-lg shadow-blue-950/10 ring-1 ring-black/5">
             <div className="mb-[2cqw] text-[3cqw] font-semibold">Launch notes</div>

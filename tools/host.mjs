@@ -19,7 +19,25 @@ export function generateStart(cwd, name) {
 
 // Each partial preview declares its own dependencies. Watch precisely the
 // same files that were copied when the host was mounted.
-function previewFiles(entry, list) {
+function previewFiles(entry, list, cwd) {
+  if (entry.id === "timeline") {
+    const has = (id) => list.some((e) => e.id === id);
+    if (!["kanban", "editor", "properties", "entity-picker", "filters"].every(has))
+      return { "minimal.tsx": "index.tsx" };
+    const exports = json(cwd + "/packages/ui/package.json").exports;
+    const enhanced = ["marker", "message", "bubble", "attachment"].every(
+      (key) => exports["./" + key],
+    );
+    const shared = ["index", "workspace", "stories", "discussion", "legacy", "dashboard"].map(
+      (file) => file + ".tsx",
+    );
+    return {
+      ...Object.fromEntries(shared.map((file) => [file, file])),
+      "records.ts": "records.ts",
+      [enhanced ? "enhanced.tsx.template" : "host.tsx"]: "host.tsx",
+      [has("data-table") ? "pipeline.tsx" : "board.tsx"]: "pipeline.tsx",
+    };
+  }
   if (list.length === 1 && entry.standalone) return { [entry.standalone]: "index.tsx" };
   if (entry.withoutTable && !list.some((e) => e.id === "data-table")) {
     return Object.fromEntries(
@@ -47,7 +65,7 @@ export const GET=defineHandler(c=>{const url=c.req.url; ${body} })`,
   }
   for (const entry of list) {
     const dest = previewRoot(cwd, name) + "/" + entry.id + "-preview";
-    const files = previewFiles(entry, list);
+    const files = previewFiles(entry, list, cwd);
     if (!files && entry.previewHandler) {
       const { path, module, handler } = entry.previewHandler;
       const source = "components/" + entry.id + "-preview/" + module;
@@ -213,7 +231,7 @@ if (process.argv[1] === resolve(import.meta.filename)) {
     watch.push([
       entry.preview,
       previewRoot(cwd, name) + "/" + entry.id + "-preview",
-      previewFiles(entry, list),
+      previewFiles(entry, list, cwd),
     ]);
   }
   mount(cwd, name, list);
@@ -230,14 +248,14 @@ if (process.argv[1] === resolve(import.meta.filename)) {
       .concat(["sheet"])
       .map((key) => ["@kit/ui/" + key, [require.resolve("@kit/ui/" + key)]]),
   );
-  // Compile Calendar under its own host settings. Its DayPicker wrapper uses
-  // optional props differently from the stricter authoring workspace.
+  // Compile the DayPicker wrapper and Avatar's route utilities with their host's
+  // optional-property settings. Check the public props in the strict workspace.
   const ui = cwd + "/packages/ui";
-  const calendar = paths["@kit/ui/calendar"][0];
+  const isolated = ["@kit/ui/calendar", "@kit/ui/avatar"];
   const output = ui + "/node_modules/.cache/filter-types";
   write(output + "/tsconfig.json", {
     extends: ui + "/tsconfig.json",
-    include: [calendar],
+    include: isolated.map((key) => paths[key][0]),
     exclude: [],
     compilerOptions: {
       noEmit: false,
@@ -249,7 +267,8 @@ if (process.argv[1] === resolve(import.meta.filename)) {
     },
   });
   run(root, "pnpm", ["exec", "tsc", "-p", output + "/tsconfig.json"]);
-  paths["@kit/ui/calendar"] = [calendar.replace(ui + "/src", output).replace(/\.tsx?$/, ".d.ts")];
+  for (const key of isolated)
+    paths[key] = [paths[key][0].replace(ui + "/src", output).replace(/\.tsx?$/, ".d.ts")];
   write("tsconfig.host.json", {
     compilerOptions: {
       paths: {
@@ -269,7 +288,7 @@ if (process.argv[1] === resolve(import.meta.filename)) {
   if (process.argv[2] === "dev") {
     for (const [dir, dest, files] of watch) {
       fs.watch(dir, { recursive: true }, (_, file) => {
-        if (!file || !/\.tsx?$/.test(file)) return;
+        if (!file || !/\.tsx?(?:\.template)?$/.test(file)) return;
         if (files && !Object.hasOwn(files, file)) return;
         const from = dir + "/" + file;
         const to = dest + "/" + (files?.[file] ?? file);

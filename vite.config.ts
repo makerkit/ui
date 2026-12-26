@@ -4,15 +4,13 @@ import { defineConfig } from "vite-plus";
 
 const require = createRequire(import.meta.url);
 const hostConfig = new URL("./tsconfig.host.json", import.meta.url);
-const calendar = existsSync(hostConfig)
-  ? [
-      {
-        find: /^@kit\/ui\/calendar$/,
-        replacement: createRequire(
-          require("./tsconfig.host.json").compilerOptions.paths["@kit/ui/button"][0],
-        ).resolve("@kit/ui/calendar"),
-      },
-    ]
+const hostSources = existsSync(hostConfig)
+  ? ["@kit/ui/calendar", "@kit/ui/avatar"].map((key) => ({
+      find: key,
+      replacement: createRequire(
+        require("./tsconfig.host.json").compilerOptions.paths["@kit/ui/button"][0],
+      ).resolve(key),
+    }))
   : [];
 
 export default defineConfig({
@@ -20,7 +18,7 @@ export default defineConfig({
   // Base UI imports a CJS React 17 shim. React 19 exposes the same hook directly.
   resolve: {
     alias: [
-      ...calendar,
+      ...hostSources,
       { find: /^use-sync-external-store\/shim$/, replacement: require.resolve("react") },
     ],
     tsconfigPaths: true,

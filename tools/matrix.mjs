@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { spawn } from "node:child_process";
 import { root, run } from "./shared.mjs";
 const names = process.argv.slice(2);
-const focused = ["--money-only", "--properties-only"].includes(names.at(-1))
+const focused = ["--timeline-only", "--money-only", "--properties-only"].includes(names.at(-1))
   ? names.pop()
   : undefined;
 if (!names.length) throw Error("Supply hosts");
@@ -10,6 +10,10 @@ for (const name of focused
   ? names.map((name) => name + focused.slice(1))
   : [
       ...names,
+      ...names.map((name) => name + "-timeline-only"),
+      "timeline-upgrade",
+      "timeline-pairs",
+      "timeline-evidence",
       ...names.map((name) => name + "-editor-only"),
       "editor-upgrade",
       "editor-evidence",
@@ -33,9 +37,11 @@ run(root, "node", ["tools/registry.mjs"]);
 run(root, "node", ["tools/prepare-cli.mjs"]);
 run(root + "/hosts/cli", "pnpm", ["typecheck"]);
 run(root + "/hosts/cli", "pnpm", ["test"]);
+// Only scratch checkouts created by these child processes are disposable.
+process.env.MATRIX_DISPOSABLE = process.env.MATRIX_KEEP === "1" ? "0" : "1";
 const failures = [];
 const port = Number(process.env.MATRIX_PORT ?? 4520);
-const workers = Number(process.env.MATRIX_WORKERS ?? 2);
+const workers = Number(process.env.MATRIX_WORKERS ?? 1);
 if (
   !Number.isSafeInteger(workers) ||
   workers < 1 ||
@@ -54,6 +60,10 @@ if (focused) {
 }
 const jobs = names.flatMap((name, index) => [
   {
+    label: name + "-timeline-only",
+    args: ["tools/verify.mjs", name, String(port + 5 * names.length + index), "--timeline-only"],
+  },
+  {
     label: name + "-editor-only",
     args: ["tools/verify.mjs", name, String(port + 4 * names.length + index), "--editor-only"],
   },
@@ -71,10 +81,13 @@ const jobs = names.flatMap((name, index) => [
     args: ["tools/filters-independent.mjs", name, String(port + 2 * names.length + index)],
   },
 ]);
-// Check standalone editor installs across all runtimes before combined previews.
-jobs.sort(
-  (a, b) => Number(b.label.endsWith("-editor-only")) - Number(a.label.endsWith("-editor-only")),
-);
+// Verify independent installs before testing the combined previews.
+function priority(job) {
+  if (job.label.endsWith("-timeline-only")) return 0;
+  if (job.label.endsWith("-editor-only")) return 1;
+  return 2;
+}
+jobs.sort((a, b) => priority(a) - priority(b));
 async function worker() {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const child = spawn("node", job.args, { stdio: "inherit" });
@@ -88,6 +101,8 @@ if (names.some((name) => !name.startsWith("tanstack-")))
   run(root, "node", ["tools/table-upgrade.mjs"]);
 if (failures.length) throw Error("Failed: " + failures.join(", "));
 if (names.includes("next-supabase")) {
+  run(root, "node", ["tools/timeline-upgrade.mjs"]);
+  run(root, "node", ["tools/timeline-pairs.mjs"]);
   run(root, "node", ["tools/editor-upgrade.mjs"]);
   run(root, "node", ["tools/properties-upgrade.mjs"]);
   run(root, "node", ["tools/entity-upgrade.mjs"]);
@@ -98,3 +113,5 @@ if (names.includes("next-supabase")) {
 run(root, "node", ["tools/entity-evidence.mjs", "--editor", ...names]);
 run(root, "node", ["tools/entity-evidence.mjs", ...names]);
 run(root, "node", ["tools/entity-evidence.mjs", "--properties", ...names]);
+
+run(root, "node", ["tools/entity-evidence.mjs", "--timeline", ...names]);

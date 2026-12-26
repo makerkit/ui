@@ -1,7 +1,6 @@
 name: Private UI
 on:
-  push:
-    branches: [main]
+  # Keep verification manual during active component development.
   workflow_dispatch:
 permissions:
   contents: read

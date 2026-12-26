@@ -28,6 +28,8 @@ type Item = {
 
 // Single-component hosts mount the minimal example without its story module.
 const standalonePrompts: Record<string, string> = {
+  timeline:
+    "Use ActivityTimeline from @kit/timeline for ordered, authorized record history. Preserve the server order and stable event IDs.",
   editor:
     "Use @kit/editor for a record description and a comment composer. Validate versioned JSON and reauthorize references on the server.",
   properties:

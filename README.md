@@ -1,6 +1,6 @@
 # MakerKit UI
 
-Private workspace for editable application components. [Kanban](components/kanban/README.md), [Advanced Data Table](components/data-table/README.md), [Filters and saved views](components/filters/README.md), [Entity Picker](components/entity-picker/README.md), [Money Input](components/money-input/README.md), [Editable Properties](components/properties/README.md) and [Editor](components/editor/README.md) are private candidates. Nothing here is published. The host supplies React, shadcn and the entire theme.
+Private workspace for editable application components. [Kanban](components/kanban/README.md), [Advanced Data Table](components/data-table/README.md), [Filters and saved views](components/filters/README.md), [Entity Picker](components/entity-picker/README.md), [Money Input](components/money-input/README.md), [Editable Properties](components/properties/README.md), [Editor](components/editor/README.md) and [Activity Timeline](components/timeline/README.md) are private candidates. Nothing here is published. The host supplies React, shadcn and the entire theme.
 
 ## Browse components
 
@@ -16,6 +16,10 @@ Open the [component explorer](http://localhost:3100/). The default host is Next 
 Open **AI prompt** in a story header to adapt the instructions and copy them into a coding assistant. Prompts use static example descriptions and stay local. They include no live records or credentials.
 
 Each preview can export an array of `{ name, render, prompt }` entries from `previews/<id>/stories.tsx`. Write the optional `prompt` for someone working in their own app. Name each required package using its exact `@kit/...` import. The explorer includes one MakerKit CLI command with all required plugin IDs. Describe the intended workflow and any persistence requirements. Without that file the explorer shows the default preview as a single story. Restart the dev server after adding a new story file.
+
+## Activity Timeline
+
+Open [Deal history](http://localhost:3100/#/timeline/deal%20history) to comment, mention a teammate, review historical changes and edit a deal across the inspector and pipeline. The explorer also includes Issue discussion, Support ticket, Team activity, Internal Tools and a failure playground. Use `pnpm dev --host next-supabase --component timeline` to try just the read-only package. See the [customer guide](components/timeline/README.md), [design](docs/timeline-design.md), [API](docs/api/timeline.md) and [verification](docs/timeline-report.md).
 
 ## Rich text and composition
 

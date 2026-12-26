@@ -11,6 +11,7 @@ module.exports = {
           "@kit/money-input",
           "@kit/properties",
           "@kit/editor",
+          "@kit/timeline",
         ].includes(pkg.name)
       )
         delete pkg.dependencies["@kit/ui"];

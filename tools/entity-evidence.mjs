@@ -8,9 +8,40 @@ const pins = json("tools/pins.json");
 const hashes = json("artifacts/hashes.json");
 const properties = process.argv[2] === "--properties";
 const editor = process.argv[2] === "--editor";
-const slug = editor ? "editor" : properties ? "properties" : "entity";
-const [picker] = selected(editor ? "editor" : properties ? "properties" : "entity-picker");
-for (const name of process.argv.slice(editor || properties ? 3 : 2)) {
+const timeline = process.argv[2] === "--timeline";
+const slug = timeline ? "timeline" : editor ? "editor" : properties ? "properties" : "entity";
+const [picker] = selected(
+  timeline ? "timeline" : editor ? "editor" : properties ? "properties" : "entity-picker",
+);
+// The Properties registry item owns a local copy of Money Input. Check each
+// shipped file against the expected authoring source, including that copy.
+/** @type {Map<string, string>} */
+const expectedFiles = new Map();
+for (const name of [
+  "README.md",
+  "package.json",
+  ...fs.readdirSync(picker.source + "/src").map((name) => "src/" + name),
+]) {
+  let content = fs.readFileSync(picker.source + "/" + name, "utf8");
+  if (properties && name === "package.json") {
+    const manifest = JSON.parse(content);
+    assert.equal(manifest.dependencies["@kit/money-input"], "workspace:*");
+    delete manifest.dependencies["@kit/money-input"];
+    content = JSON.stringify(manifest, null, 2) + "\n";
+  }
+  if (properties && name.startsWith("src/"))
+    content = content.replaceAll('"@kit/money-input', '"./money-input');
+  expectedFiles.set(picker.destination + "/" + name, content);
+}
+if (properties) {
+  const [money] = selected("money-input");
+  for (const name of ["index.ts", "model.ts", "money-input.tsx"])
+    expectedFiles.set(
+      picker.destination + "/src/money-input/" + name,
+      fs.readFileSync(money.source + "/src/" + name, "utf8"),
+    );
+}
+for (const name of process.argv.slice(timeline || editor || properties ? 3 : 2)) {
   for (const alone of [true, false]) {
     const receipt = json("artifacts/" + name + (alone ? "-" + slug + "-only" : "") + ".json");
     assert.equal(receipt.name, name);
@@ -30,24 +61,10 @@ for (const name of process.argv.slice(editor || properties ? 3 : 2)) {
       const path = "artifacts/" + file;
       assert.equal(createHash("sha256").update(fs.readFileSync(path)).digest("hex"), installed);
       const item = json(path);
-      const source = [
-        "README.md",
-        "package.json",
-        ...fs.readdirSync(picker.source + "/src").map((name) => "src/" + name),
-      ];
-      assert.deepEqual(
-        item.files.map((f) => f.target).sort(),
-        source.map((name) => picker.destination + "/" + name).sort(),
-      );
+      assert.deepEqual(item.files.map((f) => f.target).sort(), [...expectedFiles.keys()].sort());
       for (const part of item.files) {
-        assert.equal(
-          part.content,
-          fs.readFileSync("hosts/" + receipt.folder + "/" + part.target, "utf8"),
-        );
-        assert.equal(
-          part.content,
-          fs.readFileSync(part.target.replace(picker.destination, picker.source), "utf8"),
-        );
+        assert.equal(part.content, fs.readFileSync(receipt.installed + "/" + part.target, "utf8"));
+        assert.equal(part.content, expectedFiles.get(part.target), part.target);
       }
       results.push({
         name,

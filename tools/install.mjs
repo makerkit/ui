@@ -4,10 +4,19 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 export function install(name, folder, stage = root + "/artifacts", id = "kanban", existing) {
-  const cwd = existing ?? snapshot(name, folder);
+  // Matrix consumers have a unique, newly allocated directory. Never
+  // register an existing folder, a development host or a sibling for removal.
+  if (!existing && process.env.MATRIX_DISPOSABLE === "1") {
+    assert.match(folder, /^[a-z][a-z-]+-\d+$/);
+    const path = root + "/hosts/" + folder;
+    fs.mkdirSync(path);
+    process.once("exit", () => fs.rmSync(path, { recursive: true, force: true, maxRetries: 3 }));
+  }
+  const cwd = existing ?? snapshot(name, folder, process.env.MATRIX_DISPOSABLE === "1");
   const [entry] = selected(id, name);
   const before = json(cwd + "/apps/web/package.json");
   const tmp = fs.mkdtempSync(root + "/hosts/session-");
+  process.once("exit", () => fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 3 }));
   write(tmp + "/makerkit-username", "local-pilot");
   const env = {
     TMPDIR: tmp,

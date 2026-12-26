@@ -180,7 +180,7 @@ export function Surface(p: SurfaceProps & { initial: EditorDocument; reset: () =
       >
         {!locked && (
           <div className="flex w-full flex-wrap items-center">
-            {(toolbar === "fixed" || toolbar === "both" || format) && (
+            {(toolbar === "fixed" || toolbar === "both" || (p.toolbar !== "none" && format)) && (
               <EditorToolbar {...controls} compact={composer} />
             )}
             {Custom && <Custom {...actions} />}
@@ -258,7 +258,9 @@ export function Surface(p: SurfaceProps & { initial: EditorDocument; reset: () =
                 t={t}
               />
             )}
-            {(toolbar === "floating" || toolbar === "both" || composer) && (
+            {(toolbar === "floating" ||
+              toolbar === "both" ||
+              (composer && p.toolbar !== "none")) && (
               <FloatingToolbar {...controls}>{p.selectionActions?.(actions)}</FloatingToolbar>
             )}
             {p.images && image && <Images options={p.images} close={() => show(false)} t={t} />}
@@ -272,15 +274,17 @@ export function Surface(p: SurfaceProps & { initial: EditorDocument; reset: () =
               if (e.target === e.currentTarget) editor.focus();
             }}
           >
-            <InputGroupButton
-              aria-label={t("Formatting")}
-              aria-pressed={format}
-              className="font-serif text-base aria-pressed:bg-muted"
-              size="icon-sm"
-              onClick={() => toggle(!format)}
-            >
-              Aa
-            </InputGroupButton>
+            {p.toolbar !== "none" && (
+              <InputGroupButton
+                aria-label={t("Formatting")}
+                aria-pressed={format}
+                className="font-serif text-base aria-pressed:bg-muted"
+                size="icon-sm"
+                onClick={() => toggle(!format)}
+              >
+                Aa
+              </InputGroupButton>
+            )}
             {p.mentions && (
               <InputGroupButton
                 size="icon-sm"

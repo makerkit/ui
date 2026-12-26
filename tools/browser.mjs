@@ -15,6 +15,7 @@ export async function browser(cwd, name, port, entries = selected(undefined, nam
   const editorOnly = entries.length === 1 && entries[0].id === "editor";
   const propertiesOnly = entries.length === 1 && entries[0].id === "properties";
   const suffixes = {
+    timeline: "-timeline-only",
     "money-input": "-money-only",
     editor: "-editor-only",
     properties: "-properties-only",
@@ -42,6 +43,16 @@ export async function browser(cwd, name, port, entries = selected(undefined, nam
     }
     if (next || name.startsWith("void"))
       await compilePreviewRoute("http://" + host + ":" + port + "/" + entries[0].id);
+    if (
+      process.env.CAPTURE_TIMELINE === "1" &&
+      entries.length > 1 &&
+      entries.some((c) => c.id === "timeline")
+    ) {
+      run(root, "node", ["tools/timeline-screens.mjs"], {
+        KIT: name,
+        BOARD_URL: "http://" + host + ":" + port,
+      });
+    }
     if (process.env.CAPTURE_ENTITY === "1" && entries.some((c) => c.id === "entity-picker")) {
       run(
         root,
@@ -107,6 +118,7 @@ export async function browser(cwd, name, port, entries = selected(undefined, nam
         "--output=test-results/" + output,
       ],
       {
+        TIMELINE_ONLY: entries.length === 1 && entries[0].id === "timeline" ? "1" : "0",
         EDITOR_CANVAS: "1",
         EDITOR_ONLY: editorOnly ? "1" : "0",
         PROPERTIES_ONLY: propertiesOnly ? "1" : "0",

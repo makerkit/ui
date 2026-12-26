@@ -207,7 +207,7 @@ catalogs:
       specifier: 1.6.0
       version: 1.6.0
 
-pnpmfileChecksum: sha256-nZwY64q7XduPkNsGmZSrFJYjABLtQFi+Sr3sCT8Gx6Q=
+pnpmfileChecksum: sha256-hZskOfKaeG+Ybg6NqR+jlUQ5iavWxW8XRIdG6nMUKYA=
 
 importers:
 
@@ -360,6 +360,15 @@ importers:
       '@tanstack/react-form':
         specifier: 1.33.6
         version: 1.33.6(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+    devDependencies:
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+
+  components/timeline:
     devDependencies:
       react:
         specifier: 'catalog:'

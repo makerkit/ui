@@ -12,6 +12,7 @@ export async function checkStartServer(
   entityOnly = false,
   propertiesOnly = false,
   editorOnly = false,
+  timelineOnly = false,
 ) {
   const origin = "http://127.0.0.1:" + port;
   const child = spawn(process.execPath, ["--env-file=.env", ".output/server/index.mjs"], {
@@ -27,13 +28,15 @@ export async function checkStartServer(
       try {
         response = await fetch(
           origin +
-            (editorOnly
-              ? "/editor"
-              : propertiesOnly
-                ? "/properties"
-                : entityOnly
-                  ? "/entity-picker"
-                  : "/kanban"),
+            (timelineOnly
+              ? "/timeline"
+              : editorOnly
+                ? "/editor"
+                : propertiesOnly
+                  ? "/properties"
+                  : entityOnly
+                    ? "/entity-picker"
+                    : "/kanban"),
           {
             signal: AbortSignal.timeout(15000),
           },
@@ -51,38 +54,45 @@ export async function checkStartServer(
     assert.equal(response.status, 200);
     assert.match(
       await response.text(),
-      editorOnly
-        ? /Launch notes/
-        : propertiesOnly
-          ? /INV-1042/
-          : entityOnly
-            ? /Acme Studio/
-            : /Fjord Labs/,
+      timelineOnly
+        ? /Renewal history/
+        : editorOnly
+          ? /Launch notes/
+          : propertiesOnly
+            ? /INV-1042/
+            : entityOnly
+              ? /Acme Studio/
+              : /Fjord Labs/,
     );
     run(
       root,
       "pnpm",
       [
         "test:browser",
-        editorOnly
-          ? "editor.spec.ts"
-          : propertiesOnly
-            ? "properties.spec.ts"
-            : entityOnly
-              ? "entity-picker.spec.ts"
-              : "board.spec.ts",
+        timelineOnly
+          ? "timeline.spec.ts"
+          : editorOnly
+            ? "editor.spec.ts"
+            : propertiesOnly
+              ? "properties.spec.ts"
+              : entityOnly
+                ? "entity-picker.spec.ts"
+                : "board.spec.ts",
         "-g",
-        editorOnly
-          ? "independent editor"
-          : propertiesOnly
-            ? "invoice review"
-            : entityOnly
-              ? "keyboard, draft"
-              : "selects filter recruiters",
+        timelineOnly
+          ? "standalone timeline"
+          : editorOnly
+            ? "independent editor"
+            : propertiesOnly
+              ? "invoice review"
+              : entityOnly
+                ? "keyboard, draft"
+                : "selects filter recruiters",
         "--output=test-results/production-" + port,
       ],
       {
         BOARD_URL: origin,
+        TIMELINE_ONLY: timelineOnly ? "1" : "0",
         EDITOR_ONLY: editorOnly ? "1" : "0",
         PROPERTIES_ONLY: propertiesOnly ? "1" : "0",
         CUSTOM: "1",

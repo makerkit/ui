@@ -57,6 +57,14 @@ Each Properties-only consumer runs the same production, type, browser and receip
 
 Run `pnpm test:browser editor.spec.ts explorer.spec.ts` against the shared explorer started with `pnpm dev`. The installed consumer harness sets EDITOR_CANVAS=1 for its isolated route. Set EDITOR_ONLY=1 for an independent consumer. Set BOARD_URL and KIT to match the server. Use `node tools/editor-screens.mjs` on a full preview to refresh the private gallery and `node tools/editor-bundle.mjs` to measure production entries. See [Editor evidence](editor-report.md).
 
-The seven-host matrix now uses 35 jobs on ports 4520–4554 by default. Next and Void browser checks request the first route before the browser interactions so cold compilation is checked separately. The matrix verifies the install, compiles guide snippets and compares the installed sources after a successful run.
+The seven-host matrix now uses 42 jobs on ports 4520–4561 by default. Next and Void browser checks request the first route before the browser interactions so cold compilation is checked separately. The matrix verifies the install, compiles guide snippets and compares the installed sources after a successful run.
 
 For an Editor-specific integration check after staging the CLI and registry, run `node tools/editor-integration.mjs next-supabase 4752`. Pass a pinned host and an unused port. The script takes a private copy of the stage for that run, installs the Editor story dependencies through the CLI, checks exact file contents and host types, and runs the 14 Editor tests through the shared explorer. It writes a separate `-editor-stories.json` receipt. Keep the release matrix and standalone production checks as independent gates.
+
+## Timeline
+
+Use `pnpm test:browser timeline.spec.ts` against the full development server. Set BOARD_URL to its origin. Use `node tools/timeline-screens.mjs` for screenshots and the 500-row interaction sample, and `node tools/timeline-bundle.mjs` for isolated production dependency graphs. The private `pnpm test:consumer --timeline-only` job checks a clean standalone Next install. Full verification also runs paired installs, upgrades, native builds and browser checks for each supported host. See [Timeline evidence](timeline-report.md).
+
+The matrix runs a single consumer at a time by default. Override MATRIX_WORKERS on a dedicated runner. A fresh matrix checkout borrows pinned Git objects read-only. Its installed package files are compared after the browser run and retained under artifacts/installed for the final evidence checks. Disposable checkouts and CLI sessions are removed at process exit. Interrupted processes can leave scratch directories. Never store work there. Development hosts stay available for editor resolution and hot reload.
+
+Use `MATRIX_KEEP=1` only if you need the resulting checkouts for inspection or a separate run of `tools/table-production.mjs`. Use `CAPTURE_TIMELINE=1` to capture the combined previews on each host, then review the screenshots in docs/timeline and artifacts/timeline-&lt;host&gt;.

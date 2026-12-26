@@ -16,15 +16,16 @@ export function run(cwd, cmd, args, env = {}) {
   });
 }
 export const source = resolve(process.env.KIT_SOURCES ?? "..");
-export function snapshot(name, folder = name) {
+export function snapshot(name, folder = name, allocated = false) {
   const [repo, revision] = pins[name];
   const cwd = resolve("hosts", folder);
-  if (!fs.existsSync(cwd)) {
+  if (allocated || !fs.existsSync(cwd)) {
     fs.mkdirSync(dirname(cwd), { recursive: true });
     run(root, "git", [
       "clone",
       "-q",
-      "--no-hardlinks",
+      // Short-lived matrix jobs can borrow pinned objects read-only.
+      allocated ? "--shared" : "--no-hardlinks",
       "--no-checkout",
       resolve(source, repo),
       cwd,

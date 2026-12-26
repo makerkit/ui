@@ -12,8 +12,10 @@ const name = process.argv[2];
 const port = Number(process.argv[3]);
 const propertiesOnly = process.argv.includes("--properties-only");
 const editorOnly = process.argv.includes("--editor-only");
+const timelineOnly = process.argv.includes("--timeline-only");
 const moneyOnly = process.argv.includes("--money-only");
 const standalone = [
+  ["--timeline-only", "timeline"],
   ["--money-only", "money-input"],
   ["--editor-only", "editor"],
   ["--properties-only", "properties"],
@@ -44,6 +46,8 @@ if (!alone && entries.some((e) => e.id === "editor"))
   install(name, folder, undefined, "editor", cwd);
 if (!alone && entries.some((e) => e.id === "money-input"))
   install(name, folder, undefined, "money-input", cwd);
+if (!alone && entries.some((e) => e.id === "timeline"))
+  install(name, folder, undefined, "timeline", cwd);
 const variant = name === "void-internal-tools" ? "internal-tools" : name;
 const hashes = {};
 for (const entry of entries) {
@@ -67,6 +71,21 @@ if (!alone && name.startsWith("void"))
   assert.match(fs.readFileSync(web + "/vite.config.ts", "utf8"), /@kit\/kanban > @dnd-kit\/core/);
 mount(cwd, name, entries);
 const components = previewRoot(cwd, name);
+if (entries.some((e) => e.id === "timeline")) {
+  if (timelineOnly)
+    for (const other of selected(undefined, name).filter((e) => e.id !== "timeline"))
+      assert(!fs.existsSync(cwd + "/" + other.destination));
+  const examples = fs
+    .readFileSync(cwd + "/packages/timeline/README.md", "utf8")
+    .split("```tsx")
+    .slice(1);
+  assert(examples.length >= 3);
+  for (const [i, example] of examples.entries()) {
+    const code = example.split("```")[0];
+    if (!timelineOnly || !code.includes("@kit/editor"))
+      write(components + "/timeline-example-" + i + ".tsx", code);
+  }
+}
 if (entries.some((entry) => entry.id === "data-table")) {
   const snippets = fs
     .readFileSync(cwd + "/packages/data-table/README.md", "utf8")
@@ -226,10 +245,20 @@ try {
       VITE_SUPABASE_PUBLIC_KEY: env.NEXT_PUBLIC_SUPABASE_PUBLIC_KEY,
     };
     run(web, "pnpm", ["run", "build"], production);
-    await checkStartServer(web, port, production, alone, propertiesOnly, editorOnly);
+    await checkStartServer(web, port, production, alone, propertiesOnly, editorOnly, timelineOnly);
   } else run(web, "pnpm", ["exec", next ? "next" : "vp", "build"], next ? env : {});
   await browser(cwd, name, port, entries);
+  // Save the exact installed files after verification, not a copy of the stage.
+  // Evidence checks can then release the full dependency tree immediately.
+  for (const file of Object.keys(hashes)) {
+    for (const part of json("artifacts/" + file).files) {
+      const installed = fs.readFileSync(cwd + "/" + part.target, "utf8");
+      assert.equal(installed, part.content);
+      write("artifacts/installed/" + report + "/" + part.target, installed);
+    }
+  }
   write("artifacts/" + report + ".json", {
+    installed: "artifacts/installed/" + report,
     folder,
     name,
     revision: json("tools/pins.json")[name][1],
