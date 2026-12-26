@@ -47,5 +47,5 @@ export default [
     Legacy,
     "Use @kit/timeline and legacyComment from @kit/editor/model for authorized plain text history.",
   ),
-  story("lab", "Playground", () => <Workspace scenario="lab" />, collaboration),
+  story("lab", "Delivery playground", () => <Workspace scenario="lab" />, collaboration),
 ];
