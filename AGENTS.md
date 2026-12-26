@@ -1,0 +1,7 @@
+# Working in MakerKit UI
+
+- Start at components/kanban/README.md, src/index.ts and the model tests. Reuse Kanban for paged, ordered records under user-defined stages. Supply card components and stage rules from the app. Keep editable source in components, never edit hosts or artifacts to fix a test.
+- Select a reference kit with `pnpm host --host next-supabase`. Use only public @kit/ui exports. One-way sync and the editor mapping are for development. Customers receive packages/kanban from a registry item. Until release, verify installation with `pnpm test:consumer`. Never run public install or publish flows on a customer's behalf.
+- Strict ESM TypeScript, explicit state owners, no private aliases or copied primitives. Keep the client boundary. Server writes must recheck actor, scope, record version, neighbors and permissions transactionally. Pass the request ID through retries and reconcile by revision. Refetch uncertain writes.
+- Use renderCard for app actions and beforeMove for input. Keep getId stable. Test ordinary, denied and pending moves, rollback over fresh props and keyboard + touch. Preserve customer files with three-way review. Never apply a missing base or deletion automatically.
+- Read docs/review.md. Use the pinned tools. Refresh declarations with `pnpm build && pnpm api-report`, record visible changes in .changeset, then run `pnpm ready`. Release evidence requires `pnpm releasecheck`. Keep originals read-only and licensed files private.

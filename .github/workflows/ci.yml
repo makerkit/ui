@@ -1,0 +1,31 @@
+name: Private UI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ui-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, macOS, ARM64, makerkit-ui]
+    timeout-minutes: 40
+    env:
+      KIT_SOURCES: ${{ vars.KIT_SOURCES }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76
+        with:
+          node-version: 24
+          cache: true
+          run-install: false
+      - run: test -n "$KIT_SOURCES" && test -d "$KIT_SOURCES"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium
+      - run: pnpm host --host next-supabase
+      - run: pnpm releasecheck

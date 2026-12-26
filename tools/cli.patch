@@ -1,0 +1,98 @@
+diff --git a/src/utils/install-registry-files.ts b/src/utils/install-registry-files.ts
+index e37ab89..80a0bd6 100644
+--- a/src/utils/install-registry-files.ts
++++ b/src/utils/install-registry-files.ts
+@@ -1,6 +1,8 @@
+ import { dirname, join } from 'path';
+ import fs from 'fs-extra';
+ 
++import { checkKanban } from './kanban';
++
+ export interface RegistryFile {
+   path: string;
+   content: string;
+@@ -49,12 +51,15 @@ export async function installRegistryFiles(
+ ): Promise<RegistryItem> {
+   const item = await fetchRegistryItem(variant, pluginId, username, majorVersion);
+   const cwd = process.cwd();
++  if (pluginId === 'kanban') await checkKanban(variant, majorVersion, item);
+ 
+   for (const file of item.files) {
+     const targetPath = join(cwd, file.target);
+ 
+     await fs.ensureDir(dirname(targetPath));
+-    await fs.writeFile(targetPath, file.content);
++    await fs.writeFile(targetPath, file.content, {
++      flag: pluginId === 'kanban' ? 'wx' : 'w',
++    });
+   }
+ 
+   return item;
+diff --git a/src/utils/kanban.ts b/src/utils/kanban.ts
+new file mode 100644
+index 0000000..5bf91f7
+--- /dev/null
++++ b/src/utils/kanban.ts
+@@ -0,0 +1,62 @@
++import fs from 'fs-extra';
++
++import type { RegistryItem } from './install-registry-files';
++
++export async function checkKanban(
++  variant: string,
++  major: number | undefined,
++  item: RegistryItem
++) {
++  const web = await fs.readJson('apps/web/package.json');
++  const ui = await fs.readJson('packages/ui/package.json');
++  const workspace = await fs.readFile('pnpm-workspace.yaml', 'utf8');
++  const css = await fs.readFile('apps/web/styles/globals.css', 'utf8');
++  const supported = ['void-cloudflare:1', 'next-supabase:4', 'next-drizzle:2'];
++  if (variant === 'void-cloudflare') {
++    const vite = await fs.readFile('apps/web/vite.config.ts', 'utf8');
++    if (!/const (clientDeps|compilerRuntime) = \[/.test(vite) && !vite.includes('@kit/kanban > @dnd-kit/core')) {
++      throw Error('Check the client and void_worker optimizeDeps lists before adding Kanban.');
++    }
++  }
++  if (
++    !supported.includes(variant + ':' + major) ||
++    web.name !== 'web' ||
++    !web.dependencies?.react ||
++    !web.dependencies['react-dom'] ||
++    !ui.exports?.['./button'] ||
++    ui.name !== '@kit/ui' ||
++    !(await fs.pathExists('packages/ui/' + ui.exports['./button'])) ||
++    (await fs.lstat('packages')).isSymbolicLink() ||
++    !workspace.includes('packages/*') ||
++    !css.includes('packages/*/src/')
++  ) {
++    throw Error(
++      'Kanban requires a supported kit major, web, React, @kit/ui/button and workspace Tailwind sources.'
++    );
++  }
++  if (
++    (await fs.readdir('packages')).some(name => name.toLowerCase() === 'kanban') ||
++    web.dependencies['@kit/kanban'] ||
++    web.devDependencies?.['@kit/kanban']
++  ) {
++    throw Error(
++      'Existing Kanban files or dependency. Review the partial install before retrying.'
++    );
++  }
++  const targets = new Set(item.files.map((file) => file.target));
++  if (
++    item.name !== 'kanban' ||
++    targets.size !== item.files.length ||
++    !targets.has('packages/kanban/package.json') ||
++    !targets.has('packages/kanban/src/index.ts') ||
++    item.files.some(
++      (file) =>
++        !file.content ||
++        !/^packages\/kanban\/(package\.json|README\.md|src\/[a-z-]+\.tsx?)$/.test(
++          file.target
++        )
++    )
++  ) {
++    throw Error('Invalid Kanban registry item.');
++  }
++}

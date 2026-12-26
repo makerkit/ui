@@ -1,0 +1,12 @@
+{
+  "extends": ["./tsconfig.base.json", "./tsconfig.host.json"],
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "types": ["node", "react", "react-dom"]
+  },
+  "include": ["components", "previews", "vite.config.ts", "playwright.config.ts", "tests"]
+}
