@@ -1,0 +1,23 @@
+{
+  "name": "@kit/properties",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model": "./src/model.ts"
+  },
+  "dependencies": {
+    "@kit/money-input": "workspace:*",
+    "@kit/ui": "workspace:*",
+    "@tanstack/react-form": "1.33.6"
+  },
+  "devDependencies": {
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  }
+}
