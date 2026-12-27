@@ -16,6 +16,7 @@ import {
 } from './domain';
 import { WorkflowRunHistory, Inbox } from './history';
 import Studio, { Gallery, Scale, VersionDemo } from './index';
+import Live from './live';
 import Minimal from './minimal';
 const broken = structuredClone(crm);
 broken.nodes[4]!.config.owner = 'former-owner';
@@ -34,6 +35,18 @@ const runs =
   'Display the original snapshot with WorkflowRunViewer and @kit/timeline. Keep repeated attempts and redacted failure details. Expose only authorized retry or resume operations.';
 export default [
   story('CRM lead qualification', Studio, lead),
+  // This story needs the local development database and worker.
+  ...(process.env.NEXT_PUBLIC_MAKERKIT_UI_SITE === 'true'
+    ? []
+    : [
+        story(
+          'Stack automations',
+          Live,
+          lead +
+            ' Use the local Stack workspace until release. Add @makerkit/workflows-core, @makerkit/workflows, @makerkit/workflows-postgres, @makerkit/forms, @makerkit/forms-postgres, @makerkit/notifications and @makerkit/approvals with pnpm for the server. Use @makerkit/workflows-cloudflare in the Worker and @makerkit/workflows-testing for tests. See examples/workflow-builder/north.mts. Save drafts, publish immutable revisions, atomically accept Forms events, dispatch via the outbox, reauthorize approval decisions, persist their signal before waking and inspect original runs. ' +
+            runs,
+        ),
+      ]),
   story(
     'Minimal',
     Minimal,

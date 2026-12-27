@@ -16,11 +16,18 @@ import { postgresNotificationsStore } from '@makerkit/notifications/postgres';
 import { createTestNotifications } from '@makerkit/notifications/testing';
 import { migrate, type SqlExecutor } from '@makerkit/stack-kit/sql';
 import { fakeClock } from '@makerkit/stack-kit/testing';
+import { createWorkflows } from '@makerkit/workflows';
+import {
+  postgresWorkflowsStore,
+  migrations as workflows,
+} from '@makerkit/workflows-postgres';
 
+import { compileFilters } from '@kit/filters/model';
 import {
   parseWorkflow,
   validateWorkflow,
   type Workflow,
+  type Variable,
 } from '@kit/workflow-builder/model';
 
 import {
@@ -32,6 +39,8 @@ import {
   predicate,
   purchase,
   vendor,
+  fields,
+  readCondition,
 } from '../../previews/workflow-builder/domain.ts';
 
 const clock = fakeClock('2027-01-10T10:00:00Z');
@@ -218,12 +227,105 @@ try {
       }
     },
   });
+  await migrate({ executor, migrations: workflows });
+  const vendors = createWorkflows<null>({
+    store: postgresWorkflowsStore(executor),
+    actorId: 'intake',
+    context: null,
+    clock,
+    authorize: ({ actor, workflowId }) =>
+      actor.tenantId === 'north' && (!workflowId || workflowId === vendor.id),
+    registry: catalog
+      .filter((s) =>
+        ['event', 'record', 'condition', 'approve', 'notify', 'task'].includes(
+          s.type,
+        ),
+      )
+      .map((s) => ({
+        type: s.type,
+        kind: s.kind,
+        version: s.version,
+        transactional: true,
+        ...(s.fields ? { fields: s.fields } : {}),
+        ...(s.ports ? { ports: s.ports } : {}),
+        async execute({ input, config, step, runId, tx, now, executionKey }) {
+          if (typeof input.id !== 'string') throw Error('Missing submission');
+          const subjectId = input.id;
+          switch (step.type) {
+            case 'event':
+              return { output: input };
+            case 'record':
+              return {}; // Forms has verified the required certificate.
+            case 'condition': {
+              const query = readCondition(config, [
+                { id: 'international' } as Variable,
+              ]);
+              const match = compileFilters(fields, query, {
+                zone: 'UTC',
+                now: new Date(now),
+              })({ ...sample, international: input.international === true });
+              return { port: match ? 'yes' : 'no' };
+            }
+            case 'approve': {
+              const assigneeId = config.reviewer;
+              if (assigneeId !== 'procurement' && assigneeId !== 'compliance')
+                throw Error('Reviewer unavailable');
+              const { approval } = await tenant.inTransaction(tx!).request({
+                type: 'vendor',
+                subjectId,
+                subjectVersion: '1',
+                key: executionKey,
+                actorId: 'intake',
+                assigneeId,
+              });
+              await tx!.query('INSERT INTO wf_approval VALUES ($1,$2,$3,$4)', [
+                'north',
+                subjectId,
+                approval.id,
+                assigneeId,
+              ]);
+              return {
+                wait: {
+                  kind: 'approval',
+                  subject: approval.id,
+                  revision: approval.subjectVersion,
+                  until: new Date(Date.parse(now) + 86400000).toISOString(),
+                },
+              };
+            }
+            case 'task':
+              await tx!.query('INSERT INTO corrections VALUES ($1,$2)', [
+                'north',
+                subjectId,
+              ]);
+              return {};
+            case 'notify':
+              await team.inTransaction(tx!).publish({
+                recipientId: 'vendor-fixture',
+                topic: 'vendors',
+                key: runId + '/' + step.id,
+                title: 'Review complete',
+                body: 'Check your vendor application.',
+                defaults: { inbox: true, email: false },
+              });
+              return {};
+            default:
+              throw Error('Unknown step');
+          }
+        },
+      })),
+  }).forTenant('north');
+  await vendors.publish({
+    draft: { definition: vendor },
+    key: 'vendor',
+    expectedRevision: '',
+  });
   const reviews: AcceptancePolicy<SqlExecutor> = {
     id: 'vendor-review',
     version: 1,
     async accept({ tenantId, tx, submission, previousSubmission }) {
       const international = submission.answers.international === true;
-      const client = approvals.forTenant(tenantId).inTransaction(tx);
+      assert.equal(tenantId, 'north');
       if (previousSubmission) {
         const { rows } = await tx.query(
           'SELECT 1 FROM corrections WHERE tenant=$1 AND id=$2 FOR UPDATE',
@@ -231,28 +333,15 @@ try {
         );
         if (!rows.length) throw Error('Request a correction first');
       }
-      const { effects } = evaluate(vendor, { ...sample, international });
-      const review = effects.at(-1)!.step;
-      const assigneeId = review.config.reviewer;
-      if (
-        review.type !== 'approve' ||
-        (assigneeId !== 'compliance' && assigneeId !== 'procurement')
-      )
-        throw Error('Unsupported vendor reviewer');
-      const { approval } = await client.request({
-        type: 'vendor',
-        subjectId: submission.ref.id,
-        subjectVersion: vendor.revision,
-        key: submission.ref.id,
-        actorId: 'intake',
-        assigneeId,
+      const id = submission.ref.id;
+      await vendors.inTransaction(tx).accept({
+        key: id,
+        type: 'event',
+        version: 1,
+        sourceId: id,
+        input: { id, international },
+        eventTime: clock.now().toISOString(),
       });
-      await tx.query('INSERT INTO wf_approval VALUES ($1,$2,$3,$4)', [
-        tenantId,
-        submission.ref.id,
-        approval.id,
-        assigneeId,
-      ]);
     },
   };
   await executor.query(
@@ -559,29 +648,47 @@ try {
       actorId: row.reviewer,
     });
   }
-  const pending = await lookup(original.submission.id);
-  assert.equal(pending?.assigneeId, 'compliance');
-  await executor.transaction(async (tx) => {
-    const result = await tenant.inTransaction(tx).decide({
-      type: 'vendor',
-      approvalId: pending!.id,
-      subjectId: original.submission.id,
-      expectedRevision: pending!.revision,
-      key: 'correct',
-      decision: 'changes',
-      actorId: 'compliance',
+  async function reviewVendor(
+    id: string,
+    actorId: string,
+    decision: 'changes' | 'approved' | 'rejected',
+  ) {
+    const run = (await vendors.runs()).items.find((r) => r.triggerKey === id)!;
+    assert.equal((await vendors.drive(run.id)).status, 'waiting');
+    const waiting = await vendors.run(run.id);
+    const pending = await lookup(id);
+    assert.equal(pending?.assigneeId, actorId);
+    await executor.transaction(async (tx) => {
+      const result = await tenant.inTransaction(tx).decide({
+        type: 'vendor',
+        approvalId: pending!.id,
+        subjectId: id,
+        expectedRevision: pending!.revision,
+        key: decision,
+        decision,
+        actorId,
+      });
+      if (result.status !== 'applied' || result.approval.decision !== decision)
+        throw Error('Decision conflict');
+      await vendors.inTransaction(tx).signal({
+        runId: run.id,
+        node: waiting.node,
+        subject: result.approval.id,
+        revision: result.approval.subjectVersion,
+        port: decision,
+      });
     });
-    assert.equal(result.status, 'applied');
-    await tx.query('INSERT INTO corrections VALUES ($1,$2)', [
-      'north',
-      original.submission.id,
-    ]);
-  });
+    assert.equal((await vendors.drive(run.id)).status, 'completed');
+  }
+  await reviewVendor(original.submission.id, 'compliance', 'changes');
   const corrected = await visitor.submit(amendment);
-  assert.equal(
-    (await lookup(corrected.submission.id))?.assigneeId,
-    'procurement',
-  );
+  await reviewVendor(corrected.submission.id, 'procurement', 'approved');
+  const refused = await visitor.submit({
+    ...application,
+    idempotencyKey: crypto.randomUUID(),
+  });
+  await reviewVendor(refused.submission.id, 'compliance', 'rejected');
+  assert.equal(await team.forRecipient('vendor-fixture').unreadCount(), 2);
   const paused = evaluate(purchase, sample);
   assert.equal(paused.events.at(-1)?.status, 'waiting');
   const request = {

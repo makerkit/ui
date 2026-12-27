@@ -57,9 +57,11 @@ The full explorer runs in the **Next.js Supabase** kit. The [registry catalog](t
 
 [![Workflow Builder highlights the review branch for a $7,500 enquiry below the $9,000 threshold](docs/workflow-builder/editor.png)](docs/workflow-builder.md)
 
-The [editor](previews/workflow-builder/index.tsx) and [server example](examples/workflow-builder/stack.mts) share a [workflow definition](previews/workflow-builder/domain.ts). The editor simulates both paths. On the server, **Stack Forms** accepts the submission. Your app checks reviewer access, creates a task and calls **Stack Notifications** in the same transaction. Replaying the submission leaves one task and one alert.
+Try the rule in [Lead routing](http://localhost:3100/#/workflow-builder/stack%20forms%20routing) with sample data. Then open [Stack automations](http://localhost:3100/#/workflow-builder/stack%20automations) to publish it and submit a real Stack form against a local database.
 
-[Follow the walkthrough](docs/workflow-builder.md) · [See the mobile editor](docs/workflow-builder/mobile.png) · [Explore Stack](https://makerkit.dev/docs/stack)
+In [North Studio](examples/workflow-builder/north.mts), Forms saves the submission and Workflows records the run in one transaction. After commit, a worker follows the published graph. Approve the enquiry to create a contact task, then inspect an earlier run to see the rule it used. Changing the threshold requires no worker deployment.
+
+[Run the walkthrough](docs/workflow-builder.md#run-north-studio-against-stack) · [See the mobile editor](docs/workflow-builder/mobile.png) · [Explore Stack](https://makerkit.dev/docs/stack)
 
 ### More integrations
 
@@ -107,12 +109,14 @@ Try [Lead routing](http://localhost:3100/#/workflow-builder/stack%20forms%20rout
 
 ### Run the Stack examples
 
-The [Sales consultation](http://localhost:3100/#/calendar/sales%20consultation) and [Usage and plan](http://localhost:3100/#/metrics/usage%20and%20plan) stories use built Stack SDKs. Place the built Stack checkout at `../stack` or set `STACK_ROOT` to its absolute path before starting the explorer.
+The [Stack automations](http://localhost:3100/#/workflow-builder/stack%20automations), [Sales consultation](http://localhost:3100/#/calendar/sales%20consultation) and [Usage and plan](http://localhost:3100/#/metrics/usage%20and%20plan) stories use built Stack SDKs. Place the built Stack checkout at `../stack` or set `STACK_ROOT` to its absolute path before starting the explorer.
+
+Stack automations needs a Stack checkout with the six Workflows packages. Run `pnpm build` in that checkout first. The default story uses Cloudflare Workflows locally through Miniflare. Choose **New local workspace** to use the Stack driver in a fresh demo tenant.
 
 After preparing the host, run any of these checks from the repository root. The server checks use local test data, including in-memory PGlite databases, and require no production credentials.
 
 ```sh
-node tools/workflow-stack.mjs
+node tools/workflow-stack.mjs --cloudflare
 node tools/calendar-stack.mjs
 node tools/importer-stack.mjs
 node tools/notification-stack.mjs

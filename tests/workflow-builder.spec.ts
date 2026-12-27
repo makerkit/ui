@@ -644,3 +644,184 @@ test('vendor insertion keeps the route and search separate from scrolling result
   await input.press('Enter');
   await expect(node(p, 'Update record')).toHaveCount(1);
 });
+
+test('Stack automation publishes edited JSON to the local Cloudflare interpreter', async ({
+  page: p,
+}) => {
+  await story(p, 'stack automations');
+  const rows = p
+    .getByRole('list', { name: 'Recent runs' })
+    .getByRole('listitem');
+  await button(p, 'Submit form · v1').click();
+  await expect(rows.first()).toContainText('Juniper · sarah · 1 task', {
+    timeout: 25000,
+  });
+  await button(p, 'Map Organization').click();
+  await p.getByRole('option', { name: /Project type/ }).click();
+  await node(p, 'Qualify lead').click();
+  await button(p, 'Advanced').click();
+  await button(p, 'Edit filters').click();
+  await button(p, 'Budget at least 5000').click();
+  await p.getByRole('textbox', { name: 'Value' }).fill('9000');
+  await button(p, 'Done').click();
+  await button(p, 'Apply').click();
+  await button(p, 'Save draft').click();
+  await expect(button(p, 'Save draft')).toBeDisabled();
+  await button(p, 'Review changes').click();
+  await button(p, 'Publish').click();
+  await button(p, 'Submit form · v3').click();
+  await expect(rows.first()).toContainText('approval', { timeout: 20000 });
+  // Simulate a committed decision whose HTTP response raced the provider wake.
+  await p.route('**/api/workflows-demo', async (route) => {
+    if (route.request().postDataJSON().op !== 'approved')
+      return route.continue();
+    const response = await route.fetch();
+    const body = await response.json();
+    Object.assign(body.runs[0], {
+      status: 'waiting',
+      reason: 'approval',
+      node: 'approve-10',
+    });
+    await route.fulfill({ json: body });
+  });
+  await button(p, 'Approve').click();
+  await expect(rows.first()).toContainText('v3 · completed', {
+    timeout: 20000,
+  });
+  await expect(rows.first()).toContainText('2 tasks');
+  await p.getByLabel('Budget ($)', { exact: true }).fill('11500');
+  await button(p, 'Submit form · v3').click();
+  await expect(rows.first()).toContainText('Campaign · sarah · 1 task', {
+    timeout: 20000,
+  });
+  await button(p, 'Inspect run 3').click();
+  await expect(p.getByText('Published revision 1 · completed')).toBeVisible();
+  await expect(node(p, 'Qualify lead')).toBeVisible();
+  await button(p, 'Back to studio').click();
+  await button(p, 'New local workspace').click();
+  await expect(button(p, 'Submit form · v1')).toBeEnabled();
+  await expect(rows).toHaveCount(0);
+});
+
+test('Stack automation recovers a lost response and rejects stale or cross-workspace requests', async ({
+  page: p,
+}) => {
+  let token = '',
+    other = '',
+    id = '',
+    lost = false;
+  const workspaces: string[] = [];
+  await p.route('**/api/workflows-demo', async (route) => {
+    const { op } = route.request().postDataJSON();
+    const response = await route.fetch();
+    const body = await response.json();
+    if (op === 'init') {
+      workspaces.push(body.token);
+      if (!route.request().postDataJSON().cloud) other = body.token;
+    }
+    if (op === 'submit') {
+      id = body.runs[0].id;
+    }
+    if (op === 'save' && !lost) {
+      token = route.request().postDataJSON().token;
+      lost = true;
+      await route.fulfill({ json: { message: 'Lost response' } });
+    } else await route.fulfill({ response });
+  });
+  await story(p, 'stack automations');
+  await p.getByLabel('Step name').fill('Verified answers');
+  await button(p, 'Save draft').click();
+  await expect(
+    p.getByRole('status', { name: 'Live v1 · Draft saved' }),
+  ).toBeVisible();
+  expect(lost).toBe(true);
+  const send = (body: object) =>
+    p.evaluate(
+      async (body) =>
+        (
+          await fetch('/api/workflows-demo', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(body),
+          })
+        ).json(),
+      body,
+    );
+  expect(workspaces).toEqual([token]);
+  const { draft } = await send({ token, op: 'refresh' });
+  expect(draft.definition.revision).toBe('2');
+  await send({
+    token,
+    op: 'save',
+    request: { draft, requestId: 'concurrent', expectedRevision: '2' },
+  });
+  await p.getByLabel('Step name').fill('Local edits');
+  await button(p, 'Save draft').click();
+  await button(p, 'Recover draft').click();
+  await button(p, 'Apply local edits').click();
+  await expect(node(p, 'Local edits')).toBeVisible();
+  await p.getByLabel('Budget ($)', { exact: true }).fill('3000');
+  await button(p, 'Submit form · v1').click();
+  await expect(button(p, 'Reject')).toBeVisible();
+  expect(
+    (await send({ op: 'approved', token, runId: id, node: 'wrong' })).message,
+  ).toBeTruthy();
+  await button(p, 'Reject').click();
+  await expect(p.getByText('v1 · completed')).toBeVisible();
+  await button(p, 'New local workspace').click();
+  await expect(p.getByText(/Local Stack runner/)).toBeVisible();
+  expect(workspaces).toEqual([token, other]);
+  expect(token).not.toBe(other);
+  expect(
+    (await send({ op: 'inspect', token: other, runId: id })).message,
+  ).toBeTruthy();
+});
+test('Stack automation on mobile keeps submission and inspection available', async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 390, height: 844 });
+  await story(p, 'stack automations');
+  await button(p, 'Submit form · v1').click();
+  await expect(p.getByText('v1 · completed')).toBeVisible({ timeout: 20000 });
+  await button(p, 'Inspect run 1').click();
+  await expect(p.getByText('Published revision 1 · completed')).toBeVisible();
+  expect(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await button(p, 'Back to studio').click();
+});
+
+test('Stack automation replays a lost Forms receipt once and cancels a pending review', async ({
+  page: p,
+}) => {
+  let lost = false;
+  const keys = new Set<string>();
+  await p.route('**/api/workflows-demo', async (route) => {
+    const { op, key } = route.request().postDataJSON();
+    if (op !== 'submit') return route.continue();
+    keys.add(key);
+    const result = await route.fetch();
+    if (lost) return route.fulfill({ response: result });
+    lost = true;
+    await route.fulfill({ json: { message: 'Response lost' } });
+  });
+  await story(p, 'stack automations');
+  await p.getByLabel('Budget ($)', { exact: true }).fill('2000');
+  await button(p, 'Submit form · v1').click();
+  await button(p, 'Retry submission').click();
+  await expect(button(p, 'Approve')).toBeVisible({ timeout: 20000 });
+  expect(keys.size).toBe(1);
+  await expect(
+    p.getByRole('list', { name: 'Recent runs' }).getByRole('listitem'),
+  ).toHaveCount(1);
+  await button(p, 'Cancel run').click();
+  await expect(p.getByText('v1 · cancelled')).toBeVisible();
+  await expect(button(p, 'Approve')).toHaveCount(0);
+  const result = await new AxeBuilder({ page: p })
+    .include('[data-studio]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .analyze();
+  expect(result.violations.map((v) => [v.id, v.nodes[0]?.target])).toEqual([]);
+});

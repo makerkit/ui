@@ -502,6 +502,11 @@ export const workflowBuilder = {
     'Design automations and resource transitions, test routes and inspect runs',
   runtime: '@xyflow/react',
   spec: 'workflow-builder.spec.ts',
+  previewHandler: {
+    path: 'workflows-demo',
+    module: 'service',
+    handler: 'handleWorkflows',
+  },
   standalone: 'minimal.tsx',
   kits: component.kits,
   files: [
