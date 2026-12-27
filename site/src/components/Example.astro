@@ -1,5 +1,12 @@
 ---
-import { ArrowUpRight, RotateCcw, Maximize2, ChevronRight, ChevronLeft, PanelLeft } from 'lucide-react';
+import {
+  ArrowUpRight,
+  RotateCcw,
+  Maximize2,
+  ChevronRight,
+  ChevronLeft,
+  PanelLeft,
+} from 'lucide-react';
 import Shell from './Shell.astro';
 import Directory from './Directory.astro';
 import Canvas from './Canvas';
@@ -14,8 +21,9 @@ interface Props {
 }
 const { family, example, overview, directory } = Astro.props;
 const { name, slug, prompt, source, index } = example;
-const current = family.items.findIndex(item => item.slug === slug);
-const previous = family.items[(current + family.items.length - 1) % family.items.length]!;
+const current = family.items.findIndex((item) => item.slug === slug);
+const previous =
+  family.items[(current + family.items.length - 1) % family.items.length]!;
 const next = family.items[(current + 1) % family.items.length]!;
 const stack: Record<string, [string, string]> = {
   calendar: ['Booking', 'booking/resources'],
@@ -44,97 +52,179 @@ const instructions: Record<string, string> = {
 
 <Shell
   explorer
-  title={directory ? 'Component explorer' : overview ? family.title : name + ' · ' + family.title}
+  title={
+    directory
+      ? 'Component explorer'
+      : overview
+        ? family.title
+        : name + ' · ' + family.title
+  }
   description={instructions[slug] ?? family.description}
 >
   <main class="flex h-[calc(100dvh-4rem-1px)] flex-col overflow-hidden md:flex-row">
     <Directory {slug} />
     <div class="flex min-h-0 min-w-0 flex-1 flex-col">
       <div class="flex min-h-14 shrink-0 items-center gap-1 border-b px-2 text-sm sm:gap-2 sm:px-4">
-        <button id="toggle-directory" aria-controls="directory" aria-expanded="true" aria-label="Hide variants" title="Hide variants" class="flex shrink-0 items-center gap-1.5 rounded-md p-2 hover:bg-muted">
-          <PanelLeft size={17} /><span class="md:hidden">Variants</span>
+        <button
+          id="toggle-directory"
+          aria-controls="directory"
+          aria-expanded="true"
+          aria-label="Hide variants"
+          title="Hide variants"
+          class="flex shrink-0 items-center gap-1.5 rounded-md p-2 hover:bg-muted"
+        >
+          <PanelLeft size={17} />
+          <span class="md:hidden">Variants</span>
         </button>
-        <a href={'/components/' + family.id} class="hidden shrink-0 text-muted-foreground hover:underline lg:block">{family.title}</a>
-        <ChevronRight size={14} className="hidden shrink-0 text-muted-foreground lg:block" />
+        <a
+          href={'/components/' + family.id}
+          class="hidden shrink-0 text-muted-foreground hover:underline lg:block"
+        >
+          {family.title}
+        </a>
+        <ChevronRight
+          size={14}
+          className="hidden shrink-0 text-muted-foreground lg:block"
+        />
         <div class="relative flex min-w-0 items-center gap-1 rounded-md px-1.5 py-1 hover:bg-muted focus-within:ring-2 focus-within:ring-ring">
-          <h1 class="truncate font-semibold">{overview ? family.title : name}</h1>
-          <ChevronRight size={14} className="shrink-0 rotate-90 text-muted-foreground" />
-          <select id="picker" aria-label="Choose example" class="absolute inset-0 w-full cursor-pointer opacity-0">
+          <h1 class="truncate font-semibold">
+            {overview ? family.title : name}
+          </h1>
+          <ChevronRight
+            size={14}
+            className="shrink-0 rotate-90 text-muted-foreground"
+          />
+          <select
+            id="picker"
+            aria-label="Choose example"
+            class="absolute inset-0 w-full cursor-pointer opacity-0"
+          >
             {family.items.map((s) => (
-              <option value={'/examples/' + s.slug} selected={s.slug === slug}>{s.name}</option>
+              <option value={'/examples/' + s.slug} selected={s.slug === slug}>
+                {s.name}
+              </option>
             ))}
           </select>
         </div>
         {family.items.length > 1 && (
           <div class="hidden items-center text-muted-foreground xl:flex">
-            <a href={'/examples/' + previous.slug} class="rounded-md p-1.5 hover:bg-muted" title={previous.name} aria-label="Previous variant"><ChevronLeft size={15} /></a>
-            <span class="text-xs tabular-nums">{current + 1} / {family.items.length}</span>
-            <a href={'/examples/' + next.slug} class="rounded-md p-1.5 hover:bg-muted" title={next.name} aria-label="Next variant"><ChevronRight size={15} /></a>
+            <a
+              href={'/examples/' + previous.slug}
+              class="rounded-md p-1.5 hover:bg-muted"
+              title={previous.name}
+              aria-label="Previous variant"
+            >
+              <ChevronLeft size={15} />
+            </a>
+            <span class="text-xs tabular-nums">
+              {current + 1} / {family.items.length}
+            </span>
+            <a
+              href={'/examples/' + next.slug}
+              class="rounded-md p-1.5 hover:bg-muted"
+              title={next.name}
+              aria-label="Next variant"
+            >
+              <ChevronRight size={15} />
+            </a>
           </div>
         )}
         <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-          <a href="#integration" class="rounded-md px-2 py-1.5 text-xs font-medium hover:bg-muted">Code<span class="hidden sm:inline"> & setup</span></a>
-          <ExamplePrompt client:only="react" name={family.title + ' / ' + name} instructions={prompt} plugins={plugins} />
-          <button class="rounded-md p-2 hover:bg-muted" title="Remount example" aria-label="Remount example" id="restart">
+          <a
+            href="#integration"
+            class="rounded-md px-2 py-1.5 text-xs font-medium hover:bg-muted"
+          >
+            Code<span class="hidden sm:inline"> & setup</span>
+          </a>
+          <ExamplePrompt
+            client:only="react"
+            name={family.title + ' / ' + name}
+            instructions={prompt}
+            plugins={plugins}
+          />
+          <button
+            class="rounded-md p-2 hover:bg-muted"
+            title="Remount example"
+            aria-label="Remount example"
+            id="restart"
+          >
             <RotateCcw size={16} />
           </button>
-          <a class="hidden rounded-md p-2 hover:bg-muted sm:block" href={'/embed/' + slug} aria-label="Open standalone example" title="Open standalone example" target="_blank" rel="noreferrer">
+          <a
+            class="hidden rounded-md p-2 hover:bg-muted sm:block"
+            href={'/embed/' + slug}
+            aria-label="Open standalone example"
+            title="Open standalone example"
+            target="_blank"
+            rel="noreferrer"
+          >
             <Maximize2 size={16} />
           </a>
         </div>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto bg-muted/30 p-2 sm:p-4">
         <div id="preview" class="mx-auto max-w-[1680px]">
-          {instructions[slug] && <p class="mb-3 px-1 text-sm text-pretty text-muted-foreground">{instructions[slug]}</p>}
+          {instructions[slug] && (
+            <p class="mb-3 px-1 text-sm text-pretty text-muted-foreground">
+              {instructions[slug]}
+            </p>
+          )}
           <div class="min-h-72 overflow-auto rounded-xl border bg-background shadow-xs">
             <Canvas client:only="react" {slug} {source} {index} />
           </div>
-    <section
-      id="integration"
-      class="mt-12 grid items-start gap-8 lg:grid-cols-[1fr_1.45fr]"
-    >
-      <div class="min-w-0 space-y-4">
-        <h2 class="text-2xl font-semibold tracking-tight">Add to your kit</h2>
-        <p class="leading-relaxed text-muted-foreground">
-          The UI plugins are in private preview. With access, omit any installed
-          plugins and run this command at your project root.
-        </p>
-        <pre class="rounded-lg bg-muted p-4 text-sm whitespace-pre-wrap break-words"><code>{command}</code></pre>
-        <p class="leading-relaxed text-muted-foreground">
-          Edit the source in <code>{'packages/' + family.id}</code>. Use your
-          own records, permissions and save logic.
-        </p>
-        {guide && (
-          <a
-            class="inline-flex items-center gap-1 font-medium hover:underline"
-            href={'https://makerkit.dev/docs/stack/' + guide[1]}
+          <section
+            id="integration"
+            class="mt-12 grid items-start gap-8 lg:grid-cols-[1fr_1.45fr]"
           >
-            Explore Stack {guide[0]} <ArrowUpRight size={16} />
+            <div class="min-w-0 space-y-4">
+              <h2 class="text-2xl font-semibold tracking-tight">
+                Add to your kit
+              </h2>
+              <p class="leading-relaxed text-muted-foreground">
+                The UI plugins are in private preview. With access, omit any
+                installed plugins and run this command at your project root.
+              </p>
+              <pre class="rounded-lg bg-muted p-4 text-sm whitespace-pre-wrap break-words"><code>{command}</code></pre>
+              <p class="leading-relaxed text-muted-foreground">
+                Edit the source in <code>{'packages/' + family.id}</code>. Use
+                your own records, permissions and save logic.
+              </p>
+              {guide && (
+                <a
+                  class="inline-flex items-center gap-1 font-medium hover:underline"
+                  href={'https://makerkit.dev/docs/stack/' + guide[1]}
+                >
+                  Explore Stack {guide[0]} <ArrowUpRight size={16} />
+                </a>
+              )}
+            </div>
+            {family.snippet && (
+              <div class="min-w-0">
+                <div class="mb-3 flex items-center justify-between">
+                  <h2 class="text-xl font-semibold tracking-tight">
+                    {family.packageName} starter
+                  </h2>
+                  <button
+                    id="copy"
+                    class="rounded-md border px-3 py-2 text-sm hover:bg-muted"
+                  >
+                    Copy code
+                  </button>
+                </div>
+                <pre
+                  id="code"
+                  tabindex="0"
+                  class="max-h-96 overflow-auto rounded-xl bg-zinc-950 p-5 text-[13px] leading-6 text-zinc-100"
+                ><code>{family.snippet}</code></pre>
+              </div>
+            )}
+          </section>
+          <a
+            href="#preview"
+            class="mt-6 mb-8 inline-block text-sm font-medium hover:underline"
+          >
+            Back to preview ↑
           </a>
-        )}
-      </div>
-      {family.snippet && (
-        <div class="min-w-0">
-          <div class="mb-3 flex items-center justify-between">
-            <h2 class="text-xl font-semibold tracking-tight">
-              {family.packageName} starter
-            </h2>
-            <button
-              id="copy"
-              class="rounded-md border px-3 py-2 text-sm hover:bg-muted"
-            >
-              Copy code
-            </button>
-          </div>
-          <pre
-            id="code"
-            tabindex="0"
-            class="max-h-96 overflow-auto rounded-xl bg-zinc-950 p-5 text-[13px] leading-6 text-zinc-100"
-          ><code>{family.snippet}</code></pre>
-        </div>
-      )}
-    </section>
-          <a href="#preview" class="mt-6 mb-8 inline-block text-sm font-medium hover:underline">Back to preview ↑</a>
         </div>
       </div>
     </div>

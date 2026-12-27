@@ -5,14 +5,17 @@ import { catalog } from '../../catalog';
 export const prerender = false;
 
 // The marketing gallery only needs public names and embed paths.
-const groups = catalog.map(({ title, items }) => ({
-  title,
-  items: items.map(({name, slug}) => ({name, slug})),
-})).sort((a, b) => a.title.localeCompare(b.title));
+const groups = catalog
+  .map(({ title, items }) => ({
+    title,
+    items: items.map(({ name, slug }) => ({ name, slug })),
+  }))
+  .sort((a, b) => a.title.localeCompare(b.title));
 
-export const GET: APIRoute = () => Response.json(groups, {
-  headers: {
-    'Access-Control-Allow-Origin': '*',
-    'Cache-Control': 'public, max-age=300',
-  },
-});
+export const GET: APIRoute = () =>
+  Response.json(groups, {
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': 'public, max-age=300',
+    },
+  });

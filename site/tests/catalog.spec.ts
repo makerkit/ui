@@ -14,7 +14,7 @@ test('every listed example mounts in a standalone frame', async ({ page }) => {
   });
   await page.goto('/examples');
   const slugs = await page
-    .locator('main a[href^="/examples/"]')
+    .locator('#variant-tree a[href^="/examples/"]')
     .evaluateAll((links) =>
       links.map((link) => link.getAttribute('href')!.split('/').pop()!),
     );

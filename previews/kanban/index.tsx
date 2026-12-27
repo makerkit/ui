@@ -43,6 +43,7 @@ export function BoardPreview({ story }: { story?: View }) {
   const [dark, setDark] = useState(false);
   const [reset, setReset] = useState(0);
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_MAKERKIT_UI_SITE === "true") return;
     document.documentElement.classList.toggle("dark", dark);
     document.documentElement.classList.toggle("light", !dark);
   }, [dark]);
@@ -120,14 +121,16 @@ export function BoardPreview({ story }: { story?: View }) {
         >
           <RotateCcw />
         </Button>
-        <Button
-          aria-label="Toggle dark mode"
-          variant="outline"
-          size="icon"
-          onClick={() => setDark(!dark)}
-        >
-          {dark ? <Sun /> : <Moon />}
-        </Button>
+        {process.env.NEXT_PUBLIC_MAKERKIT_UI_SITE !== "true" && (
+          <Button
+            aria-label="Toggle dark mode"
+            variant="outline"
+            size="icon"
+            onClick={() => setDark(!dark)}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </Button>
+        )}
       </nav>
       <Example key={view + scenario + reset} view={view} scenario={scenario} />
     </main>
