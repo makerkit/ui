@@ -1,0 +1,7 @@
+---
+import Example from '../../components/Example.astro';
+import { examples } from '../../catalog';
+const initial = examples.find(({example}) => example.slug === 'metrics-sales-overview') ?? examples[0]!;
+---
+
+<Example {...initial} directory />

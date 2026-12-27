@@ -667,6 +667,7 @@ function session() {
     adapter: memoryAdapter({ clock }),
   }).forTenant(crypto.randomUUID());
   return {
+    lastUsed: Date.now(),
     ready: setup(client, clock),
     advance: () => {
       delta += 301000;
@@ -674,10 +675,23 @@ function session() {
   };
 }
 const sessions = new Map<string, ReturnType<typeof session>>();
-export async function demo(request: Request) {
+export async function demo(
+  request: Request,
+  policy?: { maxSessions: number; idleMs: number },
+) {
   const body = await request.json();
+  if (policy) {
+    const cutoff = Date.now() - policy.idleMs;
+    for (const [token, context] of sessions) {
+      if (context.lastUsed < cutoff) sessions.delete(token);
+    }
+  }
   if (body.op === 'init') {
-    if (sessions.size >= 16) sessions.delete(sessions.keys().next().value!);
+    // Keep active visitors' reservations. The local explorer uses a small rotating fixture.
+    if (policy && sessions.size >= policy.maxSessions)
+      return new Response(null, { status: 503 });
+    if (!policy && sessions.size >= 16)
+      sessions.delete(sessions.keys().next().value!);
     const token = crypto.randomUUID();
     const context = session();
     sessions.set(token, context);
@@ -694,7 +708,8 @@ export async function demo(request: Request) {
     });
   }
   const context = sessions.get(body.token);
-  if (!context) return new Response(null, { status: 403 });
+  if (!context) return new Response(null, { status: policy ? 410 : 403 });
+  context.lastUsed = Date.now();
   const api = await context.ready;
   const { client } = api;
   const adapter = api.adapter();

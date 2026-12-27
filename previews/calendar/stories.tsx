@@ -23,12 +23,18 @@ function story(name: string, Example: ComponentType, prompt: string) {
   };
 }
 function booking(name: string, scenario: string, description: string) {
-  return story(
+  const entry = story(
     name,
     () => <BookingDemo scenario={scenario} />,
     description +
       ' Connect @kit/calendar/booking and @kit/calendar/scheduling to tenant-scoped @makerkit/booking on the server. Use @kit/entity-picker for eligible resources, @kit/properties for metadata and @kit/timeline for history. Reconcile by request ID.',
   );
+  if (scenario === 'studio')
+    return {
+      ...entry,
+      embed: () => <BookingDemo scenario={scenario} widgetOnly />,
+    };
+  return entry;
 }
 export default [
   story(

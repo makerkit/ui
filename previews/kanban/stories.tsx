@@ -1,4 +1,4 @@
-import { BoardPreview, views } from "./index";
+import { BoardPreview, EmbeddedBoard, views } from "./index";
 
 const workflows = {
   Pipeline:
@@ -11,6 +11,7 @@ const workflows = {
 export default views.map((name) => ({
   name,
   render: () => <BoardPreview story={name} />,
+  embed: () => <EmbeddedBoard view={name} />,
   prompt: `Use KanbanBoard from @kit/kanban with stable getId, application-owned renderCard and paged columns. ${workflows[name]}
 
 Support drag, touch and keyboard moves. In onMove, persist order transactionally, checking permissions, revision and neighbors. Reuse the request ID on retries, restore failed moves and refetch uncertain results.`,

@@ -81,7 +81,7 @@ export function Board() {
     return true;
   }
   return (
-    <main className="grid min-w-0 gap-4 p-4">
+    <main className="grid min-w-0 grid-cols-1 gap-4 p-4">
       <p role="status" className="text-sm">
         {message}
       </p>

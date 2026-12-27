@@ -134,7 +134,15 @@ export function BoardPreview({ story }: { story?: View }) {
   );
 }
 
-function Example({ view, scenario }: { view: View; scenario: string }) {
+export function EmbeddedBoard({ view }: { view: View }) {
+  return (
+    <main className="flex h-dvh flex-col bg-background py-5 text-foreground">
+      <Example view={view} scenario="Default" embedded />
+    </main>
+  );
+}
+
+function Example({ view, scenario, embedded = false }: { view: View; scenario: string; embedded?: boolean }) {
   const stages =
     scenario === "Many columns"
       ? Array.from({ length: 18 }, (_, i) => "Stage " + (i + 1))
@@ -150,17 +158,18 @@ function Example({ view, scenario }: { view: View; scenario: string }) {
   const [limits, setLimits] = useState<Record<string, number>>({});
   const [detail, setDetail] = useState<RecordItem | null>(null);
   const [retry, setRetry] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(embedded);
   const modal = useRef<HTMLDialogElement>(null);
   const key = view + scenario;
   useEffect(() => {
+    if (embedded) return;
     const saved = localStorage.getItem(key);
     if (saved) setRows(JSON.parse(saved));
     setReady(true);
-  }, [key]);
+  }, [key, embedded]);
   useEffect(() => {
-    if (ready) localStorage.setItem(key, JSON.stringify(rows));
-  }, [rows, key, ready]);
+    if (ready && !embedded) localStorage.setItem(key, JSON.stringify(rows));
+  }, [rows, key, ready, embedded]);
   function open(item: RecordItem) {
     setDetail(item);
     modal.current?.showModal();

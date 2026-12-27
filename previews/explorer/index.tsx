@@ -1,5 +1,5 @@
 "use client";
-import { type ComponentType, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Bookmark,
@@ -17,14 +17,7 @@ import { Button } from "@kit/ui/button";
 import { ExamplePrompt } from "./prompt";
 import { Artwork } from "./art";
 
-type Story = { href?: string; name: string; prompt?: string; render: ComponentType };
-type Item = {
-  id: string;
-  title: string;
-  packageName: string;
-  description: string;
-  stories: Story[];
-};
+import { sharedDeals, type Item, type Story } from "./catalog";
 
 // Single-component hosts mount the minimal example without its story module.
 const standalonePrompts: Record<string, string> = {
@@ -49,25 +42,6 @@ function link(item: Item, story: Story) {
 const navStyle =
   "flex items-center gap-2 rounded-md px-2.5 py-2 text-sm hover:bg-muted aria-[current=page]:bg-blue-500/10 aria-[current=page]:font-medium aria-[current=page]:text-blue-600 dark:aria-[current=page]:text-blue-400";
 
-// The full explorer shares the composed pipeline. Standalone installs keep their own stories.
-function sharedDeals(items: Item[]) {
-  function findDeals(id: string) {
-    return items.find((item) => item.id === id)?.stories.find((story) => story.name === "Deals");
-  }
-  const deals = findDeals("entity-picker") ?? findDeals("filters");
-  if (!deals) return items;
-  return items.map((item) => {
-    if (item.id !== "data-table" && item.id !== "filters") return item;
-    return {
-      ...item,
-      stories: item.stories.flatMap((story) => {
-        if (story.name !== "Deals") return [story];
-        if (item.id === "filters") return [deals];
-        return [deals, { ...story, name: "Quick filters" }];
-      }),
-    };
-  });
-}
 export default function Explorer({ host, items: catalog }: { host: string; items: Item[] }) {
   const items = sharedDeals(catalog);
   const [path, setPath] = useState<string>();

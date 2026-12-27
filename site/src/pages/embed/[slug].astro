@@ -1,0 +1,20 @@
+---
+import Shell from '../../components/Shell.astro';
+import Canvas from '../../components/Canvas';
+import { examples, type Example } from '../../catalog';
+export function getStaticPaths() {
+  return examples.map(({ example }) => ({
+    params: { slug: example.slug },
+    props: example,
+  }));
+}
+const { slug, name, source, index } = Astro.props as Example;
+---
+
+<Shell
+  title={name}
+  description="Interactive example with sample records."
+  embed
+>
+  <Canvas client:only="react" embed {slug} {source} {index} />
+</Shell>

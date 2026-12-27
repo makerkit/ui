@@ -1,0 +1,37 @@
+@import 'tailwindcss' source(none);
+@import '../../hosts/next-supabase/apps/web/node_modules/tw-animate-css/dist/tw-animate.css';
+@import '../../hosts/next-supabase/apps/web/node_modules/shadcn/dist/tailwind.css';
+@import '../../hosts/next-supabase/apps/web/styles/theme.css';
+@import '../../hosts/next-supabase/apps/web/styles/shadcn-ui.css';
+@source './';
+@source '../../previews';
+@source '../../components/*/src/**/*.{ts,tsx}';
+@source '../../hosts/next-supabase/packages/ui/src';
+:root {
+  --font-sans-fallback: Inter, 'Helvetica Neue', Arial, sans-serif;
+  --font-geist-mono: ui-monospace, monospace;
+}
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 3px;
+  }
+}
+
+html[data-embed] {
+  color-scheme: light;
+}
+html[data-embed].dark {
+  color-scheme: dark;
+}

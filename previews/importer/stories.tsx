@@ -1,5 +1,5 @@
 'use client';
-import Contacts, { Workspace } from './index';
+import Contacts, { ContactImport, Workspace } from './index';
 import { Lab } from './lab';
 import { Migration } from './migration';
 import { Tools } from './tools';
@@ -7,6 +7,7 @@ import { Tools } from './tools';
 function story(name: string, Page: () => React.ReactNode, prompt: string) {
   return {
     name,
+    ...(Page === Contacts ? { embed: ContactImport } : {}),
     prompt: 'Use @kit/importer. ' + prompt,
     render: () => (
       <div className="mx-auto w-full min-w-0 max-w-5xl space-y-5 p-3 text-foreground sm:p-6">

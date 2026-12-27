@@ -1,0 +1,12 @@
+---
+import { catalog } from '../../catalog';
+import Example from '../../components/Example.astro';
+export function getStaticPaths() {
+  return catalog.map((family) => ({
+    params: { id: family.id },
+    props: { family, example: family.items[0]! },
+  }));
+}
+---
+
+<Example {...Astro.props} overview />

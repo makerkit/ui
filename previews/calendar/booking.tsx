@@ -81,6 +81,11 @@ async function request<T>(
     body: JSON.stringify({ op, token, data }),
     signal: signal ?? null,
   });
+  if (res.status === 410 && token) {
+    window.dispatchEvent(
+      new CustomEvent('booking-demo-expired', { detail: token }),
+    );
+  }
   if (!res.ok) throw Error('Reload the demo session.');
   const payload = await res.json();
   if (payload.error) throw Error(payload.error);
@@ -103,25 +108,59 @@ function history(b: Reservation) {
     </>
   );
 }
-export function BookingDemo({ scenario }: { scenario: string }) {
+type DemoProps = { scenario: string; widgetOnly?: boolean };
+export function BookingDemo({ scenario, widgetOnly }: DemoProps) {
   const [setup, ready] = useState<Setup>();
   const [error, warn] = useState('');
+  const [attempt, retry] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    void request<Setup>('init', undefined, undefined, controller.signal)
-      .then(ready)
+    const signal = AbortSignal.any([
+      controller.signal,
+      AbortSignal.timeout(12000),
+    ]);
+    void request<Setup>('init', undefined, undefined, signal)
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        ready(data);
+        window.addEventListener(
+          'booking-demo-expired',
+          (event) => {
+            if ((event as CustomEvent).detail === data.token)
+              warn('Your booking demo expired.');
+          },
+          { signal: controller.signal },
+        );
+      })
       .catch(() => {
         if (!controller.signal.aborted)
-          warn('Cannot load Booking. Remount the story to retry.');
+          warn('Could not start the booking demo.');
       });
     return () => controller.abort();
-  }, []);
-  if (error) return <p role="alert">{error}</p>;
+  }, [attempt]);
+  if (error)
+    return (
+      <p role="alert" className="p-6 text-center">
+        {error}{' '}
+        <button
+          className="underline"
+          onClick={() => {
+            ready(undefined);
+            warn('');
+            retry((v) => v + 1);
+          }}
+        >
+          Start again
+        </button>
+      </p>
+    );
   if (!setup) return <p role="status">Preparing the schedule…</p>;
   if (scenario === 'controls') return <SchedulingControls setup={setup} />;
   if (scenario === 'settings') return <Settings setup={setup} />;
   if (scenario === 'series') return <Series setup={setup} />;
-  return <Appointments setup={setup} scenario={scenario} />;
+  return (
+    <Appointments setup={setup} scenario={scenario} widgetOnly={!!widgetOnly} />
+  );
 }
 // Independent local source. The Booking route never receives calendar IDs or titles.
 const myEvents: PersonalEvent[] = [
@@ -194,7 +233,11 @@ const personalSource: CalendarSource = {
     );
   },
 };
-function Appointments({ setup, scenario }: { setup: Setup; scenario: string }) {
+function Appointments({
+  setup,
+  scenario,
+  widgetOnly,
+}: { setup: Setup } & DemoProps) {
   const { token, services, resources, block } = setup;
   const [id, choose] = useState(scenario);
   const [version, update] = useState(0);
@@ -276,7 +319,7 @@ function Appointments({ setup, scenario }: { setup: Setup; scenario: string }) {
     [token, race, lost],
   );
 
-  const showStaff = studio || clinic;
+  const showStaff = !widgetOnly && (studio || clinic);
   const queryKey = JSON.stringify([
     token,
     version,
@@ -351,6 +394,52 @@ function Appointments({ setup, scenario }: { setup: Setup; scenario: string }) {
     if (['r2', 'r9', 'r10'].includes(r)) return 'People';
     return ['r3', 'r4', 'r5'].includes(r) ? 'Rooms' : 'Equipment';
   };
+  const widget = (
+    <BookingWidget
+      key={[id, staff, staff ? booking?.status : ''].join('-')}
+      service={service}
+      {...(!staff ? { overlay } : {})}
+      onBusyChange={setLocked}
+      onRestart={() => {
+        receive(undefined);
+        review(false);
+      }}
+      scope={token}
+      date={day}
+      timeZone={zone}
+      onDateChange={navigate}
+      onTimeZoneChange={setZone}
+      getResourceLabel={label}
+      adapter={adapter}
+      {...(staff ? { details: history } : {})}
+      {...(booking && (staff || booking.status === 'expired')
+        ? { initial: booking }
+        : {})}
+      onBooked={(b) => {
+        receive(b);
+        note('');
+      }}
+    />
+  );
+  if (widgetOnly) {
+    return (
+      <div className="mx-auto max-w-5xl space-y-3 px-3 py-5 sm:px-6">
+        {widget}
+        {!booking && (
+          <div className="flex justify-end">
+            <Button
+              variant={race ? 'default' : 'outline'}
+              size="sm"
+              aria-pressed={race}
+              onClick={() => compete(!race)}
+            >
+              Competing reservation
+            </Button>
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="grid min-w-0 grid-cols-1 gap-5">
       <div className="flex flex-wrap items-center gap-2">
@@ -438,38 +527,14 @@ function Appointments({ setup, scenario }: { setup: Setup; scenario: string }) {
       </div>
       {info && <p role="status">{info}</p>}
       {staff && <h3 className="font-medium">Staff review</h3>}
-      <BookingWidget
-        key={[id, staff, staff ? booking?.status : ''].join('-')}
-        service={service}
-        {...(!staff ? { overlay } : {})}
-        onBusyChange={setLocked}
-        onRestart={() => {
-          receive(undefined);
-          review(false);
-        }}
-        scope={token}
-        date={day}
-        timeZone={zone}
-        onDateChange={navigate}
-        onTimeZoneChange={setZone}
-        getResourceLabel={label}
-        adapter={adapter}
-        {...(staff ? { details: history } : {})}
-        {...(booking && (staff || booking.status === 'expired')
-          ? { initial: booking }
-          : {})}
-        onBooked={(b) => {
-          receive(b);
-          note('');
-        }}
-      />
+      {widget}
       {scenario === 'class' && (
         <p className="text-sm">
           Four seats per class. Two seats are reserved at 09:00 UTC. Request
           three seats to see that time disappear.
         </p>
       )}
-      {(studio || clinic) && (
+      {showStaff && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-semibold">Staff calendar</h3>

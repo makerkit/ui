@@ -31,11 +31,16 @@ export default [
     SaaS,
     'Aggregate active contracts per month and show recurring revenue separately from setup fees. Use starting active subscribers as churn denominator.',
   ),
-  story(
-    'Usage and plan',
-    Usage,
-    'Use @makerkit/usage-metering UTC daily totals and corrections, @makerkit/entitlements policy, @makerkit/limits reservations and @makerkit/data-exports via @kit/importer for snapshot CSV. Serialize bigint quantities as strings.',
-  ),
+  // This story needs the local development database and worker.
+  ...(process.env.NEXT_PUBLIC_MAKERKIT_UI_SITE === 'true'
+    ? []
+    : [
+        story(
+          'Usage and plan',
+          Usage,
+          'Use @makerkit/usage-metering UTC daily totals and corrections, @makerkit/entitlements policy, @makerkit/limits reservations and @makerkit/data-exports via @kit/importer for snapshot CSV. Serialize bigint quantities as strings.',
+        ),
+      ]),
   story(
     'Booking analytics',
     Booking,

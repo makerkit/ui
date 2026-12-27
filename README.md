@@ -6,7 +6,7 @@
 
 The components inherit the theme and controls of your [MakerKit starter kit](https://makerkit.dev). Connect them to [MakerKit Stack](https://makerkit.dev/docs/stack) or your existing services. Your app owns the data, permissions and business rules.
 
-[Components](#components) · [Starter kits](#build-with-makerkit-starter-kits) · [MakerKit Stack](#connect-makerkit-stack) · [Local explorer](#run-the-explorer) · [Contributing](#contributing)
+[Components](#components) · [Starter kits](#build-with-makerkit-starter-kits) · [MakerKit Stack](#connect-makerkit-stack) · [Local explorer](#run-the-explorer) · [Astro website](site/README.md) · [Contributing](#contributing)
 
 > **Preview** · We’re preparing MakerKit UI for an open-source release. The packages are private for now. Use the [local explorer](#run-the-explorer) to try them.
 

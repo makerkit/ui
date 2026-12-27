@@ -1,0 +1,134 @@
+---
+import Shell from '../components/Shell.astro';
+import { catalog, examples } from '../catalog';
+import { Artwork } from '../../../previews/explorer/art';
+import { ArrowRight, ArrowUpRight, Box } from 'lucide-react';
+---
+
+<Shell
+  title="React components for B2B SaaS"
+  description="Explore editable React components for B2B SaaS, from scheduling and lead routing to data tables. Try real interactions, copy starter code and adapt a prompt for your app."
+>
+  <main class="mx-auto max-w-[1440px] px-5 pb-20 sm:px-8">
+    <section class="grid items-center gap-9 py-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-16">
+      <div>
+        <p class="mb-5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <Box size={16} />
+          {catalog.length} components · {examples.length} examples
+        </p>
+        <h1 class="text-[clamp(2.9rem,5.4vw,5.7rem)] font-semibold leading-[1] tracking-[-0.055em]">
+          React components
+          <br />
+          for <span class="ink">B2B SaaS</span>
+        </h1>
+        <p class="mt-5 max-w-lg text-lg leading-relaxed text-pretty text-muted-foreground">
+          Build a sales pipeline or a booking app with editable React source.
+          Start with a{' '}
+          <a
+            class="text-foreground underline underline-offset-4"
+            href="https://makerkit.dev/#pricing"
+          >
+            MakerKit starter kit
+          </a>{' '}
+          for accounts and billing. Connect the components to{' '}
+          <a
+            class="text-foreground underline underline-offset-4"
+            href="https://makerkit.dev/stack"
+          >
+            Stack
+          </a>{' '}
+          or your existing services.
+        </p>
+        <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium">
+          <a
+            class="inline-flex items-center gap-3 rounded-lg bg-foreground px-5 py-3 text-background hover:opacity-80"
+            href="/examples"
+          >
+            Explore {examples.length} variants <ArrowRight size={16} />
+          </a>
+          <a
+            href="#components"
+            class="inline-flex items-center gap-2 hover:underline"
+          >
+            Browse components <ArrowRight size={16} />
+          </a>
+        </div>
+      </div>
+      <a
+        href="/examples/lead-routing"
+        class="group isolate overflow-hidden rounded-2xl border bg-card shadow-lg ring-4 ring-foreground/5"
+      >
+        <Artwork id="workflow-builder" />
+        <div class="flex items-center justify-between gap-3 px-5 py-4">
+          <div>
+            <div class="text-sm text-muted-foreground">
+              Workflow Builder · Stack Forms
+            </div>
+            <h2 class="text-lg font-medium tracking-tight">
+              Build a lead routing workflow
+            </h2>
+          </div>
+          <span class="flex items-center gap-2 text-sm">
+            Try it <ArrowRight size={16} />
+          </span>
+        </div>
+      </a>
+    </section>
+    <section id="components">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3 border-t pt-8">
+        <h2 class="text-3xl font-semibold tracking-tight">Components</h2>
+        <p class="text-sm text-muted-foreground">
+          Private preview · React 19 · Tailwind CSS
+        </p>
+      </div>
+      <div class="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+        {catalog.map((c) => (
+          <article class="min-w-0">
+            <a class="group block" href={'/components/' + c.id}>
+              <div class="overflow-hidden rounded-xl border">
+                <Artwork id={c.id} />
+              </div>
+              <h3 class="mt-4 flex items-center justify-between gap-2 text-xl font-semibold tracking-tight">
+                {c.title}
+                <ArrowUpRight size={18} />
+              </h3>
+              <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
+                {c.description}
+              </p>
+            </a>
+            <div class="mt-3 flex flex-wrap gap-2 text-xs">
+              {c.items.slice(0, 2).map((i) => (
+                <a
+                  href={'/examples/' + i.slug}
+                  class="rounded-md border px-2.5 py-1.5 hover:bg-muted"
+                >
+                  {i.name}
+                </a>
+              ))}
+              {c.items.length > 2 && (
+                <a
+                  href={'/components/' + c.id}
+                  class="px-1 py-1.5 text-muted-foreground hover:underline"
+                >
+                  +{c.items.length - 2} more
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  </main>
+  <script>
+    // The notification bell story uses the local explorer's hash link.
+    if (location.hash.startsWith('#/notification-center/'))
+      location.replace('/examples/notification-center-full-notification-inbox');
+  </script>
+</Shell>
+<style>
+  .ink {
+    background: linear-gradient(110deg, #4864e7, #b256a2, #ed643b);
+    background-clip: text;
+    color: transparent;
+  }
+</style>

@@ -168,6 +168,13 @@ export function Workspace({
     </div>
   );
 }
+export function ContactImport() {
+  return (
+    <main className="mx-auto w-full min-w-0 max-w-5xl space-y-5 p-3 sm:p-6">
+      <Workflow inventory={false} scope="Studio" />
+    </main>
+  );
+}
 export default function Contacts() {
   return <Workspace />;
 }

@@ -1,17 +1,17 @@
-import { useRef, useState } from "react";
-import { Check, Copy, SquareTerminal } from "lucide-react";
-import { Button } from "@kit/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@kit/ui/dialog";
+import { Check, Copy, SquareTerminal } from 'lucide-react';
+import { useRef, useState } from 'react';
 
-type Plugin = { id: string; packageName: string };
+import { Button } from '@kit/ui/button';
+import { Dialog, DialogContent, DialogTitle } from '@kit/ui/dialog';
+
+import { pluginIds, type Plugin } from './install';
 
 function installation(instructions: string, plugins: Plugin[]) {
-  const packages = new Set(instructions.match(/@kit\/[a-z-]+/g));
-  const ids = plugins.filter(({ packageName }) => packages.has(packageName)).map(({ id }) => id);
-  if (!ids.length) return "";
+  const ids = pluginIds(instructions, plugins);
+  if (!ids.length) return '';
   return `Check the workspace packages and app dependencies first. Remove already installed plugin IDs from the command below. If any are missing, run the remaining IDs together from the MakerKit project root before editing files. Skip the command if all are installed.
 
-npx @makerkit/cli plugins add ${ids.join(" ")}
+npx @makerkit/cli plugins add ${ids.join(' ')}
 
 Verify each @kit import resolves. If a plugin is unavailable or the CLI requires a clean working tree or authentication, report the blocker. Do not discard changes or bypass CLI checks.`;
 }
@@ -26,29 +26,31 @@ export function ExamplePrompt({
   plugins: Plugin[];
 }) {
   const [open, setOpen] = useState(false);
-  const [status, setStatus] = useState<"idle" | "pending" | "copied" | "manual">("idle");
+  const [status, setStatus] = useState<
+    'idle' | 'pending' | 'copied' | 'manual'
+  >('idle');
   const editor = useRef<HTMLTextAreaElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const generation = useRef(0);
 
   function reset() {
     generation.current++;
-    setStatus("idle");
+    setStatus('idle');
   }
 
   async function copy() {
     const field = editor.current;
     if (!field) return;
     const id = ++generation.current;
-    setStatus("pending");
+    setStatus('pending');
     try {
       await navigator.clipboard.writeText(field.value);
-      if (generation.current === id) setStatus("copied");
+      if (generation.current === id) setStatus('copied');
     } catch {
       if (generation.current !== id) return;
       field.focus();
       field.select();
-      setStatus("manual");
+      setStatus('manual');
     }
   }
 
@@ -92,7 +94,8 @@ Preserve permissions and tenant boundaries. Validate queries and mutations on th
         <DialogContent className="max-h-[90dvh] gap-3 overflow-auto sm:max-w-xl">
           <DialogTitle className="pe-6">AI prompt · {name}</DialogTitle>
           <p className="text-sm text-muted-foreground">
-            Add your page or record type, then paste this prompt into your coding assistant.
+            Add your page or record type, then paste this prompt into your
+            coding assistant.
           </p>
           <textarea
             ref={editor}
@@ -103,15 +106,26 @@ Preserve permissions and tenant boundaries. Validate queries and mutations on th
             className="h-[44dvh] min-h-32 w-full resize-y rounded-lg border bg-muted/35 p-3 text-sm leading-relaxed focus-visible:outline-2 focus-visible:outline-ring"
           />
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <span role="status" className="me-auto text-xs text-muted-foreground">
-              {status === "manual"
-                ? "Text selected. Use your device’s Copy command."
-                : status === "copied"
-                  ? "Copied to clipboard"
-                  : null}
+            <span
+              role="status"
+              className="me-auto text-xs text-muted-foreground"
+            >
+              {status === 'manual' &&
+                'Text selected. Use your device’s Copy command.'}
+              {status === 'copied' && 'Copied to clipboard'}
             </span>
-            <Button type="button" size="sm" disabled={status === "pending"} onClick={copy}>
-              {status === "copied" ? <Check aria-hidden /> : <Copy aria-hidden />} Copy prompt
+            <Button
+              type="button"
+              size="sm"
+              disabled={status === 'pending'}
+              onClick={copy}
+            >
+              {status === 'copied' ? (
+                <Check aria-hidden />
+              ) : (
+                <Copy aria-hidden />
+              )}{' '}
+              Copy prompt
             </Button>
           </div>
         </DialogContent>
