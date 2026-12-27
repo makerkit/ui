@@ -17,6 +17,7 @@ module.exports = {
           '@kit/metrics',
           '@kit/notification-center',
           '@kit/workflow-builder',
+          '@kit/inbox',
         ].includes(pkg.name)
       )
         delete pkg.dependencies['@kit/ui'];

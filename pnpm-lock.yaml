@@ -179,9 +179,18 @@ catalogs:
     '@changesets/cli':
       specifier: ^3.0.3
       version: 3.2.0
+    '@electric-sql/pglite':
+      specifier: ^0.6.3
+      version: 0.6.4
+    '@noble/hashes':
+      specifier: 2.4.0
+      version: 2.4.0
     '@playwright/test':
       specifier: 1.66.1
       version: 1.66.1
+    '@standard-schema/spec':
+      specifier: 1.1.0
+      version: 1.1.0
     '@types/node':
       specifier: ^24
       version: 24.19.5
@@ -207,7 +216,7 @@ catalogs:
       specifier: 1.6.0
       version: 1.6.0
 
-pnpmfileChecksum: sha256-Xc09Ye7t8UIIdHCd1dqYukeJ3bwKw4Qqnh9NyDDi/P0=
+pnpmfileChecksum: sha256-bS7VOVvlCMri/PiwV0JCp+UD0OFzSK9FGFU44WtKN7s=
 
 importers:
 
@@ -219,9 +228,18 @@ importers:
       '@changesets/cli':
         specifier: 'catalog:'
         version: 3.2.0
+      '@electric-sql/pglite':
+        specifier: 'catalog:'
+        version: 0.6.4
+      '@noble/hashes':
+        specifier: 'catalog:'
+        version: 2.4.0
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.66.1
+      '@standard-schema/spec':
+        specifier: 'catalog:'
+        version: 1.1.0
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.5
@@ -344,6 +362,22 @@ importers:
         version: 19.3.1(react@19.3.1)
 
   components/importer:
+    devDependencies:
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+
+  components/inbox:
+    dependencies:
+      '@kit/editor':
+        specifier: workspace:*
+        version: link:../editor
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
     devDependencies:
       react:
         specifier: 'catalog:'
@@ -544,6 +578,9 @@ packages:
     resolution: {integrity: sha512-+MKAJEOfaBe5SmV6t34p80MMKhjvUz0vRrvVJbPT0WElzaOJ/1xs+D+KDv+tD/NE5ujfrChEcshd4fLn0wpiqg==}
     peerDependencies:
       react: '>=16.8.0'
+
+  '@electric-sql/pglite@0.6.4':
+    resolution: {integrity: sha512-iRuBmkwJ0/vjJ9YQDJC1kk5s1eZI+hiNE9bvLXF7FaO0nvLyYc31l4sek+oDmBkBYz8rJp/XK6gg3SnTdNs0vQ==}
 
   '@floating-ui/core@1.8.1':
     resolution: {integrity: sha512-ICELHXRERaMRzWhB8/3NbOyS+2C/bCmb1xblaZnXoI8Uv5L1vRLtw7ZHKKWC3OXstsWfBxQQRYFWnJbE4pR1lA==}
@@ -784,6 +821,10 @@ packages:
   '@manypkg/tools@2.1.2':
     resolution: {integrity: sha512-6QEf6yqFbETdwGITKq57aYoPfX/3K8XFNwsAlx0C1M7o8cb79sv1M3w+tWuWvIcSbNqrLF7OD7YpZMVVz335hQ==}
     engines: {node: '>=20.0.0'}
+
+  '@noble/hashes@2.4.0':
+    resolution: {integrity: sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==}
+    engines: {node: '>= 20.19.0'}
 
   '@oxc-project/runtime@0.158.0':
     resolution: {integrity: sha512-OYWBlK/wnZHyol5jkvBJadD8KTR6DJfFDRClqrU6kBDQKHd4bXNZALg3qfXk0aFl6F5loSxMT24EZurNWE4MKQ==}
@@ -1084,6 +1125,9 @@ packages:
 
   '@preact/signals-core@1.15.0':
     resolution: {integrity: sha512-iYhZ8rLdxFjzrBhQol4fKeSgYUJzjVEqeYeIJdT6EbcFSOpbMtA6org/SdJ2mBxVqvRJVdRD67SH+kKGpNTlMg==}
+
+  '@standard-schema/spec@1.1.0':
+    resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
   '@tanstack/devtools-event-client@0.5.2':
     resolution: {integrity: sha512-FKOQ6l5f8W7NtV2E+lrzI3cShSP4zYGTjypI1Zf1dQChD0txt6i7/qpdS3q05Fcfqff29VD/WNFPnVO6lvxX4g==}
@@ -2263,6 +2307,8 @@ snapshots:
       react: 19.3.1
       tslib: 2.9.1
 
+  '@electric-sql/pglite@0.6.4': {}
+
   '@floating-ui/core@1.8.1':
     dependencies:
       '@floating-ui/utils': 0.2.13
@@ -2550,6 +2596,8 @@ snapshots:
       tinyglobby: 0.2.17
       yaml: 2.9.1
 
+  '@noble/hashes@2.4.0': {}
+
   '@oxc-project/runtime@0.158.0': {}
 
   '@oxc-project/types@0.158.0': {}
@@ -2697,6 +2745,8 @@ snapshots:
   '@polka/url@1.0.0-next.29': {}
 
   '@preact/signals-core@1.15.0': {}
+
+  '@standard-schema/spec@1.1.0': {}
 
   '@tanstack/devtools-event-client@0.5.2': {}
 

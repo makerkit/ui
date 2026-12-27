@@ -67,6 +67,7 @@ Stack runs on the server. The UI packages take data and callbacks, so you can ad
 
 | UI guide                                           | Stack example                                                                                                                                                                           |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Inbox](docs/inbox-report.md)                      | [Conversations and Shared Inbox](tools/inbox/reference.ts) route a support request from Forms and check for human takeover before an automated reply.                                   |
 | [Calendar & Scheduling](docs/calendar.md)          | [Booking](examples/calendar/server.mts) finds openings, reserves a practitioner and a room together, and recovers a reservation after a lost response.                                  |
 | [Import & Export](docs/importer.md)                | [Files, Imports and Data Exports](examples/importer/stack.mts) verify an upload, resume a failed batch and export an authorized snapshot.                                               |
 | [Notification Center](docs/notification-center.md) | [Forms and Notifications](examples/notification-center/stack.mts) send reviewers an inbox item without exposing private answers. Reviewers can turn off email and keep the inbox alert. |
@@ -85,6 +86,7 @@ Open a guide for API details and code samples. The examples run in the [local ex
 | [Editable Properties](components/properties/README.md)          | Edit amounts and review changes to an [invoice](http://localhost:3100/#/properties/invoice%20review).                             |
 | [Money Input](components/money-input/README.md)                 | Enter [localized amounts](http://localhost:3100/#/money-input/amounts) and submit exact minor units.                              |
 | [Editor](components/editor/README.md)                           | Compose a [reply](http://localhost:3100/#/editor/deal%20activity) and mention a teammate.                                         |
+| [Inbox](components/inbox/README.md)                             | Assign a [conversation](http://localhost:3100/#/inbox/complete%20shared%20inbox), add a private note and reply to the customer.   |
 | [Activity Timeline](components/timeline/README.md)              | Read comments alongside field changes in [deal history](http://localhost:3100/#/timeline/deal%20history).                         |
 | [Notification Center](components/notification-center/README.md) | Filter an [inbox](http://localhost:3100/#/notification-center/full%20notification%20inbox) by topic and mark a selection as read. |
 | [Calendar](components/calendar/README.md)                       | Schedule follow-ups on the [CRM calendar](http://localhost:3100/#/calendar/crm%20calendar).                                       |
@@ -109,6 +111,8 @@ Try [Lead routing](http://localhost:3100/#/workflow-builder/stack%20forms%20rout
 
 The [Sales consultation](http://localhost:3100/#/calendar/sales%20consultation) and [Usage and plan](http://localhost:3100/#/metrics/usage%20and%20plan) stories use built Stack SDKs. Place the built Stack checkout at `../stack` or set `STACK_ROOT` to its absolute path before starting the explorer.
 
+The [reply review](http://localhost:3100/inbox?view=review) and [support intake](http://localhost:3100/inbox?view=intake) stories use a disposable database with Stack sources in `../stack`. Use fictional data. See the [inbox guide](components/inbox/README.md) and [API](docs/api/inbox.md).
+
 After preparing the host, run any of these checks from the repository root. The server checks use local test data, including in-memory PGlite databases, and require no production credentials.
 
 ```sh
@@ -117,6 +121,7 @@ node tools/calendar-stack.mjs
 node tools/importer-stack.mjs
 node tools/notification-stack.mjs
 node tools/metrics-stack.mjs
+pnpm test:inbox-stack
 ```
 
 ## Contributing
