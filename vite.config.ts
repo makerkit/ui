@@ -5,12 +5,12 @@ import { defineConfig } from "vite-plus";
 const require = createRequire(import.meta.url);
 const hostConfig = new URL("./tsconfig.host.json", import.meta.url);
 const hostSources = existsSync(hostConfig)
-  ? ["@kit/ui/calendar", "@kit/ui/avatar"].map((key) => ({
-      find: key,
-      replacement: createRequire(
-        require("./tsconfig.host.json").compilerOptions.paths["@kit/ui/button"][0],
-      ).resolve(key),
-    }))
+  ? ["@kit/ui/calendar", "@kit/ui/avatar", "@kit/ui/chart"].map((key) => ({
+    find: key,
+    replacement: createRequire(
+      require("./tsconfig.host.json").compilerOptions.paths["@kit/ui/button"][0],
+    ).resolve(key),
+  }))
   : [];
 
 export default defineConfig({
@@ -29,14 +29,66 @@ export default defineConfig({
     include: ["components/*/tests/**/*.test.{ts,tsx}"],
   },
   staged: { "*": "vp check" },
-  fmt: { ignorePatterns: ["**/docs/api/**"] },
+  fmt: {
+    singleQuote: true,
+    printWidth: 80,
+    semi: true,
+    tabWidth: 2,
+    useTabs: false,
+    arrowParens: 'always',
+    // node, packages, @kit/* workspace, #app subpaths, relative, styles
+    sortImports: {
+      internalPattern: ['@kit/'],
+      groups: [
+        'builtin',
+        'external',
+        'internal',
+        'subpath',
+        ['parent', 'sibling', 'index'],
+        'style',
+        'unknown',
+      ],
+    },
+    ignorePatterns: ["**/.claude/**", "**/.prds/**", "**/coverage/**", "**/docs/api/**"]
+  },
   lint: {
     options: { typeAware: true, typeCheck: true },
-    plugins: ["oxc", "typescript", "unicorn", "import"],
+    plugins: ["oxc", "typescript", "unicorn", "import", "promise"],
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: {
       "typescript/no-explicit-any": "error",
       "vite-plus/prefer-vite-plus-imports": "error",
+      "array-callback-return": "error",
+      "import/no-cycle": "error",
+      "no-async-promise-executor": "error",
+      "no-nested-ternary": "error",
+      "no-unsafe-optional-chaining": "error",
+      "no-unused-vars": [
+        "error",
+        {
+          args: "none",
+          fix: { imports: "safe-fix", variables: "off" },
+          varsIgnorePattern: "^_",
+        },
+      ],
+      "no-useless-assignment": "error",
+      "prefer-const": "error",
+      "promise/no-multiple-resolved": "error",
+      "promise/no-return-in-finally": "error",
+      "typescript/await-thenable": ["error", { allowMixedPromiseArrays: true }],
+      "typescript/ban-ts-comment": "error",
+      "typescript/no-base-to-string": "error",
+      "typescript/no-duplicate-type-constituents": "error",
+      "typescript/no-empty-object-type": "error",
+      "typescript/no-floating-promises": "error",
+      "typescript/no-for-in-array": "error",
+      "typescript/no-misused-promises": ["error", { checksVoidReturn: false }],
+      "typescript/no-non-null-asserted-nullish-coalescing": "error",
+      "typescript/no-non-null-asserted-optional-chain": "error",
+      "typescript/no-unnecessary-type-constraint": "error",
+      "typescript/require-array-sort-compare": "error",
+      "typescript/restrict-template-expressions": "error",
+      "typescript/return-await": ["error", "error-handling-correctness-only"]
     },
     overrides: [
       {

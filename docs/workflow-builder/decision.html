@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Workflow Builder · Decision design study</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --paper: light-dark(#fff, #191a1d);
+      --page: light-dark(#f5f6f8, #101012);
+      --ink: light-dark(#17191d, #f6f7f8);
+      --quiet: light-dark(#606771, #b2b7c0);
+      --line: light-dark(#dfe2e7, #363941);
+      --wash: light-dark(#f9fafb, #131417);
+      --blue: light-dark(#205bdc, #94b6ff);
+      --tint: color-mix(in srgb, var(--blue) 7%, var(--paper));
+      --green: light-dark(#06745c, #70dbbd);
+      --orange: light-dark(#ad4c02, #ffb055);
+      --purple: light-dark(#7640bc, #c8a0ff);
+      --wire: light-dark(#a1a9b4, #727880);
+    }
+    body {
+      margin: 0 auto;
+      padding: 24px 18px 40px;
+      max-width: 1114px;
+      background: var(--page);
+      color: var(--ink);
+      font:
+        14px/1.4 -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        sans-serif;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 7px 11px;
+      min-height: 34px;
+      min-width: 0;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button {
+      font-size: 13px;
+      font-weight: 500;
+    }
+    button:hover,
+    select:hover {
+      background: var(--wash);
+      border-color: var(--wire);
+    }
+    :focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+    button:disabled {
+      cursor: default;
+      color: var(--quiet);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    svg {
+      display: block;
+      flex: none;
+    }
+    .flex,
+    .bar,
+    .head,
+    .bench,
+    .modes {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .bar,
+    .bench {
+      justify-content: space-between;
+    }
+    .bench {
+      margin: 0 0 15px;
+      flex-wrap: wrap;
+    }
+    .bench b {
+      font-size: 15px;
+      letter-spacing: -0.35px;
+    }
+    small,
+    .sub,
+    .hint {
+      color: var(--quiet);
+      font-size: 12px;
+    }
+    .modes {
+      padding: 3px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      gap: 2px;
+    }
+    .modes button {
+      border: 0;
+      min-height: 30px;
+      padding: 5px 12px;
+    }
+    .modes [aria-pressed='true'],
+    .primary {
+      color: var(--paper);
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+    .primary:hover {
+      background: color-mix(in srgb, var(--ink) 85%, var(--paper));
+    }
+    #current img {
+      display: block;
+      width: 100%;
+      border-radius: 12px;
+    }
+    #current .phone {
+      display: none;
+    }
+    #study {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px #080c1906;
+    }
+    .bar {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--line);
+      min-height: 57px;
+      flex-wrap: wrap;
+    }
+    .bar b {
+      font-weight: 620;
+      letter-spacing: -0.2px;
+    }
+    #state {
+      border-left: 1px solid var(--line);
+      padding-left: 10px;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 348px;
+    }
+    .canvas {
+      position: relative;
+      background:
+        radial-gradient(var(--line) 0.8px, transparent 0.9px) center/18px 18px,
+        var(--wash);
+      padding: 21px 18px 26px;
+      min-height: 606px;
+    }
+    .tree {
+      max-width: 550px;
+      margin: auto;
+    }
+    .node {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      display: flex;
+      text-align: left;
+      align-items: center;
+      padding: 9px 11px;
+      gap: 10px;
+      width: min(100%, 244px);
+      margin: auto;
+      box-shadow: 0 1px 2px #080c1910;
+      min-height: 56px;
+      background: var(--paper);
+    }
+    .node b {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: -0.25px;
+    }
+    .node .sub {
+      display: block;
+      font-weight: 400;
+    }
+    .glyph {
+      display: grid;
+      place-items: center;
+      flex: 0 0 32px;
+      height: 32px;
+      background: color-mix(in srgb, currentColor 10%, var(--paper));
+      color: var(--blue);
+      border-radius: 8px;
+    }
+    .green {
+      color: var(--green);
+    }
+    .purple {
+      color: var(--purple);
+    }
+    .orange {
+      color: var(--orange);
+    }
+    .node[aria-pressed='true'] {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 13%, transparent);
+    }
+    .trace .node:after {
+      content: '✓';
+      margin-left: auto;
+      font-size: 13px;
+      color: var(--blue);
+      font-weight: 650;
+    }
+    .wire {
+      height: 22px;
+      width: 1.5px;
+      margin: auto;
+      background: var(--wire);
+      position: relative;
+    }
+    .trace .wire,
+    .path.chosen:before {
+      background: var(--blue);
+    }
+    .path.chosen {
+      --wire: var(--blue);
+    }
+    .wire:after,
+    .path:after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      border-top: 5px solid var(--wire);
+      border-inline: 4px solid transparent;
+    }
+    .trace {
+      --wire: var(--blue);
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin: auto;
+    }
+    .path {
+      position: relative;
+      padding: 55px 6px 0;
+    }
+    .path:before {
+      content: '';
+      width: 1.5px;
+      position: absolute;
+      height: 35px;
+      top: 19px;
+      left: calc(50% - 0.75px);
+      background: var(--wire);
+    }
+    .path:after {
+      bottom: auto;
+      top: 50px;
+    }
+    .turn {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 21px;
+    }
+    .left .turn {
+      right: 0;
+    }
+    .right .turn {
+      left: 0;
+      transform: scaleX(-1);
+    }
+    .turn path {
+      fill: none;
+      stroke: var(--wire);
+      stroke-width: 1.6;
+      vector-effect: non-scaling-stroke;
+    }
+    .tag {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translate(-50%, -40%);
+      font-size: 12px;
+      background: var(--paper);
+      padding: 2px 9px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      white-space: nowrap;
+      font-weight: 550;
+    }
+    .chosen .tag {
+      color: var(--blue);
+      border-color: var(--blue);
+      background: var(--tint);
+    }
+    aside {
+      border-left: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .head {
+      padding: 18px 20px 16px;
+      border-bottom: 1px solid var(--line);
+      gap: 12px;
+    }
+    .head b {
+      font-size: 16px;
+      display: block;
+      letter-spacing: -0.4px;
+    }
+    .part {
+      padding: 17px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .part:last-child {
+      border: 0;
+    }
+    h2 {
+      font-size: 14px;
+      letter-spacing: -0.2px;
+      margin: 0 0 11px;
+    }
+    label {
+      font-size: 12px;
+      display: block;
+      font-weight: 500;
+      color: var(--quiet);
+    }
+    label > span {
+      display: block;
+      margin-bottom: 5px;
+    }
+    .money {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding-left: 10px;
+      flex: 1;
+      font-size: 14px;
+      color: var(--quiet);
+    }
+    .money input {
+      border: none;
+      padding: 5px 4px;
+      width: 100%;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .money:focus-within {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
+    }
+    .money input:focus {
+      outline: none;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 10px;
+    }
+    select {
+      width: 100%;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .rule {
+      border: 1px solid var(--line);
+      padding: 9px 11px;
+      border-radius: 7px;
+      margin-bottom: 11px;
+      font-size: 13px;
+    }
+    .rule span {
+      color: var(--quiet);
+    }
+    .route {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      width: 100%;
+      border: 0;
+      text-align: left;
+      padding: 7px 4px;
+    }
+    .route span {
+      width: 54px;
+      color: var(--quiet);
+      font-weight: 400;
+    }
+    .route svg {
+      margin-left: auto;
+      color: var(--quiet);
+    }
+    .route.active {
+      color: var(--blue);
+      background: var(--tint);
+    }
+    #result {
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 13px;
+      border: 1px solid var(--line);
+      background: var(--tint);
+      font-size: 13px;
+    }
+    #result b {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--blue);
+    }
+    #ruleTest {
+      margin: 0 0 9px;
+      justify-content: space-between;
+    }
+    #ruleTest h2 {
+      margin: 0;
+    }
+    .hint {
+      margin: 12px 0 0;
+    }
+    #inspect p {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    #inspect h2 {
+      font-size: 17px;
+    }
+    #back {
+      margin-bottom: 20px;
+    }
+    #undo {
+      border: 0;
+      background: none;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    #delta {
+      font-variant-numeric: tabular-nums;
+    }
+    #again {
+      margin-top: 8px;
+    }
+    @media (max-width: 930px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) 308px;
+      }
+      .node {
+        gap: 7px;
+        padding: 9px;
+      }
+      .node b {
+        font-size: 13px;
+      }
+      .canvas {
+        padding-inline: 7px;
+      }
+      .glyph {
+        flex-basis: 26px;
+        height: 28px;
+      }
+      .part {
+        padding-inline: 14px;
+      }
+      .path {
+        padding-inline: 4px;
+      }
+    }
+    @media (max-width: 760px) {
+      body {
+        padding: 12px;
+      }
+      .workspace {
+        display: flex;
+        flex-direction: column;
+      }
+      .bar {
+        padding: 10px 12px;
+      }
+      .bar b {
+        font-size: 13px;
+      }
+      .bar button {
+        min-height: 40px;
+      }
+      .canvas {
+        min-height: 0;
+        padding: 12px 10px 14px;
+      }
+      .head,
+      .part {
+        padding: 14px;
+      }
+      .head {
+        display: none;
+      }
+      aside {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        order: 0;
+      }
+      .canvas {
+        order: 1;
+        border-top: 1px solid var(--line);
+      }
+      .node {
+        width: 100%;
+        padding: 10px;
+      }
+      .split {
+        display: block;
+      }
+      .wire {
+        height: 12px;
+      }
+      .path {
+        border-left: 2px solid var(--wire);
+        margin: 13px 0 0 12px;
+        padding: 32px 0 0 14px;
+      }
+      .turn,
+      .path:after,
+      .path:before {
+        display: none;
+      }
+      .tag {
+        top: 0;
+        left: 14px;
+        transform: none;
+      }
+      .route {
+        min-height: 44px;
+      }
+      .money input,
+      select {
+        font-size: 16px;
+        min-height: 41px;
+      }
+      .bar #state {
+        padding-left: 6px;
+      }
+      #current img {
+        display: none;
+      }
+      #current .phone {
+        display: block;
+        max-width: 390px;
+        margin: auto;
+      }
+      .bench small {
+        display: none;
+      }
+      .bench b {
+        font-size: 14px;
+      }
+      .modes button {
+        min-height: 36px;
+        padding-inline: 9px;
+      }
+    }
+  </style>
+  <header class="bench">
+    <div><b>Workflow Builder</b> <small> / Decision design study</small></div>
+    <div class="modes" role="group" aria-label="Compare designs">
+      <button id="before" aria-pressed="false">Current</button
+      ><button id="after" aria-pressed="true">Proposed</button>
+    </div>
+  </header>
+  <div id="current" hidden>
+    <img
+      src="current.png"
+      alt="Current Qualify lead inspector and fitted CRM workflow."
+    /><img
+      class="phone"
+      src="current-phone.png"
+      alt="Current mobile canvas and toolbar."
+    />
+  </div>
+  <main id="study">
+    <div class="bar">
+      <div class="flex">
+        <b>Qualify inbound leads</b><small id="state">Draft</small>
+      </div>
+      <div class="flex">
+        <button id="undo" hidden>Undo rule change</button
+        ><button id="test">Test both routes</button
+        ><button class="primary" id="review">Review changes</button>
+      </div>
+    </div>
+    <div class="workspace">
+      <section class="canvas" aria-label="Workflow">
+        <div class="tree">
+          <div class="trace" id="start"></div>
+          <div class="split">
+            <div class="path left" id="yes">
+              <svg
+                class="turn"
+                viewBox="0 0 100 21"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path d="M100 0 V8 Q100 19 90 19 H8 Q0 19 0 21" /></svg
+              ><span class="tag">Yes · Qualified</span>
+              <div id="yesSteps"></div>
+            </div>
+            <div class="path right" id="no">
+              <svg
+                class="turn"
+                viewBox="0 0 100 21"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path d="M100 0 V8 Q100 19 90 19 H8 Q0 19 0 21" /></svg
+              ><span class="tag">No · Review</span>
+              <div id="noSteps"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <aside id="panel">
+        <div id="edit">
+          <div class="head">
+            <span class="glyph orange" id="symbol"></span>
+            <div><small>Condition</small><b>Qualify lead</b></div>
+          </div>
+          <div class="part">
+            <h2>Send to sales when</h2>
+            <div class="rule">
+              <span>Validate &amp; map &nbsp; / &nbsp;</span>Estimated value
+              (USD)
+            </div>
+            <div class="pair">
+              <label
+                ><span>Comparison</span
+                ><select id="operator">
+                  <option value="gte">is at least</option>
+                  <option value="gt">is above</option>
+                  <option value="lt">is below</option>
+                </select></label
+              >
+              <label
+                ><span>Threshold</span
+                ><span class="money"
+                  >$<input
+                    type="number"
+                    min="1"
+                    max="99999999"
+                    id="limit"
+                    value="5000" /></span
+              ></label>
+            </div>
+          </div>
+          <div class="part">
+            <div class="flex" id="ruleTest">
+              <h2>Try an enquiry</h2>
+              <small>Simulation only</small>
+            </div>
+            <label
+              ><span>Sample budget</span
+              ><span class="money"
+                >$<input
+                  type="number"
+                  min="0"
+                  max="999999999"
+                  id="amount"
+                  value="7500" /></span
+            ></label>
+            <div role="status" id="result"></div>
+          </div>
+          <div class="part">
+            <h2>Routes</h2>
+            <button class="route" data-step="3">
+              <span>Yes →</span>Create qualified deal
+            </button>
+            <button class="route" data-step="7">
+              <span>No →</span>Add to review queue
+            </button>
+          </div>
+        </div>
+        <div class="part" id="inspect" hidden>
+          <button id="back">← Qualify lead</button>
+          <h2 tabindex="-1" id="heading"></h2>
+          <div id="details"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <p class="hint" id="caption">
+    Design study only. Try a $9,000 threshold or select a step. Sample data
+    stays local.
+  </p>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const paths = [
+      'M5 3h14v18H5z M9 8h6 M9 12h6 M9 16h3',
+      'M4 5h6v5H4z M14 14h6v5h-6z M10 7h6v4 M13 9l3 3 3-3 M7 10v7h4',
+      'M6 4v10a5 5 0 0 0 5 5h7 M6 14a5 5 0 0 1 5-5h7 M15 6l3 3-3 3 M15 16l3 3-3 3',
+      'M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M10 12v2h4v-2',
+      'M4 20a8 6 0 0 1 16 0 M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+      'M3 5h18v14H3z M3 6l9 7 9-7',
+      'M5 4h14v16H5z M8 12l3 3 5-6',
+      'M4 6h16l2 12H2z M3 13h5l2 2h4l2-2h5',
+      'M3 5h18v14H3z M3 6l9 7 9-7',
+    ];
+    const steps = [
+      [
+        'Form submitted',
+        'Project enquiry',
+        'green',
+        'Juniper submitted a sample project enquiry.',
+      ],
+      [
+        'Validate & map',
+        '4 fields mapped',
+        '',
+        'Full name → Name<br>Work email → Email<br>Company → Organization<br>Budget → Estimated value',
+      ],
+      ['Qualify lead', '', 'orange', ''],
+      [
+        'Create qualified deal',
+        'New opportunity',
+        '',
+        'Create an opportunity for Juniper using the mapped budget.',
+      ],
+      [
+        'Assign sales owner',
+        'Sarah Chen',
+        'purple',
+        'Assign the new deal to Sarah Chen.',
+      ],
+      [
+        'Notify sales owner',
+        'Inbox · Sarah Chen',
+        'purple',
+        'Notify Sarah Chen about the new opportunity.',
+      ],
+      [
+        'Create follow-up task',
+        'Schedule a call',
+        '',
+        'Create one open task for Sarah Chen.',
+      ],
+      [
+        'Add to review queue',
+        'Manual qualification',
+        'purple',
+        'Create a review task for the reviewer.',
+      ],
+      [
+        'Notify reviewer',
+        'Inbox · Reviewer',
+        'purple',
+        'Tell the reviewer a project enquiry needs a decision.',
+      ],
+    ];
+    const svg = (i) =>
+      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="' +
+      paths[i] +
+      '"/></svg>';
+    byId('symbol').innerHTML = svg(2);
+    steps.forEach(([name, sub, color], i) => {
+      const list = byId(i < 3 ? 'start' : i < 7 ? 'yesSteps' : 'noSteps');
+      if (list.childElementCount)
+        list.insertAdjacentHTML('beforeend', '<div class="wire"></div>');
+      list.insertAdjacentHTML(
+        'beforeend',
+        '<button class="node" data-step="' +
+          i +
+          '" aria-pressed="' +
+          (i === 2) +
+          '"><span class="glyph ' +
+          color +
+          '">' +
+          svg(i) +
+          '</span><span><b>' +
+          name +
+          '</b><span class="sub" id="sub' +
+          i +
+          '">' +
+          sub +
+          '</span></span></button>',
+      );
+    });
+    const usd = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0,
+    });
+    const cash = (n) => usd.format(n);
+    const limit = byId('limit'),
+      op = byId('operator'),
+      amount = byId('amount');
+    const valid = (input) => input.value !== '' && input.validity.valid;
+    let route = null,
+      changed = false;
+    function passes(n) {
+      return op.value === 'gte'
+        ? n >= Number(limit.value)
+        : op.value === 'gt'
+          ? n > Number(limit.value)
+          : n < Number(limit.value);
+    }
+    function decision(n) {
+      return passes(n) ? 'Sales' : 'Review';
+    }
+    function refresh() {
+      const t = Number(limit.value),
+        a = Number(amount.value),
+        ok = valid(limit);
+      route = ok && valid(amount) ? passes(a) : null;
+      changed = t !== 5000 || op.value !== 'gte';
+      byId('state').textContent = changed ? 'Unsaved changes' : 'Draft';
+      byId('undo').hidden = !changed;
+      byId('review').disabled = byId('test').disabled = !ok;
+      byId('sub2').textContent = ok
+        ? 'Budget ' + op.selectedOptions[0].textContent + ' ' + cash(t)
+        : 'Set a threshold';
+      byId('result').innerHTML =
+        route === null
+          ? 'Enter whole dollar amounts and a threshold of at least $1.'
+          : '<b>' +
+            (route
+              ? 'Yes → Create qualified deal'
+              : 'No → Add to review queue') +
+            '</b>' +
+            cash(a) +
+            (route ? ' meets ' : ' does not meet ') +
+            'the ' +
+            cash(t) +
+            ' rule.';
+      for (const [id, yes] of [
+        ['yes', true],
+        ['no', false],
+      ]) {
+        byId(id).classList.toggle('chosen', route === yes);
+        byId(id + 'Steps').classList.toggle('trace', route === yes);
+      }
+      document
+        .querySelectorAll('.route')
+        .forEach((el) =>
+          el.classList.toggle('active', route === (el.dataset.step === '3')),
+        );
+    }
+    function view(i) {
+      document
+        .querySelectorAll('.node')
+        .forEach((el) =>
+          el.setAttribute(
+            'aria-pressed',
+            String(Number(el.dataset.step) === i),
+          ),
+        );
+      byId('edit').hidden = i !== 2;
+      byId('inspect').hidden = i === 2;
+    }
+    function detail(i, name, html) {
+      view(i);
+      byId('heading').textContent = name;
+      byId('details').innerHTML = html;
+      byId('heading').focus({ preventScroll: true });
+      if (innerWidth <= 760) byId('panel').scrollIntoView();
+    }
+    function edit() {
+      view(2);
+      limit.focus({ preventScroll: true });
+      if (innerWidth <= 760) byId('panel').scrollIntoView();
+    }
+    for (const el of document.querySelectorAll('[data-step]'))
+      el.onclick = () => {
+        const i = Number(el.dataset.step);
+        if (i === 2) return edit();
+        const active = i < 3 || route === i < 7;
+        detail(
+          i,
+          steps[i][0],
+          '<p>' +
+            steps[i][3] +
+            '</p><p class="rule">' +
+            (route === null
+              ? 'Sample incomplete'
+              : active
+                ? '✓ On the sample route'
+                : 'Outside the sample route') +
+            '</p>',
+        );
+      };
+    for (const el of [limit, op, amount]) el.oninput = refresh;
+    byId('back').onclick = edit;
+    byId('undo').onclick = () => {
+      op.value = 'gte';
+      limit.value = '5000';
+      refresh();
+      edit();
+    };
+    byId('test').onclick = () => {
+      const t = Number(limit.value);
+      detail(
+        2,
+        'Test both routes',
+        '<p>' +
+          byId('sub2').textContent +
+          '</p>' +
+          [t - 1, t, t + 1]
+            .map(
+              (n) =>
+                '<p class="rule">' +
+                cash(n) +
+                ' → <b>' +
+                decision(n) +
+                '</b></p>',
+            )
+            .join('') +
+          '<p class="hint">Three simulated enquiries. No records or messages created.</p>',
+      );
+    };
+    byId('review').onclick = () =>
+      detail(
+        2,
+        'Review changes',
+        changed
+          ? '<p>Qualify lead</p><p class="rule"><span>Before</span><br>Budget is at least $5,000</p><p class="rule"><span>Draft</span><br>' +
+              byId('sub2').textContent +
+              '</p>' +
+              (valid(amount)
+                ? '<p>Sample of ' +
+                  cash(Number(amount.value)) +
+                  '<br><b>' +
+                  (Number(amount.value) >= 5000 ? 'Sales' : 'Review') +
+                  ' → ' +
+                  decision(Number(amount.value)) +
+                  '</b></p>'
+                : '') +
+              '<p class="hint">This study has no publishing action.</p>'
+          : '<p>No change to the rule. Sample values are only used for testing.</p>',
+      );
+    function show(proposed) {
+      byId('before').setAttribute('aria-pressed', String(!proposed));
+      byId('after').setAttribute('aria-pressed', String(proposed));
+      byId('current').hidden = proposed;
+      byId('study').hidden = !proposed;
+      byId('caption').textContent = proposed
+        ? 'Design study only. Try a $9,000 threshold or select a step. Sample data stays local.'
+        : 'Current CRM example in the Next Supabase explorer.';
+    }
+    byId('before').onclick = () => show(false);
+    byId('after').onclick = () => show(true);
+    refresh();
+  </script>
+</html>

@@ -1,0 +1,39 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@makerkit/usage-metering": [
+        "../../../stack/libraries/usage-metering/dist/index.d.mts"
+      ],
+      "@makerkit/usage-metering/testing": [
+        "../../../stack/libraries/usage-metering/dist/testing.d.mts"
+      ],
+      "@makerkit/entitlements/testing": [
+        "../../../stack/libraries/entitlements/dist/testing.d.mts"
+      ],
+      "@makerkit/booking-postgres/testing": [
+        "../../../stack/libraries/booking/packages/postgres/dist/testing.d.mts"
+      ],
+      "@makerkit/change-history/testing": [
+        "../../../stack/libraries/change-history/dist/testing.d.mts"
+      ],
+      "@makerkit/data-exports/testing": [
+        "../../../stack/libraries/data-exports/dist/testing.d.mts"
+      ],
+      "@makerkit/stack-kit/testing": [
+        "../../../stack/libraries/stack-kit/dist/testing.d.mts"
+      ],
+      "@makerkit/notifications/testing": [
+        "../../../stack/libraries/notifications/dist/testing.d.mts"
+      ],
+      "@makerkit/limits": [
+        "../../../stack/libraries/limits/packages/limits/dist/index.d.mts"
+      ],
+      "@makerkit/limits/testing": [
+        "../../../stack/libraries/limits/packages/limits/dist/testing.d.mts"
+      ]
+    },
+    "allowImportingTsExtensions": true
+  },
+  "include": ["*.mts"]
+}

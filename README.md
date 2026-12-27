@@ -17,9 +17,17 @@ Open **AI prompt** in a story header to adapt the instructions and copy them int
 
 Each preview can export an array of `{ name, render, prompt }` entries from `previews/<id>/stories.tsx`. Write the optional `prompt` for someone working in their own app. Name each required package using its exact `@kit/...` import. The explorer includes one MakerKit CLI command with all required plugin IDs. Describe the intended workflow and any persistence requirements. Without that file the explorer shows the default preview as a single story. Restart the dev server after adding a new story file.
 
+## Workflow Builder
+
+Edit [CRM lead qualification](http://localhost:3100/#/workflow-builder/crm%20lead%20qualification), try [Kanban transitions](http://localhost:3100/#/workflow-builder/kanban%20transitions) or inspect [run history](http://localhost:3100/#/workflow-builder/run%20history). Start with the [package guide](components/workflow-builder/README.md) and follow the [Stack integration walkthrough](docs/workflow-builder.md).
+
 ## Calendar and scheduling
 
 Try the [CRM calendar](http://localhost:3100/#/calendar/crm%20calendar), compare personal events with [sales openings](http://localhost:3100/#/calendar/sales%20consultation) or [preview unsaved hours](http://localhost:3100/#/calendar/availability%20settings). The [package guide](components/calendar/README.md) covers record calendars, scheduling controls and booking adapters. See [what changed in scheduling](docs/calendar.md#stack-booking-integration) for the Stack APIs behind seat counts, staff calendars and lost-response recovery.
+
+## Notification Center
+
+Open the [notification bell](http://localhost:3100/#/notification-center/notification%20bell) or [topic preferences](http://localhost:3100/#/notification-center/notification%20preferences). See the [component guide](components/notification-center/README.md) and [workflows and Stack integration](docs/notification-center.md).
 
 ## Activity Timeline
 

@@ -28,7 +28,7 @@ test("browse the mounted stories, filter by example and reopen a deep link", asy
   );
   await page.setViewportSize({ width: 390, height: 820 });
   await page.getByLabel("Toggle navigation").click();
-  await nav.getByText("Overview").click();
+  await nav.getByRole("link", { name: "Overview", exact: true }).click();
   await expect(stories.first()).toBeVisible();
   await expect(nav).toBeHidden();
 });

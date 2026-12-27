@@ -14,3 +14,4 @@ tsconfig.host.json
 artifacts/
 test-results/
 playwright-report/
+.pnpm-store/

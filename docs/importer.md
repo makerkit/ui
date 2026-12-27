@@ -1,0 +1,67 @@
+# Data transfer implementation guide
+
+Read the [package guide](../components/importer/README.md) for installation, two client examples, API choices and the ownership contract. The [design audit](importer-design.md) traces the original features. The private package ships without an application, database or worker.
+
+## Explore the workflows
+
+Use the existing Next Supabase explorer. If it is not running, verify the existing checkout against tools/pins.json and use `HOST_FOLDER=next-supabase pnpm dev --host next-supabase`. Open **Import & Export**. The preview files generate downloads in memory and revoke their object URLs. They contain synthetic records only.
+
+- [CRM contacts](http://localhost:3100/#/importer/crm%20contacts) — Choose Use sample data. Review Legacy note and ignore it, then map Demo booked to Demo. In Decisions inspect every change to Ada, choose Update existing and skip the duplicate. In Corrections choose Sora Studio for May. Max’s email, owner, revenue and date appear together. Fix just his email and revalidate. Compare the original rejected CSV with Download with corrections. Review the import. Under Demo controls for confirmation, simulate a concurrent edit and try confirming. Check latest changes, decide again on the changed row and revalidate. The duplicate choice survives. Check the receipt and repeat with the same file to inspect unchanged records.
+- [CRM migration](http://localhost:3100/#/importer/crm%20migration) — Load example files or download the four CSV templates. ID is the source key. Parents appear before children. The app resolves company and deal-contact keys against accepted parents. Check the files and approve. A simulated worker fails after companies. Reopen and resume. Only the built-in fixture phase can survive reload. Uploaded files stay in memory. Separate link processing belongs to the app.
+- [Inventory](http://localhost:3100/#/importer/inventory) — Match the sample by SKU. Keep the zero prefix. Compare the existing product price in Decisions. In Corrections inspect both the precision error and the negative stock quantity. Review, import and export products. Use the rejected file to correct and reimport stock.
+- [Export center](http://localhost:3100/#/importer/export%20center) — Select the page, expand to all matching, deselect one person and open Export. Try Column presets and File options. Reorder columns using the arrow buttons and verify the count and exclusions beside Create export. Compare that scope with the Studio contacts saved view. Try quota and expiry controls outside the dialog.
+- [Internal Tools](http://localhost:3100/#/importer/internal%20tools) — Try the fixed CSV and JSON examples. Switch partial mode to proceed past an invalid row. Try failed or stalled delivery. Downloads display the simulated audit count.
+- [Playground](http://localhost:3100/#/importer/playground) — Try each control alone. Recovery loses a submission response on purpose. Check the request before resuming. Server page generates only 20 rows at a time.
+
+[Column mapping](importer/mapping.png) · [Review](importer/review.png) · [Export configuration](importer/export.png)
+
+## Integrate with the application
+
+Start with [the CRM and inventory workflow](../previews/importer/index.tsx), [field definitions, matching and application adapter](../previews/importer/records.ts) and [the records table and export adapter](../previews/importer/table.tsx). These are the complete local examples. They use real UI packages and bounded client-side data. Replace the demo collections, clock-based worker, quotas, scope switch and lookup lists with your authorized routes. Never accept simulated permissions in production.
+
+Use ImportDialog for an existing fixed schema. Use ImportWizard when users map headers or distinct values. Use MigrationWizard for an ordered set of uploads and their server receipts. Use ExportDialog for explicit IDs, all matching, page, saved view or all authorized. For a complex app-owned layout use the individual controls, one authoritative request owner and a single scoped draft. Introduce optional integrations only when the caller needs them.
+
+- The compact preview uses host Table. The advanced review uses DataTable, StatusCell, expandable source values and stable IDs. Use local models only with complete collections. For remote data, authorize, validate the Filters query and apply it before calculating counts, snapshotting and paging.
+- Records holds FilterSearch, defineFilters, a SavedView definition and a scoped selection. Page destinations and global counts are separate. Convert to BulkSelection with toBulkSelection. A selection from an old scope is discarded. Resolve ID sets and compact exclusions again on the server.
+- EditableCell edits a draft through PropertyEditor. MoneyInput returns minor units. EntityPicker displays only eligible options. Production search and batch resolution must use the same access scope as the write. Treat missing and inaccessible parents identically. PropertyChanges receives only approved before and after values.
+- Use TransferHistory and TransferStatus for a redacted query across operation types. The [playground](../previews/importer/lab.tsx) shows their common Transfer shape. Combine authorized summaries by type and ID, sort and page on the server and recheck detail access when opened. An app with existing record history may render those events in ActivityTimeline. Neither Stack nor this package supplies a global transfer feed.
+
+## Approval and recovery
+
+The local examples assign opaque IDs to matching proposals for one in-memory file. Their inputs are synthetic. For a server adapter, store the decision basis with the immutable preview and bind it to the actor, tenant, access revision, source, proposed changes and versioned targets. Verify it again when rechecking and committing. A changed basis needs a new decision. A stale refusal means the server proved there was no write. If the outcome is unknown, reconcile by request ID before permitting another submission.
+
+Check the desktop and narrow layouts for visible primary actions, keyboard focus after resolving the last column, both decision orders and unchanged amounts between review and receipt. For remote pages keep the complete counts authoritative and provide a route to any remaining issues outside the current page.
+
+## Exercise the real Stack path
+
+Run `node tools/importer-stack.mjs`. It typechecks and executes [the server example](../examples/importer/stack.mts), [presentation adapters](../examples/importer/presentation.mts) and [migration fixture](../examples/importer/ledger.mts). The runner resolves public package entries from the existing built sibling Stack workspace. Set STACK_ROOT if it lives elsewhere. The examples use normal package imports. No production credentials are needed.
+
+**Verified upload and import.** The example creates one in-memory Imports testing database and adds the Files and Notifications migrations. describeFile, start, signPart, storage.put and complete simulate browser upload to memory storage. In a real browser use Files transferFile with the app's authenticated transport. Status verifying is insufficient. The example rejects claim before verification. After verifyNext, claim, open with expected identity and Imports stage share a transaction. Use the authenticated tenant, actor and purpose-bound owner. Never trust a client object path.
+
+The definition maps a CRM ID, email and name. The host authorizes operations, locks matching records during commit, inspects the proposed change and writes by version in the SDK transaction. The test checks the prediction and a row by file address. It preserves the preceding summary when reportPage returns a null report. The explicit approval set in the fixture stands in for a durable approval table scoped to actor, tenant, source, definition revision and run. Implement that gate transactionally in your application.
+
+Each worker delivery carries the run ID and expected checkpoint. A stale delivery reads the current checkpoint. On failure the current batch rolls back and previous batches can remain committed. Resume using report.checkpoint. A deliberate new import uses a fresh ID and freshly authorized bytes. The fixture checks all stored records, pages receipts and reconciles once at the end. It repeats the input and asserts unchanged records. Do not run full reconciliation on every poll.
+
+**Notifications and limits.** The notification key combines purpose and run identity. Duplicate publication creates no second notice. Use separate keys for attention, completion and export readiness, keeping private values out of messages. The example reads fileBytes and importRows allowances and records exportRows inside the snapshot transaction. Enforce file and row caps at admission and again during streaming. Check plan feature availability before granting any route. Limits provides numeric caps. Use your plan or entitlement policy for feature flags. Return an authorized remaining count and reset time from meter availability. Never use the browser counter to enforce quota.
+
+**Filtered export.** A second in-memory testing database isolates Data Exports and Limits. The fixture takes an authorized snapshot and requests the export in one transaction. It mutates the source, fails one page read, then uses the Postgres adapter to advance one row at a time. A real scheduler honors delayMs on retry, schedules more work for more, and stops on done, idle, failed or lost ownership. Never reuse a request ID with a new expiry or different field list. Reauthorize the exact run and source each time. The fixture verifies the actual bytes from downloadStream, revocation during download, a fresh request, cancellation and expiration. Only queued, ready and failed come from ExportStatus. NOT_READY means bytes are unavailable yet. NOT_FOUND must not disclose whether the reason was denial, cancellation or expiry. Use cancellation confirmation only after a successful command. Purge snapshots under a matching retention policy.
+
+These tests exercise SDK and SQL behavior on one PGlite connection at a time. The two official testing factories own separate databases and close each before opening the next. The tests do not exercise PostgreSQL concurrency, hosted storage, a live queue, tenant provisioning, email delivery or framework routes.
+
+## Internal Tools integration
+
+[The adapter](../previews/importer/internal.ts) accepts the existing authenticated POST and GET functions. Forward the format, content and run flag to the team or company route. Map safe refusal bodies to reviewed messages. Preserve an included report for a new review. Original run submission repeats the exact checked file with run enabled. The local token guards that body. The module performs a new check on submit and has no client request-key lookup. Do not promise immutable staging or automatic replay for that contract. Investigate an uncertain response through authorized jobs and audit history before another write.
+
+The dry run carries totals, create, update, unchanged, invalid, partial, ignored and unmapped headers, failures and statuses. A bounded failure list is not the full file. Display queued, done, failed and stalled explicitly. Keep owner eligibility, status transitions, history-only status placement, uniqueness and links in the original services. The export helper preserves the list query, repeated filters and view, adding the requested format. Pass a same-origin download callback. The charged GET must only occur after a user action. The route still decides usage, audit and field authorization.
+
+For migration keep the original migrationLedger transaction adapter over migration runs, chunks and child import runs. Pass its lock and measure methods to resumeBatchMigration with the captured revision. Preserve the step checkpoint, acting user, scoped run ID and existing completed or queued child. In a worker pass the expected step to advanceBatchMigration. Hand over the returned child ID, never restage it. Reconcile the original step groups with reconcileMigration. The executable fixture proves these calls against an in-memory port. No existing module schema is changed. The complete Internal Tools runtime has not been executed.
+
+## Verification
+
+Run `pnpm build`, `pnpm api-report`, `node tools/importer-registry.mjs` and `pnpm ready`. Run `pnpm exec vp test run components/importer` for focused models. Against the shared server run `pnpm exec playwright test tests/importer.spec.ts --trace=off --output=test-results/importer`. Set IMPORTER_SHOTS=1 only to update the three screenshots. The registry check compares every included file, host exports, React identity and declarations. This covers generated items and local development wiring. Clean installation, cross-kit execution, updates and release approval remain separate.
+
+Across five local Node 26 runs, parsing 10,000 in-memory CSV rows with ID and name took 0.61–2.94 ms. Suggesting mappings for 200 headers against 200 fields took 6.63–9.00 ms. In the browser, one page change over 100,000 simulated records took 64 ms including the Playwright click and assertion. The example generates 20 rows at a time. These measurements exclude network, storage and database work.
+
+## API reference
+
+See the [generated declaration report](api/importer.md), [pure model](../components/importer/src/model.ts) and [public entry](../components/importer/src/index.ts).

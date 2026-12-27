@@ -43,7 +43,8 @@ for (const component of entries) {
   ];
   for (const path of Object.values(pkg.exports)) assert.ok(names.includes(path.slice(2)));
   const files = names.map((name) => {
-    assert.match(name, /^(README\.md|package\.json|src\/[a-z-]+\.tsx?)$/);
+    if (id !== "workflow-builder" || name !== "src/styles.d.ts")
+      assert.match(name, /^(README\.md|package\.json|src\/[a-z-]+\.tsx?)$/);
     const content = fs.readFileSync(dir + name, "utf8");
     assert.ok(content.trim() && !fs.lstatSync(dir + name).isSymbolicLink());
     const target = component.destination + "/" + name;

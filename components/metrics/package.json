@@ -1,0 +1,25 @@
+{
+  "name": "@kit/metrics",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model": "./src/model.ts",
+    "./charts": "./src/charts.ts",
+    "./dashboard": "./src/dashboard.ts",
+    "./reports": "./src/reports.ts"
+  },
+  "dependencies": {
+    "@kit/ui": "workspace:*",
+    "recharts": "catalog:"
+  },
+  "devDependencies": {
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  }
+}
