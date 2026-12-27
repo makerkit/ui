@@ -188,7 +188,7 @@ export function DraftInput(p: DraftProps) {
             <PopoverTrigger
               disabled={!!p.disabled}
               aria-label={"Calendar for " + p.label}
-              render={<Button type="button" variant="outline" size="sm" />}
+              render={<Button type="button" variant="outline" size="icon" />}
             >
               <svg
                 aria-hidden

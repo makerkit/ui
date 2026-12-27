@@ -214,6 +214,11 @@ export function SavedViews<P>({
     );
   }
   const readOnly = active?.visibility === "team" && !active.actions.includes("update");
+  const tab = !editing && active ? tabs.indexOf(active) : -1;
+  let hideName = "";
+  if (tab >= 0 && tab < 4) hideName = tab < 2 ? "@xl:hidden" : "@3xl:hidden";
+  const naming = screen === "create" || screen === "duplicate" || screen === "rename";
+  const submitLabel = screen === "switch" ? "Discard changes" : screen && verbs[screen];
   return (
     <div ref={bar} className="@container min-w-0 flex-1 basis-60">
       <nav aria-label={label} className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -239,28 +244,13 @@ export function SavedViews<P>({
             ))}
           </div>
         )}
-        <button
-          ref={manager}
-          type="button"
-          aria-label="Manage views"
-          title="Manage views"
-          aria-haspopup="dialog"
+        <span
           className={
-            "flex h-8 max-w-48 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium hover:bg-muted " +
+            "relative flex h-8 max-w-48 min-w-0 items-center gap-1.5 rounded-lg ps-2.5 pe-8 text-[13px] font-medium hover:bg-muted " +
             (editing ? "bg-muted" : "bg-muted @xl:bg-transparent")
           }
-          onClick={() => open("manage")}
         >
-          <span
-            className={
-              "truncate " +
-              (!editing && tabs.slice(0, 2).includes(active!)
-                ? "@xl:hidden"
-                : !editing && tabs.slice(0, 4).includes(active!)
-                  ? "@3xl:hidden"
-                  : "")
-            }
-          >
+          <span className={"truncate " + hideName}>
             {active?.name ?? "Choose view"}
           </span>
           {dirty && (
@@ -271,17 +261,28 @@ export function SavedViews<P>({
               className="size-1.5 shrink-0 rounded-full bg-foreground"
             />
           )}
-          <svg
-            aria-hidden
-            viewBox="0 0 16 16"
-            className="size-3.5 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
+          <button
+            ref={manager}
+            type="button"
+            aria-label="Manage views"
+            aria-description={active?.name ?? "Choose view"}
+            title="Manage views"
+            aria-haspopup="dialog"
+            className="absolute inset-0 flex items-center justify-end rounded-lg pe-2.5"
+            onClick={() => open("manage")}
           >
-            <path d="m4 6 4 4 4-4" />
-          </svg>
-        </button>
+            <svg
+              aria-hidden
+              viewBox="0 0 16 16"
+              className="size-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            >
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+        </span>
         {readOnly && <span className="text-xs text-foreground/75">Team · Read only</span>}
         {(!editing || (!!query.search && !dirty)) && create && (
           <Button
@@ -435,6 +436,7 @@ export function SavedViews<P>({
                         {list.map((view) => {
                           const current = view.id === activeId;
                           const commands = actions(view);
+                          const favorite = view.pinned ? "Remove favorite" : "Add to favorites";
                           return (
                             <div
                               key={view.id}
@@ -524,11 +526,7 @@ export function SavedViews<P>({
                                         variant={action === "delete" ? "destructive" : "default"}
                                         onClick={() => open(action, view)}
                                       >
-                                        {action === "pin"
-                                          ? view.pinned
-                                            ? "Remove favorite"
-                                            : "Add to favorites"
-                                          : verbs[action]}
+                                        {action === "pin" ? favorite : verbs[action]}
                                       </DropdownMenuItem>
                                     ))}
                                   </DropdownMenuContent>
@@ -577,9 +575,10 @@ export function SavedViews<P>({
                   void submit();
                 }}
               >
-                {screen === "switch" ? (
+                {screen === "switch" && (
                   <p>Discard your changes and open {name}?</p>
-                ) : ["create", "duplicate", "rename"].includes(screen) ? (
+                )}
+                {naming && (
                   <label className="grid gap-1.5 font-medium">
                     Name
                     <Input
@@ -590,7 +589,8 @@ export function SavedViews<P>({
                       onChange={(e) => rename(e.target.value)}
                     />
                   </label>
-                ) : (
+                )}
+                {!naming && screen !== "switch" && (
                   <p className="break-words">
                     {verbs[screen]} · {name}
                     {target?.visibility === "team" ? " · Shared with your team" : ""}
@@ -643,7 +643,7 @@ export function SavedViews<P>({
                     disabled={busy}
                     variant={screen === "delete" ? "destructive" : "default"}
                   >
-                    {busy ? "Saving…" : screen === "switch" ? "Discard changes" : verbs[screen]}
+                    {busy ? "Saving…" : submitLabel}
                   </Button>
                 </div>
               </form>

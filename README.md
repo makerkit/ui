@@ -17,6 +17,10 @@ Open **AI prompt** in a story header to adapt the instructions and copy them int
 
 Each preview can export an array of `{ name, render, prompt }` entries from `previews/<id>/stories.tsx`. Write the optional `prompt` for someone working in their own app. Name each required package using its exact `@kit/...` import. The explorer includes one MakerKit CLI command with all required plugin IDs. Describe the intended workflow and any persistence requirements. Without that file the explorer shows the default preview as a single story. Restart the dev server after adding a new story file.
 
+## Calendar and scheduling
+
+Try the [CRM calendar](http://localhost:3100/#/calendar/crm%20calendar), compare personal events with [sales openings](http://localhost:3100/#/calendar/sales%20consultation) or [preview unsaved hours](http://localhost:3100/#/calendar/availability%20settings). The [package guide](components/calendar/README.md) covers record calendars, scheduling controls and booking adapters. See [what changed in scheduling](docs/calendar.md#stack-booking-integration) for the Stack APIs behind seat counts, staff calendars and lost-response recovery.
+
 ## Activity Timeline
 
 Open [Deal history](http://localhost:3100/#/timeline/deal%20history) to comment, mention a teammate, review historical changes and edit a deal across the inspector and pipeline. The explorer also includes Issue discussion, Support ticket, Team activity, Internal Tools and a failure playground. Use `pnpm dev --host next-supabase --component timeline` to try just the read-only package. See the [customer guide](components/timeline/README.md), [design](docs/timeline-design.md), [API](docs/api/timeline.md) and [verification](docs/timeline-report.md).

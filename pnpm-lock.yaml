@@ -207,7 +207,7 @@ catalogs:
       specifier: 1.6.0
       version: 1.6.0
 
-pnpmfileChecksum: sha256-hZskOfKaeG+Ybg6NqR+jlUQ5iavWxW8XRIdG6nMUKYA=
+pnpmfileChecksum: sha256-6XCho0K3i//BRq3nPtNpDtnwiSgPW6805EPeKFeP7wI=
 
 importers:
 
@@ -246,6 +246,19 @@ importers:
       vite-plus:
         specifier: 'catalog:'
         version: 1.6.0(@types/node@24.19.5)(@vitest/ui@5.1.0)(playwright@1.66.1)(typescript@7.1.2)(yaml@2.9.1)
+
+  components/calendar:
+    dependencies:
+      temporal-polyfill:
+        specifier: 1.0.9
+        version: 1.0.9
+    devDependencies:
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
 
   components/data-table:
     dependencies:
@@ -1810,6 +1823,15 @@ packages:
   tabbable@6.5.3:
     resolution: {integrity: sha512-j4SIctxVKG30ZFqT+NETm1f6NS5fiE6WGCXvwvwnUTKB1GptoRzY1oHbBroG2B7aAalbCOVwXZouUXqgbwnEAQ==}
 
+  temporal-polyfill@1.0.9:
+    resolution: {integrity: sha512-DPZZyb4Q8fwVUtWCN0Ugj4ZEHC0BfNHJxqRkNKpCSC9A0m7KowVRBz6mq8SjVvafMG+f7y8uioOICCNmj+j84Q==}
+
+  temporal-spec@1.0.1:
+    resolution: {integrity: sha512-wxVoanmDeavXie1vu2JaQ3WIc3JZnWAOYFBsJyATaVsXsycKYUflGsyBmrRSnoCpZJpwPyr38VpgSUlQ8CbFxg==}
+
+  temporal-utils@1.0.5:
+    resolution: {integrity: sha512-8gRTzLbYDO3e4riWZ+wbKQ70Q8A5j8EI7fpSPgni151f/dDg26mPwfin1d/xk0TssDGuPE3hNfUwWsZf9DZi3A==}
+
   tinybench@6.2.6:
     resolution: {integrity: sha512-0VTuwLCnhglnPcrN1N4QAE2OIjYP25YJy6/o5YEYG6I9vrJ+z60WX4tLgozOyxo4M5P0XwLO/SnwPfH+mlR/Yg==}
     engines: {node: '>=20.0.0'}
@@ -3107,6 +3129,15 @@ snapshots:
   std-env@4.3.0: {}
 
   tabbable@6.5.3: {}
+
+  temporal-polyfill@1.0.9:
+    dependencies:
+      temporal-spec: 1.0.1
+      temporal-utils: 1.0.5
+
+  temporal-spec@1.0.1: {}
+
+  temporal-utils@1.0.5: {}
 
   tinybench@6.2.6: {}
 

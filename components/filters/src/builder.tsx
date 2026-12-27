@@ -327,6 +327,8 @@ interface Session {
   rule?: Condition;
   original: string;
 }
+const activeFilterSize = "h-7 rounded-md";
+
 function Builder({
   filters,
   children,
@@ -348,6 +350,7 @@ function Builder({
   const field = filters.fields.find((f) => f.id === active?.field);
   const editing = !!session?.path;
   const complex = session?.advanced && !editing;
+  const triggerSize = advanced ? activeFilterSize : "h-8 rounded-lg";
   function close() {
     set(undefined);
     fail("");
@@ -389,8 +392,9 @@ function Builder({
         className={
           "cursor-pointer transition-colors duration-100 hover:bg-foreground/10 active:bg-foreground/20 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring aria-expanded:bg-primary aria-expanded:text-primary-foreground motion-reduce:transition-none " +
           (chip
-            ? "min-w-0 truncate rounded-s-md px-2.5 py-1.5 text-start"
-            : "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-xs font-medium shadow-xs")
+            ? "min-w-0 truncate rounded-s-md px-2.5 text-start"
+            : "inline-flex shrink-0 items-center gap-1.5 border bg-background px-2.5 text-xs font-medium shadow-xs " +
+              triggerSize)
         }
         aria-haspopup="dialog"
         aria-expanded={!!session}
@@ -671,7 +675,7 @@ export function ActiveFilters({
           {index > 0 && query.where.match === "any" && (
             <span className="text-foreground/75">or</span>
           )}
-          <div className="flex min-w-0 max-w-64 items-stretch rounded-md bg-muted">
+          <div className={"flex min-w-0 max-w-64 items-stretch bg-muted " + activeFilterSize}>
             {"rules" in rule ? (
               <Builder filters={filters} advanced chip>
                 {rule.match === "any" ? "Any" : "All"} of {rule.rules.length} conditions
@@ -720,7 +724,7 @@ export function ActiveFilters({
         <Button
           size="sm"
           variant="ghost"
-          className="text-xs text-foreground/75"
+          className={"text-xs text-foreground/75 " + activeFilterSize}
           onClick={() => filters.apply({ ...query, where: emptyQuery().where })}
         >
           Clear filters

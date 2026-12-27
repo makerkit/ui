@@ -12,6 +12,7 @@ module.exports = {
           "@kit/properties",
           "@kit/editor",
           "@kit/timeline",
+          "@kit/calendar",
         ].includes(pkg.name)
       )
         delete pkg.dependencies["@kit/ui"];

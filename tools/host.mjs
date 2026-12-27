@@ -20,6 +20,20 @@ export function generateStart(cwd, name) {
 // Each partial preview declares its own dependencies. Watch precisely the
 // same files that were copied when the host was mounted.
 function previewFiles(entry, list, cwd) {
+  if (
+    entry.id === 'calendar' &&
+    (!cwd.endsWith('/next-supabase') ||
+      ![
+        'data-table',
+        'filters',
+        'kanban',
+        'entity-picker',
+        'properties',
+        'timeline',
+        'editor',
+      ].every((id) => list.some((e) => e.id === id)))
+  )
+    return { 'minimal.tsx': 'index.tsx' };
   if (entry.id === "timeline") {
     const has = (id) => list.some((e) => e.id === id);
     if (!["kanban", "editor", "properties", "entity-picker", "filters"].every(has))
