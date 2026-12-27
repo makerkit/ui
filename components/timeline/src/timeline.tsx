@@ -434,7 +434,11 @@ export function ActivityFilters<K extends string>({
     >
       <TabsList variant="line" aria-label={label}>
         {options.map((option) => (
-          <TabsTrigger key={option.value} value={option.value} className="px-2 text-xs">
+          <TabsTrigger
+            key={option.value}
+            value={option.value}
+            className="px-2 text-xs text-muted-foreground"
+          >
             {option.icon}
             {option.label}
             {option.count !== undefined && (

@@ -22,6 +22,7 @@ try {
     ["lab", "Delivery playground"],
   ]) {
     await page.goto(origin + "/timeline?view=" + view);
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important }" });
     await page
       .getByRole("heading", { name: new RegExp(text) })
       .first()

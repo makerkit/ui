@@ -40,4 +40,10 @@ The registry produced byte-identical private items across all seven target varia
 
 Release requires fresh staged installs, production builds, hydration, paired package checks, upgrade replay and matching receipts in the [verification matrix](testing.md). A manifest check alone cannot establish native compatibility. The fixtures simulate application services. Real authorization, persistent receipts, screen reader review and physical device testing remain application or rollout work.
 
-The pinned Next Supabase development host passed all 12 integrated timeline tests. The eight explorer checks passed after renaming the ambiguous Playground link and rerunning the failed navigation test. The separate `pnpm test:consumer --timeline-only` run passed the staged CLI install, guide type checks, production build and standalone browser test. Its receipt matched the staged Timeline item at `6d23cf3ceeeae7e7410625bed8ce3a5f110f0a921724ac39cc44bd9ebd973a2d`.
+The pinned Next Supabase development host passed all 12 integrated timeline tests. The eight explorer checks passed after renaming the ambiguous Playground link and rerunning the failed navigation test. The separate `pnpm test:consumer --timeline-only` run passed the staged CLI install, guide type checks, production build and standalone browser test.
+
+## Final candidate
+
+The private registry item has SHA-256 `abb7238790952f40c80a44b12b629c4109298b4eb6987cdcce0a1de5225a5711`. After the Internal Tools contrast fix, all seven standalone consumers installed that exact item and passed native production builds and browser checks. The standalone test waits for hydration before activating a category. The Internal Tools theme also passed a focused axe rerun.
+
+Three clean Next Supabase projects added Editor, Editor with Entity Picker, and Editor with Entity Picker and Properties respectively. Each retained a local Timeline export and typechecked its integration. The Properties combination passed on an isolated retry. The Timeline upgrade replay checked the recorded base, local deletion, missing base, conflict resolution and preservation of a local change.

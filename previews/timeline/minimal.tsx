@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityTimeline, ActivityFilters, type Activity } from "@kit/timeline";
 
 const entries: Activity[] = [
@@ -15,8 +15,10 @@ const entries: Activity[] = [
 ];
 export default function Minimal() {
   const [category, set] = useState("all");
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   return (
-    <main className="mx-auto max-w-lg p-5">
+    <main data-timeline-ready={ready} className="mx-auto max-w-lg p-5">
       <h1 className="mb-4 text-xl font-semibold">Renewal history</h1>
       <ActivityFilters
         value={category}

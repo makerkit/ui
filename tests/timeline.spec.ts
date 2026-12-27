@@ -24,7 +24,13 @@ test("standalone timeline filters plain text without an editor", async ({ page }
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/timeline");
   await expect(page.getByText("Renewal history")).toBeVisible();
+  await page.locator("[data-timeline-ready=true]").waitFor();
+  await expect(page.getByText(/Approved/)).toBeVisible();
   await page.getByRole("tab", { name: "Comments" }).click();
+  await expect(page.getByRole("tab", { name: "Comments" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(page.getByText(/signed order/)).toBeVisible();
   await expect(page.getByText(/Approved/)).toHaveCount(0);
   await expect(page.locator("[contenteditable]")).toHaveCount(0);
