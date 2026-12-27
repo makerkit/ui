@@ -1,79 +1,128 @@
 # MakerKit UI
 
-Private workspace for editable application components. [Kanban](components/kanban/README.md), [Advanced Data Table](components/data-table/README.md), [Filters and saved views](components/filters/README.md), [Entity Picker](components/entity-picker/README.md), [Money Input](components/money-input/README.md), [Editable Properties](components/properties/README.md), [Editor](components/editor/README.md) and [Activity Timeline](components/timeline/README.md) are private candidates. Nothing here is published. The host supplies React, shadcn and the entire theme.
+![MakerKit UI — React components for SaaS](docs/artwork/ui-wide.svg)
 
-## Browse components
+**Editable React components for SaaS applications.** Give a sales team three views of the same deals, let customers book appointments, or route a form submission to the right reviewer.
 
-Use Node 24, the pnpm version in package.json and sibling kit checkouts as listed in [pins](tools/pins.json). Set KIT_SOURCES if those repositories live elsewhere.
+The components inherit the theme and controls of your [MakerKit starter kit](https://makerkit.dev). Connect them to [MakerKit Stack](https://makerkit.dev/docs/stack) or your existing services. Your app owns the data, permissions and business rules.
+
+[Components](#components) · [Starter kits](#build-with-makerkit-starter-kits) · [MakerKit Stack](#connect-makerkit-stack) · [Local explorer](#run-the-explorer) · [Contributing](#contributing)
+
+> **Preview** · We’re preparing MakerKit UI for an open-source release. The packages are private for now. Use the [local explorer](#run-the-explorer) to try them.
+
+## Build with MakerKit starter kits
+
+In the [sales pipeline](previews/calendar/crm.tsx), choose **My open deals** in the table, switch to the board to check each deal’s stage, then schedule a follow-up on the calendar. All three views share the same records and filters.
+
+[![Sales pipeline in dark mode with a monthly calendar and a daily agenda for meetings, follow-ups and expected closes](docs/artwork/pipeline.png)](previews/calendar/crm.tsx)
+
+[See the light theme](docs/calendar/pipeline.png) · [Inspect a deal](docs/entity-picker/inspector.png) · [View the sales dashboard](docs/metrics/sales.jpg)
+
+Each registry item places editable React 19 source in your kit’s workspace, for example in `packages/calendar`. Components use public `@kit/ui` controls such as Button, Select and Dialog. You supply the records and decide how edits are saved.
+
+<details>
+<summary>Show deal closing dates with <code>@kit/calendar</code></summary>
+
+Use `getEvent` to map your existing deal model to the calendar. The original deal stays available to event handlers.
+
+```tsx
+'use client';
+
+import { Calendar } from '@kit/calendar';
+
+type Deal = { id: string; company: string; closeDate: string };
+
+export function ClosingDates({ deals }: { deals: Deal[] }) {
+  return (
+    <Calendar
+      events={deals}
+      getEvent={(deal) => ({
+        kind: 'date',
+        id: deal.id,
+        title: deal.company,
+        date: deal.closeDate, // YYYY-MM-DD
+      })}
+    />
+  );
+}
+```
+
+</details>
+
+The full explorer runs in the **Next.js Supabase** kit. The [registry catalog](tools/component.mjs) lists kit versions and required UI exports for each package. Calendar targets Next.js, TanStack Start, Void Cloudflare and Internal Tools. Data Table currently targets the Next.js and Void kits. See [kit compatibility](docs/compatibility.md) for details.
+
+## Connect MakerKit Stack
+
+**What happens to a $7,500 enquiry?** In Workflow Builder, raise the qualification threshold from **$5,000** to **$9,000**. Watch the highlighted path switch from assigning a sales rep to notifying a reviewer.
+
+[![Workflow Builder highlights the review branch for a $7,500 enquiry below the $9,000 threshold](docs/workflow-builder/editor.png)](docs/workflow-builder.md)
+
+The [editor](previews/workflow-builder/index.tsx) and [server example](examples/workflow-builder/stack.mts) share a [workflow definition](previews/workflow-builder/domain.ts). The editor simulates both paths. On the server, **Stack Forms** accepts the submission. Your app checks reviewer access, creates a task and calls **Stack Notifications** in the same transaction. Replaying the submission leaves one task and one alert.
+
+[Follow the walkthrough](docs/workflow-builder.md) · [See the mobile editor](docs/workflow-builder/mobile.png) · [Explore Stack](https://makerkit.dev/docs/stack)
+
+### More integrations
+
+Stack runs on the server. The UI packages take data and callbacks, so you can adopt each Stack library independently or keep your existing services.
+
+| UI guide                                           | Stack example                                                                                                                                                                           |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Calendar & Scheduling](docs/calendar.md)          | [Booking](examples/calendar/server.mts) finds openings, reserves a practitioner and a room together, and recovers a reservation after a lost response.                                  |
+| [Import & Export](docs/importer.md)                | [Files, Imports and Data Exports](examples/importer/stack.mts) verify an upload, resume a failed batch and export an authorized snapshot.                                               |
+| [Notification Center](docs/notification-center.md) | [Forms and Notifications](examples/notification-center/stack.mts) send reviewers an inbox item without exposing private answers. Reviewers can turn off email and keep the inbox alert. |
+| [Metrics & Reporting](docs/metrics.md)             | [Usage Metering, Entitlements and Limits](examples/metrics/stack.mts) show daily usage alongside the plan allowance and remaining capacity.                                             |
+
+## Components
+
+Open a guide for API details and code samples. The examples run in the [local explorer](#run-the-explorer).
+
+| Component guide                                                 | Try in the explorer                                                                                                               |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| [Data Table](components/data-table/README.md)                   | Sort and edit [deals](http://localhost:3100/#/data-table/deals) inline.                                                           |
+| [Kanban](components/kanban/README.md)                           | Move [candidates](http://localhost:3100/#/kanban/recruiting) through hiring stages and require an offer before hiring.            |
+| [Filters](components/filters/README.md)                         | Save and reuse conditions in a [customer directory](http://localhost:3100/#/filters/customers).                                   |
+| [Entity Picker](components/entity-picker/README.md)             | Assign an owner and link contacts to an [account](http://localhost:3100/#/entity-picker/account).                                 |
+| [Editable Properties](components/properties/README.md)          | Edit amounts and review changes to an [invoice](http://localhost:3100/#/properties/invoice%20review).                             |
+| [Money Input](components/money-input/README.md)                 | Enter [localized amounts](http://localhost:3100/#/money-input/amounts) and submit exact minor units.                              |
+| [Editor](components/editor/README.md)                           | Compose a [reply](http://localhost:3100/#/editor/deal%20activity) and mention a teammate.                                         |
+| [Activity Timeline](components/timeline/README.md)              | Read comments alongside field changes in [deal history](http://localhost:3100/#/timeline/deal%20history).                         |
+| [Notification Center](components/notification-center/README.md) | Filter an [inbox](http://localhost:3100/#/notification-center/full%20notification%20inbox) by topic and mark a selection as read. |
+| [Calendar](components/calendar/README.md)                       | Schedule follow-ups on the [CRM calendar](http://localhost:3100/#/calendar/crm%20calendar).                                       |
+| [Import & Export](components/importer/README.md)                | Map CSV columns and fix rejected [contact records](http://localhost:3100/#/importer/crm%20contacts).                              |
+| [Metrics](components/metrics/README.md)                         | Compare periods and inspect the deals behind a [sales chart](http://localhost:3100/#/metrics/sales%20overview).                   |
+| [Workflow Builder](components/workflow-builder/README.md)       | Edit a [lead routing rule](http://localhost:3100/#/workflow-builder/stack%20forms%20routing) and simulate both branches.          |
+
+## Run the explorer
+
+Use Node.js 24.11+ in the 24.x line and pnpm 12.21.0. [Node.js 26](package.json) is also supported. The explorer requires access to the [pinned Next.js Supabase kit](tools/pins.json). It reuses `hosts/next-supabase`. For a first setup, place `next-supabase-saas-kit-turbo` beside this repository or set `KIT_SOURCES` to its parent directory.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm dev
+HOST_FOLDER=next-supabase pnpm dev --host next-supabase
 ```
 
-Open the [component explorer](http://localhost:3100/). The default host is Next Supabase. Search with ⌘K or Ctrl+K and share the URL of any story, such as [Recruiting](http://localhost:3100/#/kanban/recruiting). The gallery follows the selected host and optional `--component` filter. Run `pnpm test:browser explorer.spec.ts` against the running development server.
+Open [localhost:3100](http://localhost:3100/). Press **⌘K** or **Ctrl+K** to find a story. Each story has a shareable URL and an editable **AI prompt** with the packages and integration steps for that example. The prompts use static descriptions and stay local until you share them.
 
-Open **AI prompt** in a story header to adapt the instructions and copy them into a coding assistant. Prompts use static example descriptions and stay local. They include no live records or credentials.
+Try [Lead routing](http://localhost:3100/#/workflow-builder/stack%20forms%20routing), select **Qualify lead**, change **Threshold (USD)** to `9000` and choose **Test both routes**. You can run this simulation without a database.
 
-Each preview can export an array of `{ name, render, prompt }` entries from `previews/<id>/stories.tsx`. Write the optional `prompt` for someone working in their own app. Name each required package using its exact `@kit/...` import. The explorer includes one MakerKit CLI command with all required plugin IDs. Describe the intended workflow and any persistence requirements. Without that file the explorer shows the default preview as a single story. Restart the dev server after adding a new story file.
+### Run the Stack examples
 
-## Workflow Builder
+The [Sales consultation](http://localhost:3100/#/calendar/sales%20consultation) and [Usage and plan](http://localhost:3100/#/metrics/usage%20and%20plan) stories use built Stack SDKs. Place the built Stack checkout at `../stack` or set `STACK_ROOT` to its absolute path before starting the explorer.
 
-Edit [CRM lead qualification](http://localhost:3100/#/workflow-builder/crm%20lead%20qualification), try [Kanban transitions](http://localhost:3100/#/workflow-builder/kanban%20transitions) or inspect [run history](http://localhost:3100/#/workflow-builder/run%20history). Start with the [package guide](components/workflow-builder/README.md) and follow the [Stack integration walkthrough](docs/workflow-builder.md).
+After preparing the host, run any of these checks from the repository root. The server checks use local test data, including in-memory PGlite databases, and require no production credentials.
 
-## Calendar and scheduling
+```sh
+node tools/workflow-stack.mjs
+node tools/calendar-stack.mjs
+node tools/importer-stack.mjs
+node tools/notification-stack.mjs
+node tools/metrics-stack.mjs
+```
 
-Try the [CRM calendar](http://localhost:3100/#/calendar/crm%20calendar), compare personal events with [sales openings](http://localhost:3100/#/calendar/sales%20consultation) or [preview unsaved hours](http://localhost:3100/#/calendar/availability%20settings). The [package guide](components/calendar/README.md) covers record calendars, scheduling controls and booking adapters. See [what changed in scheduling](docs/calendar.md#stack-booking-integration) for the Stack APIs behind seat counts, staff calendars and lost-response recovery.
+## Contributing
 
-## Notification Center
+Edit [component source](components) and [preview stories](previews) in this repository. The development server syncs changes into the host. To add a story, export an array of `{ name, render, prompt }` entries from `previews/<id>/stories.tsx`. Mention the exact `@kit/...` imports in the prompt so the explorer can group the required plugins in one CLI command. Restart the server after adding a new story file.
 
-Open the [notification bell](http://localhost:3100/#/notification-center/notification%20bell) or [topic preferences](http://localhost:3100/#/notification-center/notification%20preferences). See the [component guide](components/notification-center/README.md) and [workflows and Stack integration](docs/notification-center.md).
+Run `pnpm build && pnpm api-report` to refresh the [API reference](docs/api), then `pnpm ready` to check the workspace.
 
-## Activity Timeline
-
-Open [Deal history](http://localhost:3100/#/timeline/deal%20history) to comment, mention a teammate, review historical changes and edit a deal across the inspector and pipeline. The explorer also includes Issue discussion, Support ticket, Team activity, Internal Tools and a failure playground. Use `pnpm dev --host next-supabase --component timeline` to try just the read-only package. See the [customer guide](components/timeline/README.md), [design](docs/timeline-design.md), [API](docs/api/timeline.md) and [verification](docs/timeline-report.md).
-
-## Rich text and composition
-
-Use [Editor](components/editor/README.md) for structured fields, comments and messages. Start the full development host with `pnpm dev --host next-supabase` and visit [the editor examples](http://localhost:3100/#/editor/deal%20activity). The component explorer includes deal activity, issue editing, support, article source review, a local prompt composer and a playground. Open [Launch notes](http://localhost:3100/#/editor/launch%20notes) to see the minimal integration. The story header opens the same example in a separate tab. See [design](docs/editor-design.md), [optional integrations](docs/editor-forms.md) and [verification](docs/editor-report.md).
-
-## Editable Properties
-
-Try [invoice amounts](http://localhost:3146/#/properties/invoice%20review) in the shared explorer. The Properties adapter uses Money Input and defaults to major units. Open the [pipeline inspector](http://localhost:3100/#/properties/pipeline%20inspector), [task sidebar](http://localhost:3100/#/properties/task%20sidebar), [invoice review](http://localhost:3100/#/properties/invoice%20review) or [editing scenarios](http://localhost:3100/#/properties/editing%20scenarios). Each story runs inside the explorer with its own shareable URL, prompt and remount action. To test the independent invoice installation use `pnpm dev --host next-supabase --component properties`.
-
-See the [customer guide](components/properties/README.md), [design](docs/properties-design.md), [integrations](docs/properties-integrations.md), [form adapters](docs/properties-forms.md), [generated API](docs/api/properties.md) and [verification report](docs/properties-report.md).
-
-## Money Input
-
-Open [Amounts](http://localhost:3146/#/money-input/amounts) to try currency search, localized entry and exact minor-unit submission. In the [shared Deals table](http://localhost:3146/#/entity-picker/deals), edit Value to try fixed USD entry. The pipeline accepts whole dollars only. The [component guide](components/money-input/README.md) and [API](docs/api/money-input.md) cover standalone use. Run `pnpm dev --host next-supabase --component money-input` for the isolated preview and `pnpm test:consumer --money-only` for a clean Next Supabase install.
-
-## Entity Picker
-
-In the shared explorer, open [Account](http://localhost:3146/#/entity-picker/account) or [Deals](http://localhost:3146/#/entity-picker/deals). The Data Table, Filters and Entity Picker Deals links open the same pipeline. Click a company or owner to search immediately and save without resizing the row. Choose an owner, retry the second page and submit the form to inspect its IDs. In Deals, open a row with its arrow, change the owner and switch to Board. Projects supports direct assignment. Scenarios exercises limits and scope changes. Run `pnpm dev --host next-supabase --component entity-picker` for the independent example.
-
-See the [customer guide](components/entity-picker/README.md), [form adapters](docs/entity-picker-forms.md), [design](docs/entity-picker-design.md), [API](docs/api/entity-picker.md) and [verification report](docs/entity-picker-report.md).
-
-## Filters and saved views
-
-Open [Filters](http://localhost:3100/filters). In Deals, choose **Search and filter**, **Add filter**, then **Over $40k**. Save a view, switch to Board, move Northstar to Won and return to Table. Reload to check the view and moved deal. Customers uses server pagination, Projects uses Kanban alone, and Minimal uses an ordinary list. Scenarios contains large collections and failure cases. Use `pnpm dev --host next-supabase --component filters` for a standalone playground.
-
-Read the [customer guide](components/filters/README.md), [design and reference audit](docs/filters-design.md), [declarations](docs/api/filters.md) and [verification with screenshots](docs/filters-report.md).
-
-## Advanced Data Table
-
-Open [Deals](http://localhost:3100/data-table) or [the explorer story](http://localhost:3100/#/data-table/deals). Switch between Table and Board to edit shared CRM fixtures. Transactions simulates cursor navigation. Customers simulates 100,000 accounts with page-sized responses. Run `pnpm dev --host next-supabase --component data-table` for the independent minimal example. See the [design](docs/data-table-design.md), [API](docs/api/data-table.md) and [verification report](docs/data-table-report.md).
-
-## Standalone previews
-
-Open [the Next playground](http://localhost:3100/kanban). Edit [the board](components/kanban/src/kanban-board.tsx) or [the examples](previews/kanban/index.tsx). Stop the server and run `pnpm dev --host void-cloudflare` to [compare on Void](http://localhost:5173/kanban). Both use real kit layouts. For a types-only session use `pnpm host --host next-supabase` first.
-
-For TanStack Start, run `pnpm dev --host tanstack-supabase --component kanban` and open [the board](http://localhost:5173/kanban). You can also use `tanstack-drizzle` or `tanstack-prisma`. See [the host setup](docs/development.md) for generated routes and Prisma requirements.
-
-| Work                       | Start here                                                                                                                            |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Learn the public API       | [Examples and integration](components/kanban/README.md) · [Generated declarations](docs/api/kanban.md)                                |
-| Develop another component  | [Decisions](docs/architecture.md) · [Authoring](docs/component-authoring.md) · [Host setup](docs/development.md)                      |
-| Review the pilot           | [Compatibility](docs/compatibility.md) · [Testing](docs/testing.md) · [Distribution](docs/distribution.md) · [Review](docs/review.md) |
-| Inspect the implementation | [Release evidence](docs/report.md) · [Agent guide](AGENTS.md)                                                                         |
-
-Run `pnpm ready` for local quality gates and `pnpm releasecheck` for the complete private integration suite. Neither command publishes.
+[Host setup](docs/development.md) · [Component authoring](docs/component-authoring.md) · [Architecture](docs/architecture.md) · [Testing](docs/testing.md) · [Distribution](docs/distribution.md) · [Review](docs/review.md)
