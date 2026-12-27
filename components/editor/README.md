@@ -1,6 +1,6 @@
 # Editor
 
-Use the private editor registry item and the host UI.
+Use Editor with your app’s UI controls.
 
 ```tsx
 "use client";
@@ -27,7 +27,7 @@ export function Notes({
 
 ## Getting started
 
-Install the private registry item `editor` through your kit's approved catalog when available. It owns `packages/editor`. Your web workspace must declare `@kit/editor` at `workspace:*` and scan `packages/*/src` for Tailwind classes. Use your own public UI exports, React 19 peers and a single Lexical 0.54.0 dependency graph. Keep every Lexical package on the same exact version. On Void retain the codemod's optimizer entries for client and Worker. For the private pilot use the repository's staged CLI harness. No public install is required.
+Run `npx @makerkit/cli plugins add editor` at the kit root to install the source in `packages/editor`. Your web workspace must declare `@kit/editor` at `workspace:*` and scan `packages/*/src` for Tailwind classes. Use your own public UI exports, React 19 peers and a single Lexical 0.54.0 dependency graph. Keep every Lexical package on the same exact version. On Void retain the codemod's optimizer entries for client and Worker.
 
 Choose the host Textarea for plain text. Use Composer for messages with their own submit lifecycle, RichTextEditor for a field in a larger form and RichText for display. Interactive exports belong in client components. Import /render directly from server pages. It creates React elements without a DOM, an editor instance or a toolbar. Pass `summary` for a native expandable disclosure or use `excerpt` for a compact string.
 
@@ -189,7 +189,7 @@ export function Reference({
 }
 ```
 
-Keep loaders stable. With Entity Picker use a stable useResults hook around useEntitySearch instead of search. Return items, retry and status, mapping failed to error. Batch resolve existing IDs once per feed. The combined workspace example in previews/editor/fixtures.tsx covers teammates, companies, deals and issues. Arrow keys move through options. Enter or Tab accepts. Escape dismisses. Lexical owns focus and keyboard handling, so the UI uses host Item rows without a second Command input. Pass an empty commands array for built-in block actions. Supply additional commands with id, label, onSelect and optional icon, disabled, group, keywords and description. Keep business operations in the callback.
+Keep loaders stable. With Entity Picker use a stable useResults hook around useEntitySearch instead of search. Return items, retry and status, mapping failed to error. Batch resolve existing IDs once per feed. Arrow keys move through options. Enter or Tab accepts. Escape dismisses. Lexical owns focus and keyboard handling, so the UI uses host Item rows without a second Command input. Pass an empty commands array for built-in block actions. Supply additional commands with id, label, onSelect and optional icon, disabled, group, keywords and description. Keep business operations in the callback.
 
 ## Files and images
 

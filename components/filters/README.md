@@ -4,7 +4,7 @@ Use this package when one collection needs search, conditions or named views. Ke
 
 ## Installation
 
-This is private editable source. The staged filters registry item installs into `packages/filters` and adds `@kit/filters` to web. After registry approval the intended command is `npx @makerkit/cli plugins add filters`. Verify the host supplies React 19, Tailwind scanning the workspace packages and public Button, Input, Dialog, Select, DropdownMenu and Calendar exports. There is no table, board or router dependency. Use the client entry for components and the pure `@kit/filters/model` entry in a loader.
+Run `npx @makerkit/cli plugins add filters` at the kit root. The plugin installs editable source in `packages/filters` and adds `@kit/filters` to the web app. Verify the host supplies React 19, Tailwind scanning the workspace packages and public Button, Input, Dialog, Select, DropdownMenu and Calendar exports. There is no table, board or router dependency. Use the client entry for components and the pure `@kit/filters/model` entry in a loader.
 
 ## Start with a complete local collection
 
@@ -98,7 +98,7 @@ For an owner field, return authorized IDs and labels from loadOptions. Page star
 
 The manager groups personal, shared and built-in views. The current view has a checkmark. Hover or focus a row to reveal its actions. Touch users can tap the three-dot menu directly. Only actions allowed by the application are shown. Use `renderIcon(view, placement)` to supply a compact icon for `"manager"`, `"tab"` or both. The CRM preview keeps its tabs text-only.
 
-The following client receives an authorized, complete list. The application supplies a writer that returns the latest visible views and the active ID. For a working local implementation with real Table and Kanban components, see the MakerKit UI workspace under previews/filters/sales.tsx, minimal.tsx and previews/data-table/crm.tsx. This example runs without either layout package.
+The following client receives an authorized, complete list. The application supplies a writer that returns the latest visible views and the active ID. This example runs without either layout package.
 
 ```tsx
 "use client";

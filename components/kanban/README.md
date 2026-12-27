@@ -20,7 +20,7 @@ export default function Inbox() {
 }
 ```
 
-The pilot is private. The intended command after release is `npx @makerkit/cli plugins add kanban`. In a prepared kit the editable files live under `packages/kanban`. Import from `@kit/kanban` inside a client component. Keep callbacks on that side of the Next boundary.
+Run `npx @makerkit/cli plugins add kanban` at the kit root. The editable files live under `packages/kanban`. Import from `@kit/kanban` inside a client component. Keep callbacks on that side of the Next boundary.
 
 ## Editable CRM
 

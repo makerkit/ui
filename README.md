@@ -8,7 +8,7 @@ The components inherit the theme and controls of your [MakerKit starter kit](htt
 
 [Components](#components) · [Starter kits](#build-with-makerkit-starter-kits) · [MakerKit Stack](#connect-makerkit-stack) · [Local explorer](#run-the-explorer) · [Astro website](site/README.md) · [Contributing](#contributing)
 
-> **Preview** · We’re preparing MakerKit UI for an open-source release. The packages are private for now. Use the [local explorer](#run-the-explorer) to try them.
+[Install MakerKit UI](https://ui.makerkit.dev/docs) · [Browse examples](https://ui.makerkit.dev/examples) · [Run the explorer locally](#run-the-explorer)
 
 ## Build with MakerKit starter kits
 

@@ -1,6 +1,6 @@
 # Advanced Data Table
 
-Use this editable React 19 component for lists of business records. Use Kanban for ordering records within stages. The private pilot installs as packages/data-table via the staged data-table item. The intended released command is `npx @makerkit/cli plugins add data-table`. Wait for registry availability before using it.
+Use this editable React 19 component for lists of business records. Use Kanban for ordering records within stages. Run `npx @makerkit/cli plugins add data-table` at the kit root to install the source in `packages/data-table`.
 
 The host supplies React, React DOM, Tailwind 4 scanning packages, and public @kit/ui/button, @kit/ui/select, @kit/ui/popover and @kit/ui/dialog. The package declares TanStack React Table 8.21.3 directly. Define action and column functions inside a client boundary. Keep one stable, unique string ID per record across pages. Avoid prototype property names and IDs that collide with synthetic group IDs.
 

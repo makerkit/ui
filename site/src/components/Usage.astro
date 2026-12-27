@@ -1,0 +1,355 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { ArrowRight, BookOpen, Play } from 'lucide-react';
+import { catalog, type Family } from '../catalog';
+import { stackGuides } from '../stack-guides';
+import Shell from './Shell.astro';
+import Installation from './Installation.astro';
+import Playground from './Playground.astro';
+import GuideDialog from './GuideDialog.astro';
+import { installation } from '../install';
+
+interface Props {
+  family?: Family;
+  headings: MarkdownHeading[];
+}
+const { family, headings } = Astro.props;
+const title = family?.title ?? 'Getting started';
+const sections = headings.filter(({ depth }) => depth === 2);
+const content = await Astro.slots.render('default');
+// Keep the README's title and anchor above the interactive example.
+const headingEnd = content.indexOf('</h1>') + '</h1>'.length;
+if (family && headingEnd < '</h1>'.length)
+  throw new Error('Missing guide title for ' + family.id);
+const related: Record<string, string[]> = {
+  calendar: ['entity-picker', 'timeline', 'notification-center'],
+  'data-table': ['filters', 'kanban', 'properties'],
+  editor: ['inbox', 'timeline', 'entity-picker'],
+  'entity-picker': ['properties', 'data-table', 'inbox'],
+  filters: ['data-table', 'kanban', 'metrics'],
+  importer: ['data-table', 'properties', 'filters'],
+  inbox: ['editor', 'entity-picker', 'timeline'],
+  kanban: ['filters', 'data-table', 'entity-picker'],
+  metrics: ['filters', 'data-table', 'money-input'],
+  'money-input': ['properties', 'metrics', 'data-table'],
+  'notification-center': ['inbox', 'timeline', 'workflow-builder'],
+  properties: ['entity-picker', 'money-input', 'data-table'],
+  timeline: ['editor', 'properties', 'inbox'],
+  'workflow-builder': ['filters', 'entity-picker', 'notification-center'],
+};
+const imports = family
+  ? Object.keys(installation(family.id).paths).filter(
+      (name) =>
+        name === family.packageName ||
+        name.startsWith(family.packageName + '/'),
+    )
+  : [];
+if (family) {
+  sections.unshift(
+    { depth: 2, slug: 'playground', text: 'Live example' },
+    { depth: 2, slug: 'install', text: 'Installation options' },
+  );
+  sections.push(
+    { depth: 2, slug: 'package-imports', text: 'Package imports' },
+    { depth: 2, slug: 'examples', text: 'More examples' },
+    { depth: 2, slug: 'related', text: 'Related components' },
+  );
+}
+const guides = [...catalog].sort((a, b) => a.title.localeCompare(b.title));
+const first = family?.items[0];
+const stack = family && stackGuides[family.id];
+const links = [
+  { title: 'Getting started', href: '/docs', current: !family },
+  ...guides.map(({ id, title }) => ({
+    title,
+    href: '/docs/' + id,
+    current: family?.id === id,
+  })),
+];
+---
+
+<Shell
+  title={title + ' · Usage docs'}
+  description={
+    family?.description ??
+    'Install editable React components in a MakerKit starter kit or an existing React app.'
+  }
+>
+  <main class="mx-auto grid max-w-[1440px] items-start gap-7 px-5 py-7 sm:px-8 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-10 md:py-12 xl:grid-cols-[14rem_minmax(0,1fr)_14rem] xl:gap-14">
+    <nav
+      class="hidden text-sm md:row-span-2 md:sticky md:top-6 md:block md:max-h-[calc(100dvh-3rem)] md:overflow-auto"
+      aria-label="Usage guides"
+    >
+      <div class="mb-4 flex items-center gap-2 px-3 font-semibold">
+        <BookOpen size={16} />
+        Usage docs
+      </div>
+      {links.map(({ title, href, current }) => (
+        <a
+          href={href}
+          aria-current={current ? 'page' : undefined}
+          class="block rounded-lg px-3 py-2 text-muted-foreground hover:bg-muted hover:text-foreground aria-[current]:bg-muted aria-[current]:font-medium aria-[current]:text-foreground"
+        >
+          {title}
+        </a>
+      ))}
+    </nav>
+    <div class="flex min-w-0 gap-2 text-sm md:col-start-2 xl:hidden">
+      <select
+        aria-label="Usage guide"
+        class="w-full min-w-0 rounded-lg border bg-background p-2 md:hidden"
+        id="usage-guide"
+      >
+        {links.map(({ title, href, current }) => (
+          <option value={href} selected={current}>
+            {title}
+          </option>
+        ))}
+      </select>
+      <select
+        aria-label="On this page"
+        class="w-2/5 shrink-0 rounded-lg border bg-background p-2"
+        id="usage-section"
+      >
+        <option value="">On this page</option>
+        {sections.map(({ slug, text }) => (
+          <option value={'#' + slug}>{text}</option>
+        ))}
+      </select>
+    </div>
+    <div class="min-w-0">
+      <div class="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
+        <span class="mr-auto font-mono text-xs text-muted-foreground">
+          {family?.packageName ?? 'MakerKit UI'}
+        </span>
+        {stack && (
+          <a
+            class="hover:underline"
+            href={'https://makerkit.dev/docs/stack/' + stack[1]}
+          >
+            Stack {stack[0]} ↗
+          </a>
+        )}
+        <a
+          class="inline-flex items-center gap-1.5 rounded-lg bg-foreground px-3 py-2 text-background hover:opacity-80"
+          data-guide-demo={first?.slug}
+          href={first ? '/examples/' + first.slug : '/examples'}
+        >
+          <Play size={13} />
+          {family
+            ? family.items.length === 1
+              ? 'Open full demo'
+              : 'Explore ' + family.items.length + ' demos'
+            : 'Open explorer'}
+        </a>
+      </div>
+      <article>
+        {family ? (
+          <>
+            <div class="usage" set:html={content.slice(0, headingEnd)} />
+            <p class="mb-6 text-lg text-pretty text-muted-foreground">
+              {family.description}.
+            </p>
+            <Playground {family} />
+            <div class="usage">
+              <Installation {family} />
+            </div>
+            <div
+              class="usage"
+              data-guide-content
+              set:html={content.slice(headingEnd)}
+            />
+            <div class="usage">
+              <h2 id="package-imports">Package imports</h2>
+              <div class="flex flex-wrap gap-2">
+                {imports.map((name) => (
+                  <code>{name}</code>
+                ))}
+              </div>
+            </div>
+          </>
+        ) : (
+          <div class="usage" set:html={content} />
+        )}
+      </article>
+      {family && (
+        <section id="examples" class="mt-12 border-t pt-6">
+          <h2 class="mb-3 text-xl font-semibold">More examples</h2>
+          <div class="grid gap-x-5 sm:grid-cols-2">
+            {family.items.map(({ name, slug }) => (
+              <a
+                data-guide-demo={slug}
+                href={'/examples/' + slug}
+                class="flex items-center justify-between gap-2 py-2 text-sm hover:underline"
+              >
+                {name}
+                <ArrowRight size={14} />
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+      {family && (
+        <>
+          <GuideDialog {family} />
+          <div class="usage">
+            <h2 id="related">Related components</h2>
+            <div class="grid gap-3">
+              {catalog
+                .filter((item) => related[family.id]?.includes(item.id))
+                .map((item) => (
+                  <a
+                    class="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-sm no-underline! hover:bg-muted/50"
+                    href={'/docs/' + item.id}
+                  >
+                    <div>
+                      <strong>{item.title}</strong>
+                      <div class="text-muted-foreground">
+                        {item.description}
+                      </div>
+                    </div>
+                    <ArrowRight size={16} className="shrink-0" />
+                  </a>
+                ))}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+    <nav
+      aria-label="On this page"
+      class="sticky top-6 hidden max-h-[calc(100dvh-3rem)] overflow-auto text-sm xl:block"
+    >
+      <p class="mb-3 font-semibold">On this page</p>
+      {sections.map(({ slug, text }) => (
+        <a
+          class="block border-l py-1.5 pl-3 text-muted-foreground hover:border-foreground hover:text-foreground"
+          href={'#' + slug}
+        >
+          {text}
+        </a>
+      ))}
+    </nav>
+  </main>
+</Shell>
+
+<script>
+  for (const select of document.querySelectorAll<HTMLSelectElement>(
+    '#usage-guide, #usage-section',
+  )) {
+    select.onchange = () => {
+      if (select.value) location.assign(select.value);
+      if (select.id === 'usage-section') select.selectedIndex = 0;
+    };
+  }
+  for (const pre of document.querySelectorAll<HTMLPreElement>(
+    '.usage pre, [data-source] pre',
+  )) {
+    const wrap = document.createElement('div');
+    wrap.className = pre.closest('[data-source]')
+      ? 'relative'
+      : 'relative my-6';
+    pre.before(wrap);
+    const copy = document.createElement('button');
+    copy.className =
+      'absolute right-2 top-2 rounded-md border border-white/20 bg-zinc-800 px-2 py-1 text-xs text-white hover:bg-zinc-700';
+    copy.textContent = 'Copy';
+    copy.setAttribute('aria-live', 'polite');
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent ?? '');
+        copy.textContent = 'Copied';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        copy.textContent = 'Select & copy';
+      }
+      setTimeout(() => {
+        copy.textContent = 'Copy';
+      }, 1800);
+    };
+    wrap.append(pre, copy);
+  }
+</script>
+<style>
+  .usage {
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+  .usage :global(h1) {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.12;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    margin-bottom: 0.85rem;
+  }
+  .usage :global(h2) {
+    font-size: 1.55rem;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    border-top: 1px solid var(--border);
+    margin: 2.75rem 0 1rem;
+    padding-top: 1.75rem;
+  }
+  .usage :global(h3) {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-top: 2rem;
+  }
+  .usage :global(p),
+  .usage :global(li) {
+    margin: 0.85rem 0;
+  }
+  .usage :global(ul),
+  .usage :global(ol) {
+    padding-left: 1.45rem;
+    list-style: disc;
+  }
+  .usage :global(ol) {
+    list-style: decimal;
+  }
+  .usage :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--muted-foreground);
+  }
+  .usage :global(:not(pre) > code) {
+    font-size: 0.87em;
+    background: var(--muted);
+    border-radius: 0.3rem;
+    padding: 0.16em 0.32em;
+  }
+  .usage :global(pre) {
+    max-height: 36rem;
+    overflow: auto;
+    font-size: 0.84rem;
+    line-height: 1.65;
+    border-radius: 0.8rem;
+    padding: 2.8rem 1.2rem 1.25rem;
+  }
+  .usage :global(pre[data-language='sh']) {
+    white-space: pre-wrap;
+  }
+  .usage :global(table) {
+    display: block;
+    overflow-x: auto;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    margin: 1.25rem 0;
+  }
+  .usage :global(th),
+  .usage :global(td) {
+    border: 1px solid var(--border);
+    min-width: 9rem;
+    padding: 0.7rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .usage :global(th) {
+    background: var(--muted);
+  }
+</style>

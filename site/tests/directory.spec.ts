@@ -77,6 +77,10 @@ test('browse all variants from the marketing page without leaving the dialog', a
 }) => {
   test.skip(!process.env.MARKETING_URL);
   await page.goto(process.env.MARKETING_URL + '/ui');
+  await expect(page.locator('iframe[title*="Studio booking"]')).toHaveAttribute(
+    'src',
+    /embed\/studio-booking/,
+  );
   await page.getByRole('button', { name: 'Browse all variants' }).click();
   const dialog = page.getByRole('dialog');
   const filter = dialog.getByRole('searchbox', { name: 'Filter variants' });

@@ -35,3 +35,11 @@ html[data-embed] {
 html[data-embed].dark {
   color-scheme: dark;
 }
+
+/* The desk manages its own queue, messages and composer scroll regions. */
+html[data-embed] {
+  --inbox-height: 100dvh;
+}
+#preview {
+  --inbox-height: calc(100dvh - 13rem);
+}

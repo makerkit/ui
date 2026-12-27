@@ -4,7 +4,7 @@ Use a few rows for an inspector, a group for related edits and the same controls
 
 ## Installation
 
-The private staged `properties` plugin adds editable source under `packages/properties` and a workspace dependency in the web app. After registry approval the intended command is `npx @makerkit/cli plugins add properties`. The package uses React 19, TanStack React Form 1.33.6, the host's public Button, Input, Calendar, Select and Popover and Tailwind scanning packages. The registry includes the shared Money Input source in this package. No separate plugin install is required. Place callbacks inside a client boundary. Import pure utilities from `@kit/properties/model` in loaders.
+The `properties` plugin adds editable source under `packages/properties` and a workspace dependency in the web app. From the kit root, run `npx @makerkit/cli plugins add properties`. The package uses React 19, TanStack React Form 1.33.6, the host's public Button, Input, Calendar, Select and Popover and Tailwind scanning packages. The registry includes the shared Money Input source in this package. No separate plugin install is required. Place callbacks inside a client boundary. Import pure utilities from `@kit/properties/model` in loaders.
 
 ## Start with a sidebar
 

@@ -19,6 +19,10 @@ test('every listed example mounts in a standalone frame', async ({ page }) => {
       links.map((link) => link.getAttribute('href')!.split('/').pop()!),
     );
   expect(slugs).toContain('studio-booking');
+  expect(slugs).toContain('shared-inbox');
+  expect(slugs).toContain('inbox-customer-chat-widget');
+  expect(slugs).not.toContain('inbox-human-in-the-loop');
+  expect(slugs).not.toContain('inbox-support-intake');
   expect(slugs).not.toContain('metrics-usage-and-plan');
   expect(slugs).not.toContain('workflow-builder-stack-automations');
   for (const slug of slugs) {

@@ -1,0 +1,232 @@
+---
+import { Code } from 'astro:components';
+import { Code2, Eye, RotateCcw } from 'lucide-react';
+import Widget from './Widget';
+import type { Family } from '../catalog';
+
+const { family } = Astro.props as { family: Family };
+const sources = import.meta.glob<string>(
+  [
+    '../widgets/*.tsx',
+    '../../../previews/{calendar,importer,notification-center}/minimal.tsx',
+  ],
+  { query: '?raw', import: 'default' },
+);
+
+const pickers = [
+  [
+    'entity-picker',
+    'Single',
+    'Search by company or city. Select a record to see its ID.',
+  ],
+  ['multiple', 'Multiple', 'Choose participants and apply your changes.'],
+  [
+    'assignee',
+    'Assignee',
+    'Assign the ticket to yourself or choose another teammate.',
+  ],
+  [
+    'async-search',
+    'Async search',
+    'Load another page or search for Sam in the simulated directory.',
+  ],
+  [
+    'disabled',
+    'Unavailable',
+    'Replace a missing reviewer. Teammates on leave are disabled.',
+  ],
+  [
+    'custom',
+    'Custom display',
+    'Choose a plan to see its price in the selected value.',
+  ],
+  [
+    'form',
+    'Form',
+    'Save the form to see the project ID submitted by the field.',
+  ],
+] as const;
+const hints: Record<string, string> = {
+  calendar: 'Select a date with a dot to see its events, then open an event.',
+  'data-table': 'Sort customers by seat count or choose which columns to show.',
+  editor: 'Format the text to update the published view below.',
+  filters: 'Search by company name or show only active accounts.',
+  importer:
+    'Choose a local CSV file to try the drop zone. Files stay in your browser.',
+  inbox:
+    'Edit the suggestion, then approve or reject it. No email will be sent.',
+  kanban: 'Move Haven to Qualified. Fieldwork is locked.',
+  metrics: 'Select a metric to inspect the change since last month.',
+  'money-input':
+    'Edit the amount or switch currency to see the stored integer.',
+  'notification-center': 'Open the bell and mark a notification as read.',
+  properties: 'Rename the customer or change the active status.',
+  timeline: 'Switch to comments to filter the history.',
+  'workflow-builder': 'Choose a trigger to start an automation.',
+};
+const variants =
+  family.id === 'entity-picker'
+    ? pickers
+    : [[family.id, family.title, hints[family.id]] as const];
+const demos = await Promise.all(
+  variants.map(async ([id, label, hint]) => {
+    const local = '../widgets/' + id + '.tsx';
+    const file = sources[local]
+      ? local
+      : '../../../previews/' + id + '/minimal.tsx';
+    if (!sources[file] || !hint)
+      throw Error('Missing documentation example for ' + id);
+    return { id, label, hint, file, code: (await sources[file]()).trim() };
+  }),
+);
+---
+
+<div
+  id="playground"
+  class="mb-7 scroll-mt-5 rounded-2xl border bg-background shadow-xs"
+>
+  <div class="flex items-center justify-between gap-2 border-b px-3 py-2">
+    <div
+      role="tablist"
+      aria-label="Example view"
+      class="flex gap-1 text-sm font-medium"
+    >
+      {(
+        [
+          ['Preview', Eye],
+          ['Code', Code2],
+        ] as const
+      ).map(([name, Icon], index) => (
+        <button
+          id={'tab-' + index}
+          aria-controls={'panel-' + index}
+          role="tab"
+          tabindex={index === 0 ? 0 : -1}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          class="flex items-center gap-2 rounded-lg px-3 py-2 text-muted-foreground hover:text-foreground aria-selected:bg-muted aria-selected:text-foreground"
+        >
+          <Icon size={15} />
+          {name}
+        </button>
+      ))}
+    </div>
+    <button
+      id="reset-widget"
+      class="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+      aria-label="Reset example"
+      title="Reset example"
+    >
+      <RotateCcw size={16} />
+    </button>
+  </div>
+  {demos.length > 1 && (
+    <div
+      role="group"
+      aria-label="Example type"
+      class="flex flex-wrap gap-1 border-b px-2 py-2 sm:gap-1.5 sm:px-4 sm:py-3"
+    >
+      {demos.map(({ label }, index) => (
+        <button
+          data-choice
+          aria-pressed={index === 0 ? 'true' : 'false'}
+          class="rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground aria-pressed:bg-blue-50 aria-pressed:text-blue-700 dark:aria-pressed:bg-blue-400/15 dark:aria-pressed:text-blue-300"
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )}
+  <div role="tabpanel" id="panel-0" aria-labelledby="tab-0">
+    {demos.map(({ id, file, hint }, index) => (
+      <div data-widget={id} hidden={index !== 0}>
+        <div
+          class:list={[
+            'demo-stage grid min-h-56 min-w-0 items-center overflow-auto',
+            family.id === 'workflow-builder'
+              ? 'p-2'
+              : 'max-h-[34rem] p-4 sm:p-7',
+          ]}
+        >
+          <div
+            class:list={[
+              'mx-auto w-full min-w-0',
+              ['entity-picker', 'money-input'].includes(family.id) &&
+                'max-w-sm',
+            ]}
+          >
+            <Widget client:only="react" {file}>
+              <p slot="fallback" role="status">Loading example…</p>
+            </Widget>
+          </div>
+        </div>
+        <p class="border-t px-5 py-3 text-[13px] leading-relaxed text-muted-foreground">
+          {hint}
+        </p>
+      </div>
+    ))}
+  </div>
+  <div role="tabpanel" id="panel-1" aria-labelledby="tab-1" hidden>
+    {demos.map(({ code }, index) => (
+      <div data-source hidden={index !== 0}>
+        <Code lang="tsx" {code} />
+      </div>
+    ))}
+  </div>
+</div>
+<script>
+  const root = document.getElementById('playground')!;
+  const tabs = root.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+  const panels = root.querySelectorAll<HTMLElement>('[role="tabpanel"]');
+  const reset = root.querySelector<HTMLButtonElement>('#reset-widget')!;
+  const choices = root.querySelectorAll<HTMLButtonElement>('[data-choice]');
+  const widgets = root.querySelectorAll<HTMLElement>('[data-widget]');
+  const sources = root.querySelectorAll<HTMLElement>('[data-source]');
+  let current = 0;
+
+  choices.forEach((button, index) => {
+    button.onclick = () => {
+      current = index;
+      choices.forEach((choice, i) => {
+        choice.setAttribute('aria-pressed', String(i === index));
+        widgets[i]!.hidden = sources[i]!.hidden = i !== index;
+      });
+    };
+  });
+  reset.onclick = () =>
+    widgets[current]!.dispatchEvent(new Event('reset-example'));
+  tabs.forEach((tab, index) => {
+    tab.onclick = () => {
+      reset.hidden = index !== 0;
+      tabs.forEach((other, i) => {
+        other.tabIndex = i === index ? 0 : -1;
+        other.setAttribute('aria-selected', String(i === index));
+        panels[i]!.hidden = i !== index;
+      });
+    };
+    tab.onkeydown = (e) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      const next =
+        tabs[e.key === 'Home' ? 0 : e.key === 'End' ? 1 : 1 - index]!;
+      next.focus();
+      next.click();
+    };
+  });
+</script>
+<style>
+  .demo-stage {
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--foreground) 9%, transparent) 0.7px,
+      transparent 0.8px
+    );
+    background-size: 15px 15px;
+  }
+  [data-source] :global(pre) {
+    padding: 3rem 1.25rem 1.25rem;
+    max-height: 32rem;
+    overflow: auto;
+    line-height: 1.65;
+    font-size: 0.83rem;
+    border-radius: 0 0 1rem 1rem;
+  }
+</style>

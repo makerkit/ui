@@ -7,7 +7,7 @@ import { Analytics, Automation, Recovery } from './operations';
 import { ReviewDesk, Customer, Intake } from './support';
 const Voice = lazy(() => import('./voice'));
 const desk =
-  'Use @kit/editor for isolated drafts, @kit/entity-picker for assignment, @kit/properties and @kit/timeline for the inspector and @kit/filters for the authorized queue.';
+  'Use @kit/editor for isolated drafts, @kit/entity-picker for assignment and reviewer selection, @kit/properties and @kit/timeline for the inspector and @kit/filters for the authorized queue.';
 function story(
   view: string,
   name: string,
@@ -52,11 +52,11 @@ const chat = (view: string, name: string, prompt: string) =>
     () => <Customer view={view} />,
     'Use @kit/editor and the chat entry. ' + prompt,
   );
-export default [
+const stories = [
   workspace(
     'desk',
     'Complete shared inbox',
-    'Bind state-specific Shared Inbox queues, receive, assign, note, reply and close commands to Conversations reads.',
+    'Bind state-specific Shared Inbox queues, receive, assign, note, reply and close commands to Conversations reads. Render ChatConversation on a separate customer route. Load only that participant’s authorized messages and attachments on the server. Route incoming messages through Shared Inbox execute with type receive and a stable idempotency key per message.',
   ),
   story(
     'minimal',
@@ -73,7 +73,7 @@ export default [
     'review',
     'Human-in-the-loop',
     ReviewDesk,
-    'Use Shared Inbox propose, approve and reject against captured revisions. Prevent self-review and preserve edits after stale approval.',
+    'Use Shared Inbox propose, approve and reject against captured revisions. Use @kit/entity-picker for the reviewer simulation. Derive the real reviewer from the server session. Prevent self-review and preserve edits after stale approval.',
   ),
   chat(
     'takeover',
@@ -147,3 +147,8 @@ export default [
     'Test offline, missing acknowledgements, revoked access and workspace changes.',
   ),
 ];
+
+// These two stories use the local Next fixture with simulated identities.
+export default process.env.NEXT_PUBLIC_MAKERKIT_UI_SITE === 'true'
+  ? stories.filter(({ view }) => view !== 'review' && view !== 'intake')
+  : stories;

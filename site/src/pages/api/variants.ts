@@ -4,9 +4,10 @@ import { catalog } from '../../catalog';
 
 export const prerender = false;
 
-// The marketing gallery only needs public names and embed paths.
+// The marketing gallery only needs public names, guide IDs and embed paths.
 const groups = catalog
-  .map(({ title, items }) => ({
+  .map(({ id, title, items }) => ({
+    id,
     title,
     items: items.map(({ name, slug }) => ({ name, slug })),
   }))

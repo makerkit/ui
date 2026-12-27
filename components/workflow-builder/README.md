@@ -4,7 +4,7 @@ Build an automation or resource state editor inside a React 19 app. The applicat
 
 ## Open an empty editor
 
-The private registry item `workflow-builder` owns `packages/workflow-builder`. After coordinated release, install it from the project root with `npx @makerkit/cli plugins add workflow-builder`. Check the existing package first and review custom edits against their original base before upgrading.
+Run `npx @makerkit/cli plugins add workflow-builder` at the kit root to install the source in `packages/workflow-builder`. Check the existing package first and review custom edits against their original base before upgrading.
 
 The client entry imports `@xyflow/react/style.css` through the package dependency. Keep this import and React Flow attribution. Include the package source in Tailwind's workspace scan and keep a single instance of React and React DOM. The host supplies theme tokens and the public Button, Command, Input, Select, Dialog, Sheet, Popover and Tooltip exports. A custom height must resolve to a real size, including the parent for percentage heights.
 
@@ -94,14 +94,14 @@ Keep registration arrays and app components stable. Use `type` for identity, `na
 
 ## Connect a CRM to Stack
 
-The Builder stays independent of Stack. If you choose [MakerKit Workflows](https://github.com/makerkit/stack/tree/main/libraries/workflows), use the coordinated workspace builds until the SDK is published. Add the Stack packages through your package manager separately from the editable UI plugin. Keep the Worker, SQL adapters and action handlers on the server.
+The Builder stays independent of Stack. If you choose MakerKit Workflows, use the coordinated workspace builds until the SDK is published. Add the Stack packages through your package manager separately from the editable UI plugin. Keep the Worker, SQL adapters and action handlers on the server.
 
 1. Register server actions with the same type, version and port IDs as the editor catalog. Parse the serialized schema 1 definition with @makerkit/workflows-core. Use @makerkit/workflows to validate against the allowed server registry. Validate the separate layout before storage. Load one session with the current draft and pinned live version.
 2. Bind `onSave` and `onPublish` to your authenticated route. Pass `{ draft, expectedRevision, key: requestId }` to `client.save` or `client.publish`. Use the empty revision for creation. Check `client.recover(requestId)` after a lost response. Load history with `client.versions(workflowId)`. Keep the presentation scope separate from authoritative actor and tenant identity.
 3. Bind a published Forms revision to an AcceptancePolicy. Inside finalization call `client.inTransaction(tx).accept(event)` with the submission ID, original instant and an allowed payload. This pins the current workflow revision and records dispatch work in the same transaction. Dispatch only after commit. The Workflows PostgreSQL and Drizzle adapters can join existing transactions.
 4. Register the CRM mapping, threshold, owner assignment, inbox notification, timer and task handlers. Use `notifications.forTenant(tenantId).inTransaction(tx).publish(...)` with a stable key. Check current permissions and deal status after the delay. Use a separate sender for external delivery.
 5. In a transactional action request an approval for the locked subject and return an approval wait. Check subject version, assignee and expected approval revision at decision time. Call `client.inTransaction(tx).signal(...)` with the confirmed decision. A provider event only wakes the execution. A vendor correction requires an authorized Forms amendment linked by amendsSubmissionId.
-6. Use @makerkit/workflows-testing with explicit simulators for WorkflowPreview. For real history load the original version and ordered attempt pages. Pass a safe projection to WorkflowRunViewer. A run keeps its published revision. Use `retry` for eligible failed steps. Reconcile uncertain effects with the external provider before taking further action. See the [Cloudflare guide](https://github.com/makerkit/stack/tree/main/libraries/workflows/packages/cloudflare) for deployment boundaries.
+6. Use @makerkit/workflows-testing with explicit simulators for WorkflowPreview. For real history load the original version and ordered attempt pages. Pass a safe projection to WorkflowRunViewer. A run keeps its published revision. Use `retry` for eligible failed steps. Reconcile uncertain effects with the external provider before taking further action.
 
 ## Adapt an existing engine or a resource workflow
 

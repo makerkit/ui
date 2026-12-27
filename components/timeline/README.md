@@ -2,11 +2,11 @@
 
 Use ActivityTimeline for one record, ActivityFeed for a compact cross-record list and Comment for messages. Your app supplies authorized records, order, navigation and writes. Timeline never fetches a member or interprets stored content as markup.
 
-## Install
+## Install Timeline
 
-Select the private `timeline` registry item through your kit's approved catalog. It adds editable source at `packages/timeline` and `"@kit/timeline": "workspace:*"` in the web app. Keep React 19 and React DOM as peers, the host's UI workspace package and Tailwind scanning `packages/*/src`. The client entry uses AlertDialog, Avatar, Button, Collapsible, DropdownMenu, Item, Separator, Skeleton and Tabs. The pure `@kit/timeline/model` entry works in loaders. Review local modifications against their saved bases on every upgrade.
+Run `npx @makerkit/cli plugins add timeline` at the kit root. It adds editable source at `packages/timeline` and `"@kit/timeline": "workspace:*"` in the web app. Keep React 19 and React DOM as peers, the host's UI workspace package and Tailwind scanning `packages/*/src`. The client entry uses AlertDialog, Avatar, Button, Collapsible, DropdownMenu, Item, Separator, Skeleton and Tabs. The pure `@kit/timeline/model` entry works in loaders. Review local modifications against their saved bases on every upgrade.
 
-Timeline alone supports plain comments and every presentation below except rich content, upload and editing. Add the private `editor` item for those. Optional Entity Picker, Properties, Filters and Kanban integrations live in application code.
+Timeline alone supports plain comments and every presentation below except rich content, upload and editing. Add the `editor` plugin for those features. Optional Entity Picker, Properties, Filters and Kanban integrations live in application code.
 
 ## Show one record
 
@@ -100,7 +100,7 @@ export function RecordHistory({ page }: { page: Page }) {
 }
 ```
 
-Internal Tools supplies a page of 20 rows ordered by descending creation timestamp then ID. Keep its authorized destinations or provide your router links in navigation. The full adapter in `previews/timeline/legacy.tsx` handles lifecycle, owner, imported status, approval, file and relationship entries. Use a page-level name map for owner IDs and a readable field dictionary for comma-separated edit keys. Only a pass verdict verifies an inbound sender. Keep the existing server's check for live records and eligible recipients. Hide creation controls on an archived record.
+Internal Tools supplies a page of 20 rows ordered by descending creation timestamp then ID. Keep its authorized destinations or provide your router links in navigation. An activity feed can handle lifecycle, owner, imported status, approval, file and relationship entries. Use a page-level name map for owner IDs and a readable field dictionary for comma-separated edit keys. Only a pass verdict verifies an inbound sender. Keep the existing server's check for live records and eligible recipients. Hide creation controls on an archived record.
 
 For the existing endpoint call `legacyComment(value)` from `@kit/editor/model` inside Composer submission. Send the resulting trimmed body and user UUIDs. The adapter enforces 5,000 UTF-16 code units and 10 distinct user mentions. Only enable user suggestions. Explain that formatting, mention positions and document structure are discarded. Files use independent record routes. This endpoint does not provide durable Composer request identity. On timeout check the saved history with the user before retrying.
 
@@ -238,7 +238,7 @@ function Session({ scope, initial, people, uploads, names, send, lookup }: Props
 }
 ```
 
-The full CRM example in the authoring repository is `previews/timeline/workspace.tsx` with `discussion.tsx`, `records.ts`, `pipeline.tsx` and the host adapter. It combines the same pipeline rows with an EditableProperty and a single commit function. A confirmed change creates one activity. The local fixture simulates a request lookup. In production, validate the document, recipient access, immutable audience and every attachment on the server. Resolve the loaded page once using entity type plus ID. Supply a scoped useEntitySearch adapter and render authorized labels only. Use AttachmentTray.renderItem to request a fresh download on demand.
+In a CRM, pass the same pipeline rows to the timeline and an EditableProperty. Use one commit function for both. A confirmed change creates one activity. The local fixture simulates a request lookup. In production, validate the document, recipient access, immutable audience and every attachment on the server. Resolve the loaded page once using entity type plus ID. Supply a scoped useEntitySearch adapter and render authorized labels only. Use AttachmentTray.renderItem to request a fresh download on demand.
 
 Mount one Composer per active target. Store drafts and FileDraft lists under tenant, actor, record, authorization revision, reply or editing target and audience. Remount the owner on scope change and purge inaccessible state. Preserve existing attachments on edits and compare the captured version server-side. Use CommentThread with the root as children, replies, getId and renderReply. Pass total and pagination for a partial discussion. Omit the root when unavailable or render a deleted Comment. Use groupReplies for flat input. Actions are capabilities, never authorization.
 
@@ -251,4 +251,12 @@ Mount one Composer per active target. Store drafts and FileDraft lists under ten
 - Use short accessible names for custom actions. Tabs support arrow keys. Delete confirmation uses AlertDialog. Keep a focus destination when removing an entire row. Supply a visible loading or failure state and keep historical placeholders when references disappear. Store immutable audit logs separately.
 - Use paging for long lists. Keep renderers and unchanged rows stable. The client package has no editor dependency. Import RichText from /render for read-only JSON and load Composer only for active editing.
 
-The generated [public API](../../docs/api/timeline.md) in the authoring repository lists every prop and model export.
+Try the [Timeline examples](https://ui.makerkit.dev/components/timeline) to compare a record history with a threaded discussion.
+
+## API reference
+
+| Component          | Props and callbacks                                                                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ActivityTimeline` | Pass an ordered array of `Activity` items. For your own records provide `getId`, `getTimestamp` and `renderItem`.                              |
+| `ActivityFeed`     | Accepts the same records. Use `limit` to cap the list and `viewAll` for a link to the full history.                                            |
+| `ActivityFilters`  | Pass the selected category as `value` and a list of `options`. In `onChange`, update the category and pass the filtered items to the timeline. |

@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   PanelLeft,
 } from 'lucide-react';
+import { stackGuides } from '../stack-guides';
 import Shell from './Shell.astro';
 import Directory from './Directory.astro';
 import Canvas from './Canvas';
@@ -25,20 +26,12 @@ const current = family.items.findIndex((item) => item.slug === slug);
 const previous =
   family.items[(current + family.items.length - 1) % family.items.length]!;
 const next = family.items[(current + 1) % family.items.length]!;
-const stack: Record<string, [string, string]> = {
-  calendar: ['Booking', 'booking/resources'],
-  importer: ['Imports', 'imports/preview-and-receipts'],
-  'workflow-builder': ['Forms', 'forms/workflows'],
-  'notification-center': ['Notifications', 'notifications/preferences'],
-  metrics: ['Usage Metering', 'usage-metering/totals-and-charts'],
-  timeline: ['Change History', 'change-history/feed-and-snapshots'],
-  editor: ['Conversations', 'conversations'],
-  'data-table': ['Bulk Operations', 'bulk-operations'],
-};
-const guide = stack[family.id];
+const guide = stackGuides[family.id];
 const command =
   'npx @makerkit/cli plugins add ' + pluginIds(prompt, plugins).join(' ');
 const instructions: Record<string, string> = {
+  'shared-inbox':
+    'Open Maya’s conversation. Add an internal note, send a reply and choose Customer view to see what Maya sees. Try replying as Maya. All messages stay in this demo.',
   'studio-booking':
     'Open Demo controls and turn on Competing reservation. Request 9 AM to see another crew take the camera. Choose 10 AM with your details intact.',
   'contact-import':
@@ -136,6 +129,9 @@ const instructions: Record<string, string> = {
           >
             Code<span class="hidden sm:inline"> & setup</span>
           </a>
+          <a href={'/docs/' + family.id} class="hidden rounded-md px-2 py-1.5 text-xs font-medium hover:bg-muted md:inline-flex">
+            Usage
+          </a>
           <ExamplePrompt
             client:only="react"
             name={family.title + ' / ' + name}
@@ -178,17 +174,24 @@ const instructions: Record<string, string> = {
           >
             <div class="min-w-0 space-y-4">
               <h2 class="text-2xl font-semibold tracking-tight">
-                Add to your kit
+                Install this example
               </h2>
               <p class="leading-relaxed text-muted-foreground">
-                The UI plugins are in private preview. With access, omit any
-                installed plugins and run this command at your project root.
+                {family.id === 'inbox' && 'Inbox targets Next.js Supabase v4 and requires Editor. '}
+                Run this command from the kit root with a clean working tree.
+                Omit plugins already installed.
               </p>
               <pre class="rounded-lg bg-muted p-4 text-sm whitespace-pre-wrap break-words"><code>{command}</code></pre>
               <p class="leading-relaxed text-muted-foreground">
                 Edit the source in <code>{'packages/' + family.id}</code>. Use
                 your own records, permissions and save logic.
               </p>
+              <a href={'/docs/' + family.id} class="block font-medium underline underline-offset-4">
+                {family.title} usage guide
+              </a>
+              <a href={'/docs/' + family.id + '#without-makerkit'} class="block font-medium underline underline-offset-4">
+                Install without a starter kit
+              </a>
               {guide && (
                 <a
                   class="inline-flex items-center gap-1 font-medium hover:underline"

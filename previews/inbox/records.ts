@@ -12,9 +12,10 @@ export const staff: Actor = {
   label: 'You',
 };
 export const bot: Actor = { id: 'bot', name: 'Atlas', role: 'assistant' };
+export const jo: Actor = { id: 'jo', name: 'Jo Ellis', role: 'agent' };
 export const team = [
-  { id: 'me', label: staff.name },
-  { id: 'jo', label: 'Jo Ellis' },
+  { id: staff.id, label: staff.name },
+  { id: jo.id, label: jo.name },
   { id: 'sam', label: 'Sam Rivera' },
 ];
 function channelFeatures(i: number): Channel['features'] {
@@ -279,9 +280,9 @@ export function cases(view: string): Case[] {
         proposal: {
           authorId: 'Atlas',
           body:
-            'I can help with ' +
-            subject.toLowerCase() +
-            '. Could you confirm your workspace?',
+            i === 1
+              ? 'Hi Ethan, I can send a new invite. Which email address should I use for your designer?'
+              : 'Hi Maya, switching to annual billing keeps your projects and invoices in the same workspace. Could you confirm your workspace?',
           revision: messages.length,
         },
       }),

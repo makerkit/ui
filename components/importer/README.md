@@ -4,7 +4,7 @@ Use this editable React 19 package for reviewed data transfers. Start with **Imp
 
 ## Installation
 
-The private `importer` registry item installs into `packages/importer`. Add `"@kit/importer": "workspace:*"` to the consuming app. After registry release the intended CLI command is `npx @makerkit/cli plugins add importer`. Check availability before use. The host supplies React 19, React DOM, Tailwind scanning workspace source and public Button, Checkbox, Dialog, Input, Popover, Progress, Select and Table exports from `@kit/ui`. The package imports no database, storage, table engine or framework. Keep interactive callers inside a client boundary.
+Run `npx @makerkit/cli plugins add importer` at the kit root to install the source in `packages/importer`. Add `"@kit/importer": "workspace:*"` to the consuming app. The host supplies React 19, React DOM, Tailwind scanning workspace source and public Button, Checkbox, Dialog, Input, Popover, Progress, Select and Table exports from `@kit/ui`. The package imports no database, storage, table engine or framework. Keep interactive callers inside a client boundary.
 
 ## Quick start
 

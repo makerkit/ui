@@ -31,7 +31,14 @@ import { Input } from '@kit/ui/input';
 import { Textarea } from '@kit/ui/textarea';
 
 import { Clip, RecordAction } from './clips';
-import { web, answer, bot, message, type Extra } from './records';
+import { web, answer, bot, message, staff, jo, type Extra } from './records';
+import { useReviewerPicker } from './reviewer-picker';
+
+// The Stack fixture accepts these two actor IDs.
+const reviewers = [
+  { ...staff, id: 'staff' },
+  { ...jo, id: 'reviewer' },
+] as const;
 const customer = { id: 'guest', name: 'You', role: 'customer' } as const;
 async function api<T>(
   id: string,
@@ -54,12 +61,16 @@ type Snapshot = {
   status: 'applied' | 'stale' | 'duplicate';
 };
 export function ReviewDesk() {
-  const [reviewer, select] = useState('staff');
   const [id] = useState(() => crypto.randomUUID()),
     [data, show] = useState<Snapshot>(),
     [error, fail] = useState(false),
     [decision, record] = useState(''),
     [busy, set] = useState(false);
+  const { reviewer: selected, picker } = useReviewerPicker(
+    reviewers,
+    busy || error,
+  );
+  const reviewer = selected.id;
   const previousDecision = useRef({ signature: '', key: '' });
   async function request(
     action: string,
@@ -143,17 +154,7 @@ export function ReviewDesk() {
                     return status;
                   }}
                 >
-                  <label className="flex items-center justify-between gap-2 text-xs font-medium">
-                    Simulate reviewer{' '}
-                    <select
-                      className="rounded-md border bg-background px-2 py-1"
-                      value={reviewer}
-                      onChange={(e) => select(e.target.value)}
-                    >
-                      <option>staff</option>
-                      <option>reviewer</option>
-                    </select>
-                  </label>
+                  {picker}
                   <KnowledgeSources
                     items={[
                       {

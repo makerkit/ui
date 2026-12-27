@@ -55,6 +55,7 @@ import {
   type Message,
 } from '@kit/inbox';
 import { AIAssistantPanel, HumanHandoff, ReplyReview } from '@kit/inbox/ai';
+import { ChatConversation } from '@kit/inbox/chat';
 import {
   ConversationComposer,
   createDrafts,
@@ -71,6 +72,7 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
+  DialogTrigger,
   DialogDescription,
   DialogFooter,
 } from '@kit/ui/dialog';
@@ -84,12 +86,16 @@ import {
   channels,
   delay,
   message,
+  jo,
   staff,
   team,
   web,
   type Case,
   type Extra,
 } from './records';
+import { useReviewerPicker } from './reviewer-picker';
+
+const reviewers = [staff, jo] as const;
 const Media = lazy(() => import('./voice'));
 const fields = defineFilters<Case>([
   {
@@ -328,8 +334,199 @@ function Details({ row, edit, view }: { row: Case; edit: Edit; view: string }) {
     />
   );
 }
+// Only the demo shares in-memory fixtures. In an app, load the participant's
+// authorized thread on the server before rendering the customer route.
+function CustomerView({
+  row,
+  receive,
+  files,
+}: {
+  row: Case;
+  receive: (body: string) => void;
+  files: Map<string, string>;
+}) {
+  const [draft, write] = useState('');
+  const shared = row.messages.filter(
+    (m) => m.visibility === 'shared' && m.channel === web.name,
+  );
+  const visible = new Set(shared.map((m) => m.id));
+  const messages = shared.map(
+    ({ id, author, at, visibility, parts, replyTo }) => ({
+      id,
+      at,
+      visibility,
+      parts,
+      replyTo: replyTo && visible.has(replyTo) ? replyTo : null,
+      author: {
+        id: author.id,
+        name: author.name,
+        role: author.role,
+        ...(author.id === row.customer.id && { label: 'You' }),
+      },
+    }),
+  );
+
+  return (
+    <Dialog>
+      <DialogTrigger
+        render={<Button size="sm" variant="outline" className="px-2 text-xs" />}
+      >
+        Customer view
+      </DialogTrigger>
+      <DialogContent className="grid h-[min(38rem,calc(100dvh-2rem))] grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-md">
+        <div className="border-b p-4 pr-10">
+          <DialogTitle>Chat as {row.customer.name}</DialogTitle>
+          <DialogDescription className="mt-1 text-xs">
+            Demo only. Messages appear in the team inbox.
+          </DialogDescription>
+        </div>
+        <ChatConversation<Extra>
+          viewerId={row.customer.id}
+          messages={messages}
+          renderCustom={(part) =>
+            part.kind === 'rich' ? (
+              <RichText value={part.document} />
+            ) : (
+              part.text
+            )
+          }
+          renderAttachment={(file) =>
+            file.kind === 'voice' && files.has(file.id) ? (
+              <Clip src={files.get(file.id)!} />
+            ) : (
+              <MessageAttachment
+                file={file}
+                resolve={(ref) => files.get(ref.id) ?? null}
+              />
+            )
+          }
+          composer={
+            <form
+              className="flex gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!draft.trim()) return;
+                receive(draft.trim());
+                write('');
+              }}
+            >
+              <Input
+                aria-label="Customer message"
+                placeholder="Message the team…"
+                value={draft}
+                onChange={(event) => write(event.target.value)}
+              />
+              <Button type="submit" disabled={!draft.trim()}>
+                Send
+              </Button>
+            </form>
+          }
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+type Envelope = NonNullable<Case['envelope']>;
+
+function EmailFields({
+  envelope,
+  onChange,
+}: {
+  envelope: Envelope;
+  onChange: (patch: Partial<Envelope>) => void;
+}) {
+  const { to, from, cc, bcc, subject, replyType } = envelope;
+  const [expanded, setExpanded] = useState(Boolean(cc || bcc));
+  const row = 'flex min-h-10 items-center gap-2 border-b border-border/60';
+  const caption =
+    'w-12 @xs/composer:w-14 shrink-0 text-xs text-muted-foreground';
+  const field =
+    'h-9 flex-1 rounded-md border-0 bg-transparent px-1 text-sm shadow-none hover:bg-muted/40 focus-visible:bg-muted/50 focus-visible:ring-1 focus-visible:ring-indigo-400 dark:bg-transparent';
+
+  return (
+    <div className="mx-2 mt-1 w-full border-t border-border/60">
+      <div className={row}>
+        <label className="flex min-w-0 flex-1 items-center gap-2">
+          <span className={caption}>
+            {replyType === 'Reply' ? 'To' : replyType + ' to'}
+          </span>
+          <Input
+            aria-label={replyType + ' to'}
+            className={field}
+            value={to}
+            onChange={(e) => onChange({ to: e.target.value })}
+          />
+        </label>
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-expanded={expanded}
+          aria-label="Sender, CC and BCC"
+          title="Sender, CC and BCC"
+          className="h-8 min-w-8 gap-1 px-1 text-xs text-muted-foreground"
+          onClick={() => setExpanded(!expanded)}
+        >
+          <span className="hidden @xs/composer:inline">Cc / Bcc</span>
+          {!expanded && (cc || bcc) && (
+            <span className="size-1.5 rounded-full bg-indigo-500" />
+          )}
+          <ChevronDown
+            aria-hidden
+            className={expanded ? 'size-3.5 rotate-180' : 'size-3.5'}
+          />
+        </Button>
+      </div>
+      {expanded && (
+        <>
+          <label className={row}>
+            <span className={caption}>From</span>
+            <select
+              className="h-9 min-w-0 flex-1 cursor-pointer rounded-md bg-background px-1 text-sm focus-visible:outline-indigo-500"
+              value={from}
+              onChange={(e) => onChange({ from: e.target.value })}
+            >
+              <option>studio@example.org</option>
+              <option>billing@example.org</option>
+            </select>
+          </label>
+          <label className={row}>
+            <span className={caption}>Cc</span>
+            <Input
+              className={field}
+              aria-label="CC"
+              value={cc}
+              onChange={(e) => onChange({ cc: e.target.value })}
+            />
+          </label>
+          <label className={row}>
+            <span className={caption}>Bcc</span>
+            <Input
+              className={field}
+              aria-label="BCC"
+              placeholder="Hidden from other recipients"
+              value={bcc}
+              onChange={(e) => onChange({ bcc: e.target.value })}
+            />
+          </label>
+        </>
+      )}
+      <label className={row}>
+        <span className={caption}>Subject</span>
+        <Input
+          className={field}
+          aria-label="Subject"
+          value={subject}
+          onChange={(e) => onChange({ subject: e.target.value })}
+        />
+      </label>
+    </div>
+  );
+}
+
 function Active({
   row: r,
+  customerView,
   detailsButton,
   edit,
   drafts,
@@ -337,6 +534,7 @@ function Active({
   fault,
   workspace,
 }: {
+  customerView: ReactNode;
   detailsButton: ReactNode;
   workspace: string;
   row: Case;
@@ -345,7 +543,7 @@ function Active({
   files: Map<string, string>;
   fault: string;
 }) {
-  const [reviewer, reviewAs] = useState('Alex');
+  const { reviewer, picker } = useReviewerPicker(reviewers);
   const proposal = r.proposal;
   const [mode, set] = useState<Mode>('reply');
   const via = r.replyChannel ?? r.channel;
@@ -385,7 +583,7 @@ function Active({
   }
   const [problem, report] = useState('');
   const actions = (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-1 @sm/thread:gap-2">
       <div className="max-w-36">
         <Assign row={r} edit={edit} />
       </div>
@@ -401,7 +599,7 @@ function Active({
             )
           }
         >
-          <Check />
+          <Check className="hidden @sm/thread:block" />
           Resolve
         </Button>
       )}
@@ -443,7 +641,7 @@ function Active({
       parent={parent}
       {...(parent && { removeParent: () => quote() })}
       controls={
-        <div className="mx-1 mt-1 flex flex-wrap items-center gap-1">
+        <div className="mx-1 mt-1 flex flex-wrap items-center gap-1 @sm/composer:mx-2 @sm/composer:mt-2">
           {(['reply', 'note'] as const).map((m) => (
             <Button
               key={m}
@@ -472,60 +670,34 @@ function Active({
             </Button>
           ))}
           {mode === 'reply' && (
-            <select
-              aria-label="Reply channel"
-              className="ms-auto max-w-28 cursor-pointer rounded-md bg-background p-1.5 text-xs text-foreground/70 hover:bg-muted"
-              value={via}
-              onChange={(e) => edit({ replyChannel: e.target.value })}
-            >
-              {channels.map((c) => (
-                <option key={c.id}>{c.name}</option>
-              ))}
-            </select>
+            <label className="relative ms-auto flex max-w-full items-center text-muted-foreground">
+              {channel.id === 'Email' && (
+                <Mail
+                  aria-hidden
+                  className="pointer-events-none absolute start-2 size-3.5"
+                />
+              )}
+              <select
+                aria-label="Reply channel"
+                className={
+                  'h-8 cursor-pointer appearance-none truncate rounded-lg bg-background pe-6 text-xs font-medium hover:bg-muted focus-visible:outline-indigo-500 ' +
+                  (channel.id === 'Email' ? 'w-22 ps-7' : 'max-w-28 ps-2')
+                }
+                value={via}
+                onChange={(e) => edit({ replyChannel: e.target.value })}
+              >
+                {channels.map((c) => (
+                  <option key={c.id}>{c.name}</option>
+                ))}
+              </select>
+              <ChevronDown
+                aria-hidden
+                className="pointer-events-none absolute end-1.5 size-3.5"
+              />
+            </label>
           )}
           {channel.id === 'Email' && (
-            <div className="grid w-full gap-2 px-2 py-1 text-xs">
-              <label>
-                {replyType} to
-                <Input
-                  value={to}
-                  onChange={(e) => patchEmail({ to: e.target.value })}
-                />
-              </label>
-              <details>
-                <summary className="cursor-pointer text-xs">
-                  Sender, CC and BCC
-                </summary>
-                <label>
-                  From{' '}
-                  <select
-                    className="bg-background"
-                    value={from}
-                    onChange={(e) => patchEmail({ from: e.target.value })}
-                  >
-                    <option>studio@example.org</option>
-                    <option>billing@example.org</option>
-                  </select>
-                </label>
-                <Input
-                  placeholder="CC"
-                  aria-label="CC"
-                  value={cc}
-                  onChange={(e) => patchEmail({ cc: e.target.value })}
-                />
-                <Input
-                  placeholder="BCC · Visible only to you"
-                  aria-label="BCC"
-                  value={bcc}
-                  onChange={(e) => patchEmail({ bcc: e.target.value })}
-                />
-              </details>
-              <Input
-                aria-label="Subject"
-                value={subject}
-                onChange={(e) => patchEmail({ subject: e.target.value })}
-              />
-            </div>
+            <EmailFields envelope={envelope} onChange={patchEmail} />
           )}
           {problem && <p role="alert">{problem}</p>}
         </div>
@@ -722,7 +894,12 @@ function Active({
             actions={actions}
           />
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 px-4 py-2 text-xs sm:px-6">
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+            <div
+              className={
+                'flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 ' +
+                (customerView ? 'grow basis-64' : 'flex-1')
+              }
+            >
               <span
                 className="min-w-0 truncate text-[13px] font-medium"
                 title={r.subject}
@@ -749,6 +926,7 @@ function Active({
                 }
               </span>
             </div>
+            {customerView}
             {r.state !== 'closed' && (
               <HumanHandoff
                 paused={r.paused}
@@ -883,10 +1061,10 @@ function Active({
         trailing={
           r.review &&
           proposal && (
-            <div className="mt-4">
+            <div className="mt-6 @lg/thread:mt-8">
               <ReplyReview
                 scope={scopeKey(scope)}
-                reviewer={reviewer}
+                reviewer={reviewer.id}
                 draft={{
                   id: 'idea' + proposal.revision,
                   authorId: proposal.authorId,
@@ -900,7 +1078,7 @@ function Active({
                     edit(
                       {
                         proposal: {
-                          authorId: reviewer,
+                          authorId: reviewer.id,
                           body: d.body,
                           revision: r.messages.length,
                         },
@@ -919,10 +1097,9 @@ function Active({
                           ...r.messages,
                           message(
                             crypto.randomUUID(),
-                            reviewer === 'Alex'
-                              ? staff
-                              : { id: 'jo', name: 'Jo Ellis', role: 'agent' },
+                            reviewer,
                             d.body,
+                            r.channel,
                           ),
                         ],
                       }),
@@ -932,17 +1109,7 @@ function Active({
                   return 'applied';
                 }}
               >
-                <label>
-                  Simulate reviewer{' '}
-                  <select
-                    className="bg-background"
-                    value={reviewer}
-                    onChange={(e) => reviewAs(e.target.value)}
-                  >
-                    <option>Alex</option>
-                    <option>Jo</option>
-                  </select>
-                </label>
+                {picker}
               </ReplyReview>
             </div>
           )
@@ -1039,7 +1206,8 @@ function Session({
   useEffect(
     () => () => {
       files.forEach((url) => URL.revokeObjectURL(url));
-      document.documentElement.classList.toggle('dark', initial.current);
+      if (process.env.NEXT_PUBLIC_MAKERKIT_UI_SITE !== 'true')
+        document.documentElement.classList.toggle('dark', initial.current);
     },
     [files],
   );
@@ -1074,32 +1242,35 @@ function Session({
       return;
     }
     update((all) =>
-      all.map((r) =>
-        r.id === row.id
-          ? {
-              ...r,
-              ...patch,
-              ...(patch.messages && {
-                messages:
-                  patch.messages.length > row.messages.length
-                    ? [
-                        ...r.messages,
-                        ...patch.messages.slice(row.messages.length),
-                      ]
-                    : patch.messages,
-              }),
-              ...(event && { events: [event, ...r.events] }),
-            }
-          : r,
-      ),
+      all.map((r) => {
+        if (r.id !== row.id) return r;
+        const next = { ...r, ...patch };
+        if (event) next.events = [event, ...r.events];
+        if (patch.messages && patch.messages.length > row.messages.length) {
+          // Append to the latest thread, including messages received during a send.
+          // Advance the sample clock across staff replies, notes and customer chat.
+          const added = patch.messages.slice(row.messages.length);
+          let last = Date.parse(
+            r.messages.at(-1)?.at ?? '2026-12-03T10:40:00Z',
+          );
+          next.messages = [...r.messages];
+          for (const item of added) {
+            last = Math.max(last + 10000, Date.parse(item.at));
+            const at = new Date(last).toISOString();
+            next.messages.push({ ...item, at });
+            if (patch.waitingSince === item.at) next.waitingSince = at;
+          }
+        }
+        return next;
+      }),
     );
   }
-  function incoming() {
+  function incoming(body = 'Could you also check the renewal date?') {
     if (!row) return;
     const m = message(
       fault === 'Duplicate event' ? 'duplicate' : crypto.randomUUID(),
       row.customer,
-      'Could you also check the renewal date?',
+      body,
       row.channel,
       undefined,
       49,
@@ -1205,23 +1376,25 @@ function Session({
                 variant="ghost"
                 title="Simulate incoming message"
                 aria-label="Simulate incoming message"
-                onClick={incoming}
+                onClick={() => incoming()}
               >
                 <MessageSquarePlus />
               </Button>
             )}
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Toggle theme"
-              title={dark ? 'Light mode' : 'Dark mode'}
-              onClick={() => {
-                theme(!dark);
-                document.documentElement.classList.toggle('dark', !dark);
-              }}
-            >
-              {dark ? <Sun /> : <Moon />}
-            </Button>
+            {process.env.NEXT_PUBLIC_MAKERKIT_UI_SITE !== 'true' && (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Toggle theme"
+                title={dark ? 'Light mode' : 'Dark mode'}
+                onClick={() => {
+                  theme(!dark);
+                  document.documentElement.classList.toggle('dark', !dark);
+                }}
+              >
+                {dark ? <Sun /> : <Moon />}
+              </Button>
+            )}
             <span
               role="status"
               className="order-last w-full text-xs empty:hidden"
@@ -1370,6 +1543,12 @@ function Session({
         {(detailsButton) =>
           row && (
             <Active
+              customerView={
+                view === 'desk' &&
+                row.channel === web.name && (
+                  <CustomerView row={row} receive={incoming} files={files} />
+                )
+              }
               detailsButton={detailsButton}
               key={row.id}
               row={row}

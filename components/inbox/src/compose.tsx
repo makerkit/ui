@@ -214,7 +214,7 @@ export function ConversationComposer(p: ComposerOptions) {
             <Composer
               key={draft.reset ?? 0}
               scopeKey={key}
-              minHeight={60}
+              minHeight={supports('subject') ? 80 : 60}
               maxHeight={160}
               label={label}
               submitLabel={label}

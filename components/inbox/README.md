@@ -1,6 +1,16 @@
 # Inbox
 
-Install the private Editor and Inbox registry items together, with Editor available before workspace dependency resolution. The intended command after registry rollout is `npx @makerkit/cli plugins add editor inbox`. Keep the editable source under `packages/editor` and `packages/inbox`. Add the packages to your app with workspace dependencies. Use a client parent for callbacks.
+Use `@kit/inbox` for your team’s queue, `@kit/inbox/chat` for the customer widget and `@kit/inbox/conversation` for a discussion on a record. Your app supplies the messages and handles each action.
+
+## Install Inbox and Editor
+
+Install the Editor and Inbox plugins together from the kit root. Omit Editor if the kit already includes it.
+
+```sh
+npx @makerkit/cli plugins add editor inbox
+```
+
+Check for editable source in `packages/editor` and `packages/inbox`. Add the packages to your app with workspace dependencies. Use a client parent for callbacks.
 
 Target the Next Supabase v4 UI with React 19, catalog lucide-react and Tailwind scanning `packages/*/src`. Use public `@kit/ui` exports for button, input, textarea, dialog, popover, message, message-scroller, bubble, attachment and marker. Check Editor's own requirements too. Kits missing these messaging primitives can use the model with their own presentation. A consuming app owns identity, loading, permissions, storage and effects.
 
@@ -33,77 +43,135 @@ Each message needs a stable id, `at` timestamp, `author` with id, role and name,
 ## Add support to an existing SaaS workspace
 
 1. Resolve the authenticated account, actor, access revision and resource on the server. Authorize every participant and channel identity independently. A matching name, phone or email cannot establish identity.
-2. Give `Inbox` a bounded height, a selected ID, an onBack callback and slots for `InboxSidebar`, `ConversationList`, an active `Conversation` and optionally `ConversationDetails`. Keep URL selection in your router. Invalidate selected records and drafts when permissions change. Render an explicit loading, denied or retry panel in the relevant slot. The component measures its container and collapses panels on small screens. Details start closed. Pass `defaultDetailsOpen` for account-heavy workflows. Use the render function below to place the details button beside your header actions on wide layouts. On narrow screens the workspace provides it next to Back.
+2. Give `Inbox` a bounded height, a selected ID, an onBack callback and slots for `InboxSidebar`, `ConversationList`, an active `Conversation` and optionally `ConversationDetails`. Keep URL selection in your router. Invalidate selected records and drafts when permissions change. Render an explicit loading, denied or retry panel in the relevant slot. The component measures its container and collapses panels on small screens. Details start closed. Pass `defaultDetailsOpen` for account-heavy workflows. To put the details button in the header on wide layouts, pass a function as the Inbox child and use its details button argument in ConversationHeader.actions. On narrow screens the workspace provides it next to Back.
 3. Pass the app's queue definitions and authoritative counts. Keep the search query, cursor, ordering and checked IDs above the list. Scope bulk actions by tenant, actor, selection and filters. Resolve and authorize selected records again inside the write. Arrow keys, Home and End move focus between rows. Enter opens one. Back restores focus to the selected row when available.
 4. Compose `AssigneePicker` from @kit/entity-picker, `PropertyList` from @kit/properties and `ActivityTimeline` from @kit/timeline into the inspector. Use @kit/filters for authorized views. Install these separately if used. Only compile filters locally for complete lists. Link accounts, deals or bookings with application callbacks. Use SupportActions for optional operations. For merges, compare visibility, attachments and participants in an application dialog before requesting confirmation.
 5. Supply one shared clock and calculated deadlines to SLAIndicator. Keep waitingSince separate from last activity. First response times come from the ticket. Compute holiday, pause and business-hour policies on your server.
 
-On desktop, View options controls the list, queues and fullscreen. Put active filter chips in `ConversationList.filters` and keep the editor mounted when opening the inspector. The same Inbox works with ordinary children if you prefer the details button in the workspace toolbar.
-
-```tsx
-<Inbox
-  selected={selected}
-  onBack={() => select(null)}
-  sidebar={queues}
-  list={list}
-  details={details}
->
-  {(detailsButton) => (
-    <Conversation
-      header={
-        <ConversationHeader title={customer.name} actions={detailsButton} />
-      }
-      composer={composer}
-    >
-      <ConversationThread messages={messages} audience="staff" />
-    </Conversation>
-  )}
-</Inbox>
-```
-
-## Connect the composer
+Start with a small, complete queue for one agent. Pass authorized rows from the staff loader. The list uses the ticket ID for selection. On a phone the agent opens a conversation and uses Back to return to the list.
 
 ```tsx
 'use client';
-import { useState } from 'react';
+
+import { useState, type ReactNode } from 'react';
 
 import {
-  ConversationComposer,
-  createDrafts,
-  type ComposerOptions,
-} from '@kit/inbox/composer';
-import type { Scope } from '@kit/inbox/model';
+  Inbox,
+  ConversationList,
+  Conversation,
+  ConversationHeader,
+  ConversationThread,
+  type ListItem,
+  type Message,
+} from '@kit/inbox';
+import { createDrafts, type Drafts } from '@kit/inbox/composer';
 
-export function Reply({
-  scope,
-  target,
-  submit,
+type Ticket = ListItem & { messages: Message[] };
+
+export function SupportQueue({
+  tickets,
+  agentId,
+  compose,
 }: {
-  scope: Scope;
-  target: string;
-  submit: ComposerOptions['onSubmit'];
+  tickets: Ticket[];
+  agentId: string;
+  compose?: (ticket: Ticket, drafts: Drafts) => ReactNode;
 }) {
   const [drafts] = useState(createDrafts);
+  const [selected, select] = useState<string | null>(null);
+  const ticket = tickets.find((item) => item.id === selected);
+
   return (
-    <ConversationComposer
-      drafts={drafts}
-      scope={scope}
-      recipient={target}
-      mode="reply"
-      channel={{ id: 'chat', name: 'Live chat', features: ['text'] }}
-      onSubmit={submit}
-    />
+    <div className="h-[36rem]">
+      <Inbox
+        selected={ticket?.id ?? null}
+        onBack={() => select(null)}
+        list={
+          <ConversationList
+            title="Needs reply"
+            items={tickets}
+            getItem={(item) => item}
+            active={ticket?.id ?? null}
+            onSelect={select}
+            empty="No conversations need a reply."
+          />
+        }
+      >
+        {ticket ? (
+          <Conversation
+            key={ticket.id}
+            composer={compose?.(ticket, drafts)}
+            header={<ConversationHeader title={ticket.subject} />}
+          >
+            <ConversationThread
+              messages={ticket.messages}
+              viewerId={agentId}
+              audience="staff"
+            />
+          </Conversation>
+        ) : (
+          <p className="p-4">Select a conversation.</p>
+        )}
+      </Inbox>
+    </div>
   );
 }
 ```
+
+Each row has an `id`, a `customer` actor, a `subject`, a text `preview`, a formatted `time` and the authorized `messages`. For a large queue, load only row summaries first. Fetch the selected thread by ID, cancel obsolete requests and refuse results for a different selection.
+
+## Connect the composer
+
+Pass a `compose` callback to `SupportQueue` from a client parent. The callback receives the selected ticket and the queue’s draft store. The editor remounts when you switch tickets, while the store keeps the text for each conversation.
+
+The helper below builds that callback. Supply the signed-in session’s `tenantId`, `actorId` and `accessRevision`, a submit handler and a receipt lookup. Return `true` for a confirmed save, `false` for a confirmed failure and `null` while the outcome is unknown. A failed lookup leaves the draft locked until you check again.
+
+```tsx
+'use client';
+
+import {
+  ConversationComposer,
+  type ComposerOptions,
+  type Drafts,
+} from '@kit/inbox/composer';
+import type { Scope } from '@kit/inbox/model';
+
+export function replyComposer(
+  session: Omit<Scope, 'conversationId'>,
+  submit: ComposerOptions['onSubmit'],
+  check: (scope: Scope, requestId: string) => Promise<boolean | null>,
+) {
+  return (ticket: { id: string; customer: { id: string } }, drafts: Drafts) => {
+    const scope = { ...session, conversationId: ticket.id };
+    return (
+      <ConversationComposer
+        drafts={drafts}
+        scope={scope}
+        recipient={ticket.customer.id}
+        mode="reply"
+        channel={{ id: 'chat', name: 'Live chat', features: ['text'] }}
+        onSubmit={submit}
+        onCheck={async (id, key) => {
+          const saved = await check(scope, id).catch(() => null);
+          if (saved !== null) drafts.reconcile(key, id, saved);
+        }}
+      />
+    );
+  };
+}
+```
+
+Set `compose={replyComposer(session, submit, check)}` on `SupportQueue`. Use the same actor ID for `agentId` and `session.actorId`. The submit handler receives the captured scope, message value, request ID and abort signal. Return normally after a confirmed save, throw for a definite refusal and return `'unknown'` if a network failure leaves the outcome uncertain.
 
 Mount the draft store above navigation, once per access session. Unmount the session on logout or revocation and clear the store. Include every recipient and sender identity in a stable recipient key. Keep reply mode, channel, parent ID and any email envelope controlled. A note must use its own staff channel and recipient. Check visibility server-side before accepting a reply reference. Set the editor keyboard option to message for Enter-to-send, multiline for Ctrl or Command + Enter. Shift + Enter inserts a line break. Editor handles IME, mention and command selection.
 
 The submission carries a Lexical document, derived text, mentions and references. Keep validated JSON in an application table and pass only `stackBody(value)` to a Stack text command. For media-only posts choose a meaningful text representation explicitly. Resolve every attachment and mention in the same authorized scope. Use Editor's attachment upload, signal, progress, abandon and retry behavior. Set channel limits, content types and file count. Keep a conservative server policy even when a toolbar action is hidden. Make processing status and failed authorization visible with MessageAttachment or a custom renderer. Return only short-lived URLs for validated media. Expiration should trigger a new authorized lookup. Serve untrusted downloads as attachments on an isolated origin.
 
-Return normally after persistence. Throw only for definite failure. Return `"unknown"` after ambiguous transport failure. Reconcile using `onCheck(id, key)` and `drafts.reconcile(key, id, saved)` after an authoritative lookup. Unchanged retries reuse the request ID. Confirmation preserves any text entered while attachments were uploading. Never infer absence from a filtered page. Keep a durable request ledger server-side for reloads. Capture ticket and conversation revisions before starting a write. Show conflicts, preserve edits and require new intent before applying changed content.
+Unchanged retries reuse the request ID. Confirmation preserves any text entered while attachments were uploading. Never infer absence from a filtered page. Keep a durable request ledger server-side for reloads. Capture ticket and conversation revisions before starting a write. Show conflicts, preserve edits and require new intent before applying changed content.
 
 ## Build a shared inbox with Stack
+
+[Run the staff and customer example](https://makerkit.dev/docs/stack/shared-inbox/react) to test the two audiences in a local database. It also shows how to map Stack messages to React props.
 
 Open one ticket per support record using your tenant's Shared Inbox client. For example, given authorized server clients and IDs, the following is the write boundary.
 
@@ -213,7 +281,7 @@ For external messaging, store an outbox job in enqueueReply using its transactio
 
 Use subscribeScoped with an application subscription returning an unsubscribe function. Provide a contiguous sequence per authorized scope. On gaps refetch and restart from a fresh checkpoint. Drop old events on scope change. Use mergePage for ordered replay of versioned records. For message pages, use mergeMessages to preserve the latest message and delivery revisions independently. Keep one authorized scope per merge. Use project to reconcile optimistic requests or streams. Expire typing indicators. Keep one shared clock for queue deadlines. Verify keyboard navigation, IME, focus restoration, reduced motion, touch controls, contrast and assistive technology on your own host.
 
-The authoring workspace includes 17 explorer stories, checked server examples and a separate API report. Provider calls, delivery, recording policies and business actions remain application responsibilities.
+Provider calls, delivery, recording policies and business actions remain application responsibilities.
 
 ## Create a request from Stack Forms
 
@@ -245,3 +313,13 @@ export function RecordReply({
 ```
 
 Use the full draft key for scope. In send, pass the supplied signal through upload and return a promise covering persistence. Deduplicate the request on the server. Reconcile an uncertain save before replaying the same key. Render the returned file ID through the thread's renderAttachment callback. Resolve a fresh authorized URL and pass it to AudioPlayer. A recording for an internal note inherits staff visibility.
+
+## API reference
+
+| Component              | Entry point               | Props and callbacks                                                                                                                                                                      |
+| ---------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Inbox`                | `@kit/inbox`              | Pass a list, the selected ticket ID or null, and `onBack`. Render the conversation as children.                                                                                          |
+| `ConversationThread`   | `@kit/inbox/conversation` | Supply `messages` in display order. Set `viewerId` for outgoing messages. Use `audience="staff"` only after authorizing staff access.                                                    |
+| `ConversationComposer` | `@kit/inbox/composer`     | Scope `drafts` by conversation, mode, channel and recipient. Persist each submission in `onSubmit`.                                                                                      |
+| `ReplyReview`          | `@kit/inbox/ai`           | Pass the draft, reviewer ID, scope, conversation revision and ticket revision. Return `applied`, `stale` or `unavailable` from `onDecision`. Recheck reviewer eligibility on the server. |
+| `ChatConversation`     | `@kit/inbox/chat`         | Pass only messages and attachments authorized for the current customer.                                                                                                                  |

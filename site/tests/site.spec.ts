@@ -71,9 +71,15 @@ test.describe('MakerKit marketing site', () => {
     await page.goto(marketing + '/ui');
     await page.evaluate(() => document.documentElement.classList.add('dark'));
     await expect(page.locator('iframe[src*="/embed/"]')).toHaveCount(1);
-    await expect(
-      page.locator('a[href*="ui.makerkit.dev"], a[href*=":4321"]'),
-    ).toHaveCount(0);
+    // Usage docs may open on the UI site. Examples must stay embedded.
+    const uiLinks = page.locator(
+      'a[href*="ui.makerkit.dev"], a[href*=":4321"]',
+    );
+    expect(
+      await uiLinks.evaluateAll((links) =>
+        links.map((link) => new URL((link as HTMLAnchorElement).href).pathname),
+      ),
+    ).toEqual(['/docs', '/docs/calendar']);
     const frame = page.frameLocator('iframe[title*="Studio booking"]');
     const click = async (name: string) =>
       frame.getByRole('button', { name, exact: true }).first().click();
@@ -162,7 +168,7 @@ test.describe('MakerKit marketing site', () => {
       page.getByRole('heading', { name: 'Build a CRM importer' }),
     ).toBeVisible();
     const items = page.locator('#components').getByRole('button');
-    await expect(items).toHaveCount(13);
+    await expect(items).toHaveCount(14);
     for (const item of await items.all()) {
       await item.click();
       const dialog = page.getByRole('dialog');
@@ -179,7 +185,7 @@ test.describe('MakerKit marketing site', () => {
       await dialog.getByRole('button', { name: 'Close', exact: true }).click();
       await expect(dialog).toBeHidden();
     }
-    await expect(page).toHaveURL(marketing + '/ui');
+    await expect(page).toHaveURL(marketing + '/ui#contact-import');
   });
   test('both Stack pages load the intended feature', async ({ page }) => {
     await page.goto(marketing + '/stack/forms');

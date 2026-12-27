@@ -1,0 +1,173 @@
+---
+import { ChevronDown } from 'lucide-react';
+import { installation } from '../install';
+import type { Family } from '../catalog';
+
+const { family } = Astro.props as { family: Family };
+const { id, title, packageName } = family;
+const { targets, plugins, controls, runtime, sources, paths } =
+  installation(id);
+---
+
+<div
+  class="mb-7 rounded-xl border bg-muted/20 text-[0.9375rem]"
+  id="install"
+>
+  <div class="px-4 pt-3 text-xs font-medium text-muted-foreground">
+    Install {title}
+  </div>
+  <details name="installation" id="with-makerkit">
+    <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 font-medium">
+      With a MakerKit starter kit <ChevronDown size={16} />
+    </summary>
+    <div class="px-4 pb-3">
+      <p>
+        Run these commands from the kit root. Use the GitHub username connected
+        to MakerKit. Skip initialization if already configured.
+      </p>
+      <pre data-language="sh"><code>{'npx @makerkit/cli plugins init\nnpx @makerkit/cli plugins list'}</code></pre>
+      <p>
+        Check that the plugin is available for your project. Commit or stash
+        local changes first and omit plugins already installed.
+      </p>
+      <pre data-language="sh"><code>{'npx @makerkit/cli plugins add ' + plugins}</code></pre>
+      {id === 'properties' && (
+        <p>
+          The registry includes Money Input inside Properties. Install Money
+          Input separately only if your app imports it directly.
+        </p>
+      )}
+      {id === 'inbox' && (
+        <p>
+          Inbox imports Editor. If Editor is already installed, run{' '}
+          <code>npx @makerkit/cli plugins add inbox</code>.
+        </p>
+      )}
+      <p>
+        Check <code>{'packages/' + id}</code> for the editable source and{' '}
+        <code>apps/web/package.json</code> for{' '}
+        <code>{'"' + packageName + '": "workspace:*"'}</code>. Restart the dev
+        server and try the first React example below.
+      </p>
+      <p class="text-sm text-muted-foreground">
+        <strong>Registry targets</strong> · {targets.join(', ')}. Check your
+        kit’s major version in the root <code>package.json</code>.
+      </p>
+    </div>
+  </details>
+  <details name="installation" id="without-makerkit" class="border-t">
+    <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 font-medium">
+      Without a starter kit <ChevronDown size={16} />
+    </summary>
+    <div class="px-4 pb-3">
+      <p>
+        Start with the MakerKit UI source and a React 19 app with TypeScript
+        and Tailwind CSS 4. You’ll set up <code>{packageName}</code> as a
+        local import.
+      </p>
+      <ol>
+        <li>
+          Copy the contents of each source folder into your app. Keep the
+          original file names and relative imports.
+          <ul>
+            {sources.map((source) => (
+              <li>
+                <code>{'components/' + source + '/src/'}</code> →{' '}
+                <code>{'src/vendor/' + source + '/'}</code>
+              </li>
+            ))}
+          </ul>
+          {id === 'properties' && (
+            <>
+              The raw source imports Money Input. The MakerKit plugin bundles it
+              for you.
+            </>
+          )}
+        </li>
+        <li>
+          {runtime.length ? (
+            <>
+              Install the runtime dependencies in the app that renders the
+              component.
+              <pre data-language="sh"><code>{'pnpm add --save-exact ' + runtime.join(' ')}</code></pre>
+            </>
+          ) : (
+            <>
+              The component needs no additional runtime packages beyond React
+              and your UI controls.
+            </>
+          )}
+        </li>
+        <li>
+          Provide these modules under <code>src/components/ui/</code> using your
+          own controls or adapters. Match the named exports and props used by
+          the source.
+          <p class="flex flex-wrap gap-1.5">
+            {controls.map((name) => (
+              <>
+                <code>{name}</code>{' '}
+              </>
+            ))}
+          </p>
+          {id === 'entity-picker' && (
+            <>
+              For example, <code>PopoverTrigger</code> receives a{' '}
+              <code>render</code> element. Check that your trigger supports it
+              and forwards its ref to the button.
+            </>
+          )}
+          {id === 'inbox' && (
+            <>
+              The kit supplies message bubbles, scrolling, attachments and
+              markers. You need equivalents for the full inbox. For data helpers
+              alone, import <code>@kit/inbox/model</code>.
+            </>
+          )}
+        </li>
+        <li>
+          Merge these entries into your app’s <code>tsconfig.json</code> paths.
+          Keep existing aliases. Configure the bundler to resolve the same
+          paths.
+          <pre><code>{JSON.stringify({ compilerOptions: { paths } }, null, 2)}</code></pre>
+        </li>
+        <li>
+          Include <code>src/vendor</code> in Tailwind’s scan.{' '}
+          <a href="/docs#without-a-starter-kit">Check bundler and theme setup</a>, then try the first React example below.
+        </li>
+      </ol>
+    </div>
+  </details>
+</div>
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] summary :global(svg) {
+    transform: rotate(180deg);
+  }
+  summary:hover {
+    color: var(--muted-foreground);
+  }
+  pre {
+    background: #24292e;
+    color: #f4f4f5;
+  }
+  pre[data-language='sh'] {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+</style>
+
+<script>
+  function openInstallPath() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (
+      target instanceof HTMLDetailsElement &&
+      target.name === 'installation'
+    ) {
+      target.open = true;
+    }
+  }
+  openInstallPath();
+  window.addEventListener('hashchange', openInstallPath);
+</script>

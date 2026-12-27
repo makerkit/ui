@@ -4,7 +4,7 @@ Start with a date field on a record. Add timed meetings, editable hours or a res
 
 ## Installation and quick start
 
-After the private registry rollout, use `npx @makerkit/cli plugins add calendar` in an eligible MakerKit app. Review existing customizations and base versions before accepting upgrades. The editable source lands in `packages/calendar`. Your host supplies React 19, Tailwind scanning of package sources, and its public UI primitives. The only additional runtime package is temporal-polyfill.
+Run `npx @makerkit/cli plugins add calendar` in an eligible MakerKit app. Review existing customizations and base versions before accepting upgrades. The editable source lands in `packages/calendar`. Your host supplies React 19, Tailwind scanning of package sources, and its public UI primitives. The only additional runtime package is temporal-polyfill.
 
 Use the host `@kit/ui/calendar` when picking a date. Use Calendar when displaying records. The following five client components can live together in one file. The first maps your existing CRM fields and keeps the original deal for callbacks. Omit getEvent if records already satisfy EventData.
 

@@ -1,6 +1,6 @@
 # Entity Picker
 
-Choose records, assign owners and manage relationships with stable string IDs. This private React 19 workspace package uses your kit’s Button, Input, Dialog and Popover. The installation command after registry rollout is `npx @makerkit/cli plugins add entity-picker`. The editable source lives under packages/entity-picker. No table, board or form library is required.
+Choose records, assign owners and manage relationships with stable string IDs. Entity Picker uses React 19 and four UI controls. You can use it without a table, board or form library. Run `npx @makerkit/cli plugins add entity-picker` at the kit root. For a manual install, copy the source and connect your own Button, Input, Dialog and Popover.
 
 ## Start with a company field
 

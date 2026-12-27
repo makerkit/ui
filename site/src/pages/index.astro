@@ -3,11 +3,12 @@ import Shell from '../components/Shell.astro';
 import { catalog, examples } from '../catalog';
 import { Artwork } from '../../../previews/explorer/art';
 import { ArrowRight, ArrowUpRight, Box } from 'lucide-react';
+const inboxCount = catalog.find(({ id }) => id === 'inbox')!.items.length;
 ---
 
 <Shell
   title="React components for B2B SaaS"
-  description="Explore editable React components for B2B SaaS, from scheduling and lead routing to data tables. Try real interactions, copy starter code and adapt a prompt for your app."
+  description="Explore editable React components for B2B SaaS, from shared inboxes and customer chat to scheduling and data tables. Try real interactions, copy starter code and adapt a prompt for your app."
 >
   <main class="mx-auto max-w-[1440px] px-5 pb-20 sm:px-8">
     <section class="grid items-center gap-9 py-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-16">
@@ -22,8 +23,8 @@ import { ArrowRight, ArrowUpRight, Box } from 'lucide-react';
           for <span class="ink">B2B SaaS</span>
         </h1>
         <p class="mt-5 max-w-lg text-lg leading-relaxed text-pretty text-muted-foreground">
-          Build a sales pipeline or a booking app with editable React source.
-          Start with a{' '}
+          Build a customer support inbox or a booking app with editable React
+          source. Start with a{' '}
           <a
             class="text-foreground underline underline-offset-4"
             href="https://makerkit.dev/#pricing"
@@ -55,17 +56,26 @@ import { ArrowRight, ArrowUpRight, Box } from 'lucide-react';
         </div>
       </div>
       <a
-        href="/examples/lead-routing"
+        href="/examples/shared-inbox"
         class="group isolate overflow-hidden rounded-2xl border bg-card shadow-lg ring-4 ring-foreground/5"
       >
-        <Artwork id="workflow-builder" />
+        <div class="overflow-hidden border-b bg-linear-to-br from-blue-500/20 via-indigo-500/10 to-violet-500/15 pt-4 pl-4 sm:pt-6 sm:pl-6">
+          <img
+            src="/shared-inbox.png"
+            width="1080"
+            height="680"
+            alt="Team inbox with a customer conversation and a private billing note"
+            fetchpriority="high"
+            class="w-full rounded-tl-xl shadow-lg ring-1 ring-black/10"
+          />
+        </div>
         <div class="flex items-center justify-between gap-3 px-5 py-4">
           <div>
             <div class="text-sm text-muted-foreground">
-              Workflow Builder · Stack Forms
+              MakerKit UI · {inboxCount} Inbox examples
             </div>
             <h2 class="text-lg font-medium tracking-tight">
-              Build a lead routing workflow
+              Build a customer support inbox
             </h2>
           </div>
           <span class="flex items-center gap-2 text-sm">
@@ -78,7 +88,7 @@ import { ArrowRight, ArrowUpRight, Box } from 'lucide-react';
       <div class="mb-6 flex flex-wrap items-end justify-between gap-3 border-t pt-8">
         <h2 class="text-3xl font-semibold tracking-tight">Components</h2>
         <p class="text-sm text-muted-foreground">
-          Private preview · React 19 · Tailwind CSS
+          React 19 · Tailwind CSS 4
         </p>
       </div>
       <div class="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
@@ -127,8 +137,12 @@ import { ArrowRight, ArrowUpRight, Box } from 'lucide-react';
 </Shell>
 <style>
   .ink {
-    background: linear-gradient(110deg, #4864e7, #b256a2, #ed643b);
+    background-image: linear-gradient(110deg, #4338ca, #6d28d9);
     background-clip: text;
     color: transparent;
+  }
+
+  :global(.dark) .ink {
+    background-image: linear-gradient(110deg, #4864e7, #b256a2, #ed643b);
   }
 </style>

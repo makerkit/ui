@@ -4,7 +4,7 @@ Build a dashboard from authorized aggregates. MakerKit UI supplies editable pres
 
 ## Installation
 
-After the private registry item becomes available to your kit, check for an existing `packages/metrics` first. From the MakerKit project root, the CLI command for a missing package is `npx @makerkit/cli plugins add metrics`. Keep customer edits and review upgrades against the installed base. This package requires React 19, the host `@kit/ui` exports and its Recharts 3 catalog entry. Keep a single copy of each runtime. Ensure the app declares `@kit/metrics` as a workspace dependency and its Tailwind source scan includes the editable package.
+If `packages/metrics` is missing, run `npx @makerkit/cli plugins add metrics`. Keep customer edits and review upgrades against the installed base. This package requires React 19, the host `@kit/ui` exports and its Recharts 3 catalog entry. Keep a single copy of each runtime. Ensure the app declares `@kit/metrics` as a workspace dependency and its Tailwind source scan includes the editable package.
 
 Use `@kit/metrics/model` in loaders, jobs and server actions. The other entries are client components. Pass plain results across the boundary and construct callbacks and JSX on the client. Calendar, Filters, Importer, Data Table, Properties, Money Input, Entity Picker, Timeline and Stack are optional integrations.
 

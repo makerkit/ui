@@ -46,17 +46,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <header class="border-b">
           <nav
             class:list={[
-              'mx-auto flex h-16 items-center gap-3 px-4 text-sm font-medium sm:gap-6',
+              'mx-auto flex h-16 items-center gap-1.5 px-3 min-[390px]:gap-3 min-[390px]:px-4 text-sm font-medium sm:gap-6',
               explorer ? 'sm:px-5' : 'max-w-[1440px] sm:px-8',
             ]}
             aria-label="Main"
           >
             <a
               href="/"
-              class="mr-1 flex items-center gap-2 text-[19px] font-semibold tracking-tight"
+              class="mr-1 flex shrink-0 items-center gap-1 text-base min-[390px]:gap-2 min-[390px]:text-[19px] font-semibold tracking-tight"
             >
               <img src="/mark.svg" alt="" width="28" height="28" />
-              MakerKit <span class="font-normal text-muted-foreground">UI</span>
+              MakerKit <span class="hidden font-normal text-muted-foreground min-[375px]:inline">UI</span>
             </a>
             <a class="hidden hover:underline sm:block" href="/#components">
               Components
@@ -68,6 +68,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             >
               Explorer
             </a>
+            <a
+              href="/docs"
+              aria-current={Astro.url.pathname.startsWith('/docs') ? 'location' : undefined}
+              class="hover:underline aria-[current]:text-blue-600 dark:aria-[current]:text-blue-400"
+            >Docs</a>
             <button
               id="find"
               aria-label="Search"
@@ -120,6 +125,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
                 {example.name} <small>{family.title}</small>
               </a>
             ))}
+            <a href="/docs">Getting started · Installation <small>Usage docs</small></a>
+            {catalog.map((c) => (
+              <a href={'/docs/' + c.id}>{c.title} <small>Usage docs</small></a>
+            ))}
             <p hidden>No matches. Try “calendar” or “sales”.</p>
           </div>
         </dialog>
@@ -131,7 +140,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <a href="/">MakerKit UI</a>
         <a href="https://makerkit.dev/stack">Stack</a>
         <a href="https://makerkit.dev/ui">Kits + Stack + UI</a>
-        <a href="https://makerkit.dev/docs">Docs</a>
+        <a href="/docs">UI docs</a>
+        <a href="https://makerkit.dev/docs">Kit docs</a>
         <a href="https://makerkit.dev" class="ml-auto">
           makerkit.dev ↗
         </a>

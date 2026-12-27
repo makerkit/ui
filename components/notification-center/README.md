@@ -4,7 +4,7 @@ Use this package for a recipient’s inbox and topic preferences. Use Timeline f
 
 ## Install and add a bell
 
-After private registry rollout, run `npx @makerkit/cli plugins add notification-center` from the kit root. Check that `packages/notification-center` contains the editable source, the web app declares `"@kit/notification-center": "workspace:*"` and Tailwind scans workspace sources. The package uses React 19 peers, catalog Lucide and public host UI components. Keep your existing notification service.
+Run `npx @makerkit/cli plugins add notification-center` from the kit root. Check that `packages/notification-center` contains the editable source, the web app declares `"@kit/notification-center": "workspace:*"` and Tailwind scans workspace sources. The package uses React 19 peers, catalog Lucide and public host UI components. Keep your existing notification service.
 
 ```tsx
 'use client';

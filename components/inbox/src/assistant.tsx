@@ -1,4 +1,10 @@
-import { Sparkles, BookOpenCheck, UserRound } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Sparkles,
+  BookOpenCheck,
+  UserRound,
+} from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { Button } from '@kit/ui/button';
@@ -230,17 +236,25 @@ export function SuggestedReply({
   children?: ReactNode;
 }) {
   return (
-    <section className="space-y-3 rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-4 text-sm dark:border-indigo-400/30 dark:bg-indigo-400/5 [&_textarea]:bg-background">
+    <section className="@container/review grid gap-3 rounded-2xl border border-indigo-200/80 bg-indigo-50/40 p-3 text-sm @md/thread:gap-4 @md/thread:p-5 dark:border-indigo-400/25 dark:bg-indigo-400/5">
       <h3 className="flex items-center gap-2 font-semibold">
-        <Sparkles className="size-4 text-indigo-600 dark:text-indigo-300" />
-        Suggested reply{' '}
-        <span className="ms-auto rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800 dark:bg-indigo-400/20 dark:text-indigo-100">
+        <Sparkles
+          aria-hidden
+          className="size-4 text-indigo-600 dark:text-indigo-300"
+        />
+        Suggested reply
+        <span className="ms-auto rounded-full bg-indigo-100/80 px-2.5 py-1 text-xs font-medium text-indigo-800 dark:bg-indigo-400/15 dark:text-indigo-200">
           Unsent
         </span>
       </h3>
-      <p dir="auto" className="whitespace-pre-wrap empty:hidden">
-        {body}
-      </p>
+      {body && (
+        <p
+          dir="auto"
+          className="leading-relaxed whitespace-pre-wrap wrap-anywhere"
+        >
+          {body}
+        </p>
+      )}
       {children}
     </section>
   );
@@ -321,60 +335,61 @@ function Decision(p: ReviewOptions) {
     return 'Reviewing as ' + p.reviewer;
   }
   return (
-    <SuggestedReply body={body === p.draft.body ? '' : p.draft.body}>
-      {body !== p.draft.body && (
-        <div className="text-xs text-muted-foreground">Your edits</div>
-      )}
+    <SuggestedReply body="">
       <Textarea
+        className="max-h-48 min-h-18 resize-none rounded-xl border-indigo-200/60 bg-background px-3.5 py-3 leading-relaxed shadow-none focus-visible:border-indigo-400 focus-visible:ring-indigo-500/10 dark:border-indigo-400/20 dark:bg-background/70"
         dir="auto"
         aria-label="Edit suggestion"
         value={body}
         disabled={disabled || p.reviewer === p.draft.authorId}
         onChange={(e) => set(e.target.value)}
       />
-      {p.children}
-      {p.reviewer === p.draft.authorId ? (
-        <p role="alert">Another reviewer must decide this draft.</p>
-      ) : (
-        <>
-          {stale && (
-            <div
-              role="alert"
-              className="space-y-2 rounded-xl border border-amber-300/60 bg-amber-50 p-3 text-amber-950 dark:bg-amber-950/50 dark:text-amber-100"
-            >
-              The conversation changed. Read the new messages before updating
-              this draft.
-              <label className="mt-2 flex items-center gap-2 font-medium">
-                <input
-                  type="checkbox"
-                  checked={reviewed === p.revision}
-                  onChange={(e) =>
-                    confirm(e.target.checked ? p.revision : undefined)
-                  }
-                />{' '}
-                I reviewed revision {p.revision}
-              </label>
-            </div>
-          )}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              className="bg-indigo-600 text-white hover:bg-indigo-700"
-              disabled={
-                disabled || !body.trim() || (stale && reviewed !== p.revision)
+      {body !== p.draft.body && (
+        <details className="group text-xs text-muted-foreground">
+          <summary className="flex w-fit cursor-pointer items-center gap-1 font-medium">
+            <ChevronDown
+              aria-hidden
+              className="size-3.5 -rotate-90 group-open:rotate-0"
+            />
+            View original suggestion
+          </summary>
+          <p
+            dir="auto"
+            className="mt-2 text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere"
+          >
+            {p.draft.body}
+          </p>
+        </details>
+      )}
+      {stale && p.reviewer !== p.draft.authorId && (
+        <div
+          role="alert"
+          className="rounded-xl border border-amber-300/60 bg-amber-50 p-3 text-amber-950 dark:bg-amber-950/50 dark:text-amber-100"
+        >
+          The conversation changed. Read the new messages before updating this
+          draft.
+          <label className="mt-2 flex items-center gap-2 font-medium">
+            <input
+              type="checkbox"
+              checked={reviewed === p.revision}
+              onChange={(e) =>
+                confirm(e.target.checked ? p.revision : undefined)
               }
-              onClick={() => void decide(stale ? 'repropose' : 'approve')}
-            >
-              {stale ? 'Propose updated draft' : 'Approve and send'}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={disabled}
-              onClick={() => void decide('reject')}
-            >
-              Reject
-            </Button>
+            />
+            I reviewed revision {p.revision}
+          </label>
+        </div>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-2 @xs/review:gap-3">
+        {p.children && (
+          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+            {p.children}
+          </div>
+        )}
+        {p.reviewer === p.draft.authorId ? (
+          <p role="alert">Another reviewer must decide this draft.</p>
+        ) : (
+          <div className="ms-auto flex flex-wrap items-center justify-end gap-1 @xs/review:gap-2">
             {p.regenerate && (
               <Button
                 size="sm"
@@ -385,15 +400,42 @@ function Decision(p: ReviewOptions) {
                 Regenerate
               </Button>
             )}
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-9 rounded-lg px-2 text-foreground/70 hover:text-foreground @xs/review:px-3"
+              disabled={disabled}
+              onClick={() => void decide('reject')}
+            >
+              Reject
+            </Button>
+            <Button
+              size="sm"
+              className="h-9 rounded-lg bg-indigo-600 px-3 text-white hover:bg-indigo-700"
+              disabled={
+                disabled || !body.trim() || (stale && reviewed !== p.revision)
+              }
+              onClick={() => void decide(stale ? 'repropose' : 'approve')}
+            >
+              {!stale && (
+                <Check aria-hidden className="hidden size-4 @sm/review:block" />
+              )}
+              {stale ? 'Propose updated draft' : 'Approve and send'}
+            </Button>
           </div>
-        </>
-      )}
+        )}
+      </div>
       {status === 'unavailable' && p.onRefresh && (
         <Button size="sm" variant="outline" onClick={() => void check()}>
           Check decision
         </Button>
       )}
-      <p role="status" className="text-xs text-foreground/70">
+      <p
+        role="status"
+        className={
+          p.children && !status ? 'sr-only' : 'text-xs text-foreground/70'
+        }
+      >
         {decisionStatus()}
       </p>
     </SuggestedReply>

@@ -60,7 +60,8 @@ test('Stack review preserves text across a stale decision', async ({
   await expect(
     p.getByText('Another reviewer must decide this draft.'),
   ).toBeVisible();
-  await p.getByLabel('Simulate reviewer').selectOption('reviewer');
+  await button(p, 'Reviewer').click();
+  await p.getByRole('option', { name: 'Jo Ellis' }).click();
   await button(p, 'Approve and send').click();
   await expect(
     p.getByRole('article').filter({ hasText: 'My edited reply' }),
@@ -332,7 +333,8 @@ test('switching cases does not silently rebase an old proposal', async ({
   await expect(
     p.getByText('Another reviewer must decide this draft.'),
   ).toBeVisible();
-  await p.getByLabel('Simulate reviewer').selectOption('Jo');
+  await button(p, 'Reviewer').click();
+  await p.getByRole('option', { name: 'Jo Ellis' }).click();
   await button(p, 'Approve and send').click();
   await expect(
     p

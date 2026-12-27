@@ -40,7 +40,7 @@ async function load({ source, index, embed }: Props) {
   return { default: View };
 }
 
-class Boundary extends Component<{ children: ReactNode }> {
+export class Boundary extends Component<{ children: ReactNode }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };

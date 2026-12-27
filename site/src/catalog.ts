@@ -26,6 +26,7 @@ const slugify = (value: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 const aliases: Record<string, string> = {
+  'inbox-complete-shared-inbox': 'shared-inbox',
   'calendar-studio-equipment': 'studio-booking',
   'calendar-crm-calendar': 'sales-pipeline',
   'workflow-builder-stack-forms-routing': 'lead-routing',

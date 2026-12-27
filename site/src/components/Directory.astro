@@ -9,6 +9,7 @@ import {
   Columns3,
   FileSpreadsheet,
   History,
+  Inbox,
   ListFilter,
   NotebookPen,
   PanelsRightBottom,
@@ -26,6 +27,7 @@ interface Props {
 }
 const { slug } = Astro.props;
 const icons: Record<string, typeof Box> = {
+  inbox: Inbox,
   kanban: Columns3,
   'data-table': Table2,
   filters: ListFilter,
