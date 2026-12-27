@@ -58,9 +58,15 @@ test("mention identity, paste, undo, deletion and newer drafts", async ({ page }
   });
   await expect(box).toHaveText("@Sarah");
   await expect(box.locator("img")).toHaveCount(0);
+  // Pasting a trigger starts an asynchronous lookup. Escape must dismiss
+  // the open suggestion list before we type the rest of the plain text.
+  await expect(page.getByRole("option").first()).toContainText("Sarah Chen");
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("option")).toHaveCount(0);
+  await expect(box).toBeFocused();
   await page.keyboard.press("End");
   await page.keyboard.type(" hello");
+  await expect(box).toHaveText("@Sarah hello");
   await page.keyboard.press("Control+Enter");
   await page.keyboard.press("Control+Enter");
   await page.keyboard.type(" again");

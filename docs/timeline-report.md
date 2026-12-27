@@ -30,7 +30,7 @@ Run `node tools/timeline-bundle.mjs` to build minified ES modules and inspect th
 | Rich display              |  21,570 |        7,785 |    7,785 |                        0 |
 | Composer and rich display |  25,860 |       10,246 |  148,961 |                       37 |
 
-No initial graph contains Lexical. The lab pages 10,000 deterministic local events in batches of 500. A Chromium sample took 87 ms to show the first 500 and 62 ms to show a live insertion. These timings include Playwright overhead. Browser checks also assert a visible row stays within two pixels of its prior position.
+No initial graph contains Lexical. The lab pages 10,000 deterministic local events in batches of 500. The native browser measurements below cover the first 500 rows and one subsequent insertion. These timings include Playwright overhead. Browser checks also assert a visible row stays within two pixels of its prior position.
 
 ## Checks and limits
 
@@ -47,3 +47,25 @@ The pinned Next Supabase development host passed all 12 integrated timeline test
 The private registry item has SHA-256 `abb7238790952f40c80a44b12b629c4109298b4eb6987cdcce0a1de5225a5711`. After the Internal Tools contrast fix, all seven standalone consumers installed that exact item and passed native production builds and browser checks. The standalone test waits for hydration before activating a category. The Internal Tools theme also passed a focused axe rerun.
 
 Three clean Next Supabase projects added Editor, Editor with Entity Picker, and Editor with Entity Picker and Properties respectively. Each retained a local Timeline export and typechecked its integration. The Properties combination passed on an isolated retry. The Timeline upgrade replay checked the recorded base, local deletion, missing base, conflict resolution and preservation of a local change.
+
+### Native previews
+
+The table shows one Chromium sample per combined development consumer. The screenshot tool times each interaction through the expected DOM result. Production compilation is a separate gate.
+
+| Host                | Pinned revision | First 500 rows | Live insert |
+| ------------------- | --------------- | -------------: | ----------: |
+| next-supabase       | `09b1aca78862`  |         208 ms |       59 ms |
+| next-drizzle        | `3598406a551f`  |         210 ms |       64 ms |
+| void-cloudflare     | `4da168216cc4`  |         194 ms |       55 ms |
+| void-internal-tools | `eb72a84ff2c4`  |         199 ms |       67 ms |
+| tanstack-supabase   | `5399719fb9f0`  |         202 ms |       68 ms |
+| tanstack-drizzle    | `63fd26129148`  |         206 ms |       66 ms |
+| tanstack-prisma     | `f4b5496f58fb`  |         193 ms |       68 ms |
+
+The first release run exposed early clicks on server-rendered controls, insufficient tab contrast on Internal Tools and outdated screenshots. We synchronized the standalone Timeline and Money Input tests with hydration, used the host muted text color and reviewed the existing compact Table controls and Entity Picker layouts. Snapshot thresholds stayed unchanged. After a repeated Editor paste failure, the browser test now checks that the asynchronous suggestion list opens and closes and that the composer keeps focus.
+
+### Matrix outcome
+
+All 42 consumer jobs passed across the original run and targeted retries. The seven combined suites passed 81 applicable cases each on Next and Void and 65 each on TanStack Start. All twelve Timeline integration cases passed per host. Every host also passed the standalone Timeline case. The installed-source comparison matched all fourteen Timeline installs to the same private item. Editor, Properties and Entity Picker each passed their fourteen source comparisons. All ten upgrade, pairing and independent-install checks completed.
+
+The single `pnpm releasecheck` command exited unsuccessfully after browser timeouts and a canceled dependency install. We reran failed jobs and jobs affected by the revised package through the same verification scripts. Final checks compared receipt revisions, registry hashes and saved installed files. A clean uninterrupted release run, human accessibility review and the separate distribution approvals in [release review](review.md) are still outstanding. Nothing was published.
