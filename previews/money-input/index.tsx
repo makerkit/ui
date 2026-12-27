@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MoneyInput, moneyFormat } from "@kit/money-input";
 import { Button } from "@kit/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@kit/ui/select";
@@ -12,6 +12,8 @@ const locales = {
   "ar-KW": "Kuwait",
 };
 export default function Example() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [amount, setAmount] = useState<number | null>(1250000);
   const [currency, setCurrency] = useState("USD");
   const [locale, setLocale] = useState("en-US");
@@ -21,6 +23,7 @@ export default function Example() {
   return (
     <section
       data-money=""
+      data-money-ready={ready}
       className="mx-auto w-full max-w-xl space-y-8 px-5 py-8 text-sm text-foreground"
     >
       <header>

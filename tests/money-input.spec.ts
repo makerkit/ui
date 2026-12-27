@@ -3,6 +3,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/money-input");
+  await page.locator("[data-money-ready=true]").waitFor();
   await expect(page.getByRole("textbox", { name: "Amount", exact: true })).toHaveValue(
     "$12,500.00",
   );
