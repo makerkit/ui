@@ -11,6 +11,7 @@
     "test": "vp test run components",
     "registry:build": "node tools/registry.mjs",
     "api-report": "node tools/report.mjs",
+    "test:inbox-stack": "tsc -p tools/inbox && node --import ./tools/inbox/register.mjs --test tools/inbox/stack.test.ts",
     "test:browser": "playwright test",
     "test:consumer": "node tools/matrix.mjs next-supabase",
     "test:compatibility": "node tools/matrix.mjs next-supabase void-cloudflare void-internal-tools next-drizzle tanstack-supabase tanstack-drizzle tanstack-prisma",
@@ -22,7 +23,10 @@
   "devDependencies": {
     "@axe-core/playwright": "catalog:",
     "@changesets/cli": "catalog:",
+    "@electric-sql/pglite": "catalog:",
+    "@noble/hashes": "catalog:",
     "@playwright/test": "catalog:",
+    "@standard-schema/spec": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

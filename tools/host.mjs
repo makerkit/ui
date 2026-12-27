@@ -27,6 +27,18 @@ export function generateStart(cwd, name) {
 // same files that were copied when the host was mounted.
 function previewFiles(entry, list, cwd) {
   if (
+    entry.id === 'inbox' &&
+    ![
+      'editor',
+      'timeline',
+      'properties',
+      'entity-picker',
+      'filters',
+      'data-table',
+    ].every((id) => list.some((e) => e.id === id))
+  )
+    return { 'minimal.tsx': 'index.tsx' };
+  if (
     entry.id === 'workflow-builder' &&
     (!cwd.endsWith('/next-supabase') ||
       ![
@@ -280,7 +292,15 @@ export function serve(cwd, name, port) {
       cwd: cwd + '/apps/web',
       stdio: 'inherit',
       detached: true,
-      env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' },
+      env: {
+        ...process.env,
+        NEXT_TELEMETRY_DISABLED: '1',
+        ...(name === 'next-supabase' &&
+        process.argv[2] === 'dev' &&
+        fs.existsSync(root + '/../stack/libraries/shared-inbox/src/testing.ts')
+          ? { MAKERKIT_INBOX_DEMO: root + '/tools/inbox/demo.mjs' }
+          : {}),
+      },
     },
   );
   child.once('exit', (code) => {
@@ -325,6 +345,11 @@ if (process.argv[1] === resolve(import.meta.filename)) {
   // Standalone Properties uses the same workspace package without mounting its demo.
   const packages = [...list];
   if (
+    list.some((e) => e.id === 'inbox') &&
+    !list.some((e) => e.id === 'editor')
+  )
+    packages.push(selected('editor', name)[0]);
+  if (
     list.some((e) => e.id === 'properties') &&
     !list.some((e) => e.id === 'money-input')
   ) {
@@ -363,6 +388,7 @@ if (process.argv[1] === resolve(import.meta.filename)) {
   const require = createRequire(web);
   const paths = Object.fromEntries(
     components
+      .filter((c) => c.id !== 'inbox' || c.kits[name])
       .flatMap((c) => c.uiExports)
       .concat(['sheet', ...(name === 'next-supabase' ? ['sonner'] : [])])
       .map((key) => ['@kit/ui/' + key, [require.resolve('@kit/ui/' + key)]]),

@@ -68,3 +68,7 @@ Use `pnpm test:browser timeline.spec.ts` against the full development server. Se
 The matrix runs a single consumer at a time by default. Override MATRIX_WORKERS on a dedicated runner. A fresh matrix checkout borrows pinned Git objects read-only. Its installed package files are compared after the browser run and retained under artifacts/installed for the final evidence checks. Disposable checkouts and CLI sessions are removed at process exit. Interrupted processes can leave scratch directories. Never store work there. Development hosts stay available for editor resolution and hot reload.
 
 Use `MATRIX_KEEP=1` only if you need the resulting checkouts for inspection or a separate run of `tools/table-production.mjs`. Use `CAPTURE_TIMELINE=1` to capture the combined previews on each host, then review the screenshots in docs/timeline and artifacts/timeline-&lt;host&gt;.
+
+## Inbox
+
+Use the full Next Supabase host. Run `pnpm exec vp test run components/inbox`, `pnpm test:inbox-stack` with the sibling Stack checkout and `pnpm test:browser inbox.spec.ts` against the running host. The focused suite uses a local tone and simulated microphone. See [fixture scope, browser requirements and deferred checks](inbox-report.md).

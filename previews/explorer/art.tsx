@@ -571,7 +571,30 @@ function Workflow() {
   );
 }
 
+function InboxArt() {
+  return (
+    <div className="flex w-[86%] gap-3 overflow-hidden rounded-xl bg-background p-[3cqw] text-foreground shadow-sm">
+      <div className="w-1/3 space-y-2 border-e pe-2">
+        <b>Inbox</b>
+        {['Maya', 'Ethan', 'Sofia'].map((name) => (
+          <div key={name} className="rounded-md bg-muted p-1">
+            {name}
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-1 flex-col gap-2">
+        <strong>North Studio</strong>
+        <div className="rounded-lg bg-muted p-2">Can we change plans?</div>
+        <div className="self-end rounded-lg bg-primary p-2 text-primary-foreground">
+          Of course, Maya.
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const artwork = new Map([
+  ['inbox', { render: InboxArt, color: 'from-indigo-50 to-violet-100' }],
   ['kanban', { render: Board, color: 'from-violet-50 to-indigo-100' }],
   ['data-table', { render: Table, color: 'from-cyan-50 to-blue-100' }],
   ['filters', { render: Filters, color: 'from-teal-50 to-cyan-100' }],

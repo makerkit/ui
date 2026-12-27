@@ -179,9 +179,18 @@ catalogs:
     '@changesets/cli':
       specifier: ^3.0.3
       version: 3.2.0
+    '@electric-sql/pglite':
+      specifier: ^0.6.3
+      version: 0.6.4
+    '@noble/hashes':
+      specifier: 2.4.0
+      version: 2.4.0
     '@playwright/test':
       specifier: 1.66.1
       version: 1.66.1
+    '@standard-schema/spec':
+      specifier: 1.1.0
+      version: 1.1.0
     '@types/node':
       specifier: ^24
       version: 24.19.5
@@ -216,7 +225,7 @@ catalogs:
       specifier: 1.6.0
       version: 1.6.0
 
-pnpmfileChecksum: sha256-Xc09Ye7t8UIIdHCd1dqYukeJ3bwKw4Qqnh9NyDDi/P0=
+pnpmfileChecksum: sha256-bS7VOVvlCMri/PiwV0JCp+UD0OFzSK9FGFU44WtKN7s=
 
 importers:
 
@@ -228,9 +237,18 @@ importers:
       '@changesets/cli':
         specifier: 'catalog:'
         version: 3.2.0
+      '@electric-sql/pglite':
+        specifier: 'catalog:'
+        version: 0.6.4
+      '@noble/hashes':
+        specifier: 'catalog:'
+        version: 2.4.0
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.66.1
+      '@standard-schema/spec':
+        specifier: 'catalog:'
+        version: 1.1.0
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.5
@@ -353,6 +371,22 @@ importers:
         version: 19.3.1(react@19.3.1)
 
   components/importer:
+    devDependencies:
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+
+  components/inbox:
+    dependencies:
+      '@kit/editor':
+        specifier: workspace:*
+        version: link:../editor
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
     devDependencies:
       react:
         specifier: 'catalog:'
@@ -895,6 +929,9 @@ packages:
     peerDependencies:
       react: '>=16.8.0'
 
+  '@electric-sql/pglite@0.6.4':
+    resolution: {integrity: sha512-iRuBmkwJ0/vjJ9YQDJC1kk5s1eZI+hiNE9bvLXF7FaO0nvLyYc31l4sek+oDmBkBYz8rJp/XK6gg3SnTdNs0vQ==}
+
   '@emmetio/abbreviation@2.3.3':
     resolution: {integrity: sha512-mgv58UrU3rh4YgbE/TzgLQwJ3pFsHHhCLqY20aJq+9comytTXUDNGG/SMtSeMJdkpxgXSXunBGLD8Boka3JyVA==}
 
@@ -1367,6 +1404,10 @@ packages:
 
   '@oslojs/encoding@1.1.0':
     resolution: {integrity: sha512-70wQhgYmndg4GCPxPPxPGevRKqTIJ2Nh4OkiMWmDAVYsTQ+Ta7Sq+rPevXyXGdzr30/qZBnyOalCszoMxlyldQ==}
+
+  '@noble/hashes@2.4.0':
+    resolution: {integrity: sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==}
+    engines: {node: '>= 20.19.0'}
 
   '@oxc-project/runtime@0.158.0':
     resolution: {integrity: sha512-OYWBlK/wnZHyol5jkvBJadD8KTR6DJfFDRClqrU6kBDQKHd4bXNZALg3qfXk0aFl6F5loSxMT24EZurNWE4MKQ==}
@@ -4573,6 +4614,8 @@ snapshots:
       react: 19.3.1
       tslib: 2.9.1
 
+  '@electric-sql/pglite@0.6.4': {}
+
   '@emmetio/abbreviation@2.3.3':
     dependencies:
       '@emmetio/scanner': 1.0.4
@@ -5073,6 +5116,8 @@ snapshots:
     optional: true
 
   '@oslojs/encoding@1.1.0': {}
+
+  '@noble/hashes@2.4.0': {}
 
   '@oxc-project/runtime@0.158.0': {}
 

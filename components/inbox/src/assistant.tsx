@@ -1,0 +1,436 @@
+import { Sparkles, BookOpenCheck, UserRound } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+
+import { Button } from '@kit/ui/button';
+import { Textarea } from '@kit/ui/textarea';
+
+import { safeLink, type Review } from './model';
+
+export type Source = {
+  id: string;
+  title: string;
+  href?: string;
+  verified: boolean;
+};
+export function KnowledgeSources({ items }: { items: readonly Source[] }) {
+  return (
+    <ul className="space-y-1 text-xs">
+      {items.map((s) => (
+        <li key={s.id}>
+          {s.verified && (
+            <BookOpenCheck aria-hidden className="me-1.5 inline size-3.5" />
+          )}
+          {s.verified ? 'Verified source' : 'Unverified'} ·{' '}
+          {s.verified && s.href && safeLink(s.href) ? (
+            <a href={safeLink(s.href)} rel="noreferrer" className="underline">
+              {s.title}
+            </a>
+          ) : (
+            s.title
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+export function ConversationSummary({
+  revision,
+  current,
+  generatedAt,
+  children,
+}: {
+  revision: number;
+  current: number;
+  generatedAt: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="space-y-2 text-sm">
+      <strong>Conversation summary</strong>
+      <p className="text-xs text-muted-foreground">
+        {revision !== current && 'Outdated · '}Revision {revision} ·{' '}
+        {generatedAt}
+      </p>
+      {children}
+    </section>
+  );
+}
+export function ToolActivity({
+  name,
+  state,
+  children,
+}: {
+  name: string;
+  state:
+    | 'proposed'
+    | 'awaiting approval'
+    | 'running'
+    | 'completed'
+    | 'failed'
+    | 'rejected'
+    | 'cancelled';
+  children?: ReactNode;
+}) {
+  return (
+    <div className="border-s-2 ps-2 text-sm">
+      <p role="status">
+        {name} · {state}
+      </p>
+      {children}
+    </div>
+  );
+}
+export function StreamingText({
+  text,
+  status,
+  children,
+}: {
+  text: string;
+  status: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div>
+      <p role="status" className="text-xs text-muted-foreground">
+        {status}
+      </p>
+      <p
+        dir="auto"
+        aria-live="off"
+        className="whitespace-pre-wrap [overflow-wrap:anywhere]"
+      >
+        {text}
+      </p>
+      {children}
+    </div>
+  );
+}
+export type AssistantOptions = {
+  scope: string;
+  revision: number;
+  operations: readonly { id: string; label: string; unavailable?: string }[];
+  generate: (
+    operation: string,
+    signal: AbortSignal,
+    revision: number,
+  ) => AsyncIterable<string>;
+  onInsert?: (text: string) => void;
+  onReplace?: (text: string) => void;
+  sources?: readonly Source[];
+};
+export function AIAssistantPanel(p: AssistantOptions) {
+  return <Session key={p.scope} {...p} />;
+}
+function Session(p: AssistantOptions) {
+  const job = useRef<AbortController | null>(null);
+  const [copyStatus, copied] = useState('');
+  const [text, set] = useState(''),
+    [status, report] = useState(''),
+    [revision, capture] = useState(p.revision);
+  useEffect(() => () => job.current?.abort(), [p.revision]);
+  async function run(id: string) {
+    job.current?.abort();
+    const controller = new AbortController();
+    job.current = controller;
+    capture(p.revision);
+    copied('');
+    set('');
+    report('Generating');
+    try {
+      for await (const delta of p.generate(id, controller.signal, p.revision)) {
+        if (controller.signal.aborted) return;
+        set((t) => t + delta);
+      }
+      if (!controller.signal.aborted) report('Ready');
+    } catch {
+      if (!controller.signal.aborted)
+        report('Generation failed. Select an action to retry.');
+    }
+  }
+  const stale = revision !== p.revision;
+  return (
+    <section className="space-y-3 text-sm">
+      <div className="flex flex-wrap gap-1">
+        {p.operations.map((op) => (
+          <Button
+            key={op.id}
+            variant="outline"
+            size="sm"
+            disabled={!!op.unavailable}
+            title={op.unavailable}
+            onClick={() => void run(op.id)}
+          >
+            <Sparkles />
+            {op.label}
+          </Button>
+        ))}
+      </div>
+      <StreamingText
+        status={stale ? 'Conversation changed. Generate again.' : status}
+        text={text}
+      />
+      {p.sources && <KnowledgeSources items={p.sources} />}
+      {!stale && status === 'Generating' && (
+        <Button
+          size="sm"
+          onClick={() => {
+            job.current?.abort();
+            report('Cancelled');
+          }}
+        >
+          Cancel
+        </Button>
+      )}
+      {!stale && status === 'Ready' && (
+        <div className="flex flex-wrap gap-1">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(text);
+                copied('Copied');
+              } catch {
+                copied('Copy failed. Select the text to copy it manually.');
+              }
+            }}
+          >
+            Copy
+          </Button>
+          <span role="status" className="text-xs empty:hidden">
+            {copyStatus}
+          </span>
+          {p.onInsert && (
+            <Button size="sm" onClick={() => p.onInsert?.(text)}>
+              Insert
+            </Button>
+          )}
+          {p.onReplace && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                if (window.confirm('Replace current draft?'))
+                  p.onReplace?.(text);
+              }}
+            >
+              Replace draft
+            </Button>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+export function SuggestedReply({
+  body,
+  children,
+}: {
+  body: string;
+  children?: ReactNode;
+}) {
+  return (
+    <section className="space-y-3 rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-4 text-sm dark:border-indigo-400/30 dark:bg-indigo-400/5 [&_textarea]:bg-background">
+      <h3 className="flex items-center gap-2 font-semibold">
+        <Sparkles className="size-4 text-indigo-600 dark:text-indigo-300" />
+        Suggested reply{' '}
+        <span className="ms-auto rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800 dark:bg-indigo-400/20 dark:text-indigo-100">
+          Unsent
+        </span>
+      </h3>
+      <p dir="auto" className="whitespace-pre-wrap empty:hidden">
+        {body}
+      </p>
+      {children}
+    </section>
+  );
+}
+export type ReviewOptions = {
+  scope: string;
+  draft: Review;
+  revision: number;
+  reviewer: string;
+  ticketRevision: number;
+  children?: ReactNode;
+  regenerate?: () => void;
+  onRefresh?: () => Promise<void>;
+  onDecision: (input: {
+    action: 'approve' | 'reject' | 'repropose';
+    body: string;
+    draftId: string;
+    expectedRevision: number;
+    conversationRevision: number;
+  }) => Promise<'stale' | 'applied' | 'unavailable'>;
+};
+export function ReplyReview(p: ReviewOptions) {
+  return (
+    <Decision key={JSON.stringify([p.scope, p.reviewer, p.draft.id])} {...p} />
+  );
+}
+function Decision(p: ReviewOptions) {
+  const [body, set] = useState(p.draft.body),
+    [status, report] = useState(''),
+    [reviewed, confirm] = useState<number>();
+  const stale =
+    p.revision !== p.draft.conversationRevision || status === 'stale';
+  const disabled =
+    status === 'pending' ||
+    status === 'applied' ||
+    status === 'unavailable' ||
+    status === 'checking';
+  async function check() {
+    if (!p.onRefresh) return;
+    report('checking');
+    try {
+      await p.onRefresh();
+      confirm(undefined);
+      report('');
+    } catch {
+      report('unavailable');
+    }
+  }
+  async function decide(action: 'approve' | 'reject' | 'repropose') {
+    report('pending');
+    try {
+      report(
+        await p.onDecision({
+          action,
+          body,
+          draftId: p.draft.id,
+          expectedRevision: p.ticketRevision,
+          conversationRevision: p.revision,
+        }),
+      );
+    } catch {
+      report('unavailable');
+    }
+  }
+  function decisionStatus() {
+    if (status === 'unavailable') {
+      return 'Refresh to verify the decision';
+    }
+    if (status === 'checking') {
+      return 'Checking decision…';
+    }
+    if (status === 'pending') {
+      return 'Saving decision…';
+    }
+    if (status === 'applied') {
+      return 'Decision saved';
+    }
+    return 'Reviewing as ' + p.reviewer;
+  }
+  return (
+    <SuggestedReply body={body === p.draft.body ? '' : p.draft.body}>
+      {body !== p.draft.body && (
+        <div className="text-xs text-muted-foreground">Your edits</div>
+      )}
+      <Textarea
+        dir="auto"
+        aria-label="Edit suggestion"
+        value={body}
+        disabled={disabled || p.reviewer === p.draft.authorId}
+        onChange={(e) => set(e.target.value)}
+      />
+      {p.children}
+      {p.reviewer === p.draft.authorId ? (
+        <p role="alert">Another reviewer must decide this draft.</p>
+      ) : (
+        <>
+          {stale && (
+            <div
+              role="alert"
+              className="space-y-2 rounded-xl border border-amber-300/60 bg-amber-50 p-3 text-amber-950 dark:bg-amber-950/50 dark:text-amber-100"
+            >
+              The conversation changed. Read the new messages before updating
+              this draft.
+              <label className="mt-2 flex items-center gap-2 font-medium">
+                <input
+                  type="checkbox"
+                  checked={reviewed === p.revision}
+                  onChange={(e) =>
+                    confirm(e.target.checked ? p.revision : undefined)
+                  }
+                />{' '}
+                I reviewed revision {p.revision}
+              </label>
+            </div>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              className="bg-indigo-600 text-white hover:bg-indigo-700"
+              disabled={
+                disabled || !body.trim() || (stale && reviewed !== p.revision)
+              }
+              onClick={() => void decide(stale ? 'repropose' : 'approve')}
+            >
+              {stale ? 'Propose updated draft' : 'Approve and send'}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={disabled}
+              onClick={() => void decide('reject')}
+            >
+              Reject
+            </Button>
+            {p.regenerate && (
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={disabled}
+                onClick={p.regenerate}
+              >
+                Regenerate
+              </Button>
+            )}
+          </div>
+        </>
+      )}
+      {status === 'unavailable' && p.onRefresh && (
+        <Button size="sm" variant="outline" onClick={() => void check()}>
+          Check decision
+        </Button>
+      )}
+      <p role="status" className="text-xs text-foreground/70">
+        {decisionStatus()}
+      </p>
+    </SuggestedReply>
+  );
+}
+export function HumanHandoff({
+  paused,
+  onHandoff,
+  onResume,
+  children,
+}: {
+  paused: boolean;
+  onHandoff?: () => void;
+  onResume?: () => void;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-xs">
+      {paused && <strong role="status">Automation paused</strong>}
+      {children}
+      {paused
+        ? onResume && (
+            <Button variant="outline" size="sm" onClick={onResume}>
+              Resume automation
+            </Button>
+          )
+        : onHandoff && (
+            <Button
+              variant="ghost"
+              size="sm"
+              title="Pause automation and reply as a person"
+              onClick={onHandoff}
+            >
+              <UserRound />
+              Take over
+            </Button>
+          )}
+    </div>
+  );
+}

@@ -55,3 +55,7 @@ The `properties` item owns `packages/properties` and exports the client entry an
 ## Editor
 
 Use `pnpm registry:build editor` for the isolated item. It contains a private manifest, README and approved flat sources. Keep all Lexical packages pinned together. The CLI checks the public UI exports, the web workspace dependency and source scanning. Void also needs the nested optimizer entries. Check independent installs without Entity Picker or Properties, then check combined installations. Rehearse local edits and unavailable history with `node tools/editor-upgrade.mjs` after preparing the staged CLI. Preserve deleted files and require review before merging. See [Editor evidence](editor-report.md).
+
+## Inbox
+
+The Next Supabase v4 Inbox item targets `packages/inbox`. Install Editor with it. The registry declares Editor and the manifest references the editable workspace package. The optional supporting UI packages in full explorer stories stay outside this item. Compare `pnpm registry:build inbox` output with the full registry and check each required public UI export. See the [integration report](inbox-report.md) for release limitations.
