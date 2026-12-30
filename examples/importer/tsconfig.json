@@ -1,0 +1,66 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "paths": {
+      "@makerkit/imports": [
+        "../../../stack/libraries/imports/packages/imports/dist/index.d.mts"
+      ],
+      "@makerkit/imports/postgres": [
+        "../../../stack/libraries/imports/packages/imports/dist/postgres.d.mts"
+      ],
+      "@makerkit/imports/migration": [
+        "../../../stack/libraries/imports/packages/imports/dist/migration.d.mts"
+      ],
+      "@makerkit/imports/testing": [
+        "../../../stack/libraries/imports/packages/imports/dist/testing.d.mts"
+      ],
+      "@makerkit/files": [
+        "../../../stack/libraries/files/packages/files/dist/index.d.mts"
+      ],
+      "@makerkit/files/postgres": [
+        "../../../stack/libraries/files/packages/files/dist/postgres.d.mts"
+      ],
+      "@makerkit/files/browser": [
+        "../../../stack/libraries/files/packages/files/dist/browser.d.mts"
+      ],
+      "@makerkit/files/testing": [
+        "../../../stack/libraries/files/packages/files/dist/testing.d.mts"
+      ],
+      "@makerkit/notifications": [
+        "../../../stack/libraries/notifications/dist/index.d.mts"
+      ],
+      "@makerkit/notifications/postgres": [
+        "../../../stack/libraries/notifications/dist/postgres.d.mts"
+      ],
+      "@makerkit/data-exports": [
+        "../../../stack/libraries/data-exports/dist/index.d.mts"
+      ],
+      "@makerkit/data-exports/postgres": [
+        "../../../stack/libraries/data-exports/dist/postgres.d.mts"
+      ],
+      "@makerkit/data-exports/testing": [
+        "../../../stack/libraries/data-exports/dist/testing.d.mts"
+      ],
+      "@makerkit/limits": [
+        "../../../stack/libraries/limits/packages/limits/dist/index.d.mts"
+      ],
+      "@makerkit/limits/postgres": [
+        "../../../stack/libraries/limits/packages/limits/dist/postgres.d.mts"
+      ],
+      "@makerkit/stack-kit": [
+        "../../../stack/libraries/stack-kit/dist/index.d.mts"
+      ],
+      "@makerkit/stack-kit/sql": [
+        "../../../stack/libraries/stack-kit/dist/sql.d.mts"
+      ],
+      "@kit/importer/model": ["../../components/importer/src/model.ts"]
+    },
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "module": "esnext",
+    "moduleResolution": "bundler"
+  },
+  "include": ["*.mts"]
+}

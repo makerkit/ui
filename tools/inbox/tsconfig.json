@@ -1,0 +1,55 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "lib": ["esnext", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "paths": {
+      "@standard-schema/spec": [
+        "../../node_modules/@standard-schema/spec/dist/index.d.ts"
+      ],
+      "@makerkit/stack-kit/testing/clock": [
+        "../../../stack/libraries/stack-kit/src/testing/clock.ts"
+      ],
+      "@electric-sql/pglite": [
+        "../../node_modules/@electric-sql/pglite/dist/index.d.ts"
+      ],
+      "@noble/hashes/*.js": ["../../node_modules/@noble/hashes/*.d.ts"],
+      "@makerkit/limits": [
+        "../../../stack/libraries/limits/packages/limits/src/index.ts"
+      ],
+      "@makerkit/limits/postgres": [
+        "../../../stack/libraries/limits/packages/limits/src/postgres.ts"
+      ],
+      "@makerkit/files": [
+        "../../../stack/libraries/files/packages/files/src/index.ts"
+      ],
+      "@makerkit/files/browser": [
+        "../../../stack/libraries/files/packages/files/src/browser.ts"
+      ],
+      "@makerkit/files/testing": [
+        "../../../stack/libraries/files/packages/files/src/testing.ts"
+      ],
+      "@makerkit/files/postgres": [
+        "../../../stack/libraries/files/packages/files/src/postgres.ts"
+      ],
+      "@makerkit/forms": [
+        "../../../stack/libraries/forms/packages/forms/src/index.ts"
+      ],
+      "@makerkit/forms-core": [
+        "../../../stack/libraries/forms/packages/core/src/index.ts"
+      ],
+      "@makerkit/forms-postgres": [
+        "../../../stack/libraries/forms/packages/postgres/src/index.ts"
+      ],
+      "@makerkit/stack-kit/sql": [
+        "../../../stack/libraries/stack-kit/src/sql/index.ts"
+      ],
+      "@makerkit/*/testing": ["../../../stack/libraries/*/src/testing.ts"],
+      "@makerkit/*/postgres": ["../../../stack/libraries/*/src/postgres.ts"],
+      "@makerkit/*": ["../../../stack/libraries/*/src/index.ts"]
+    }
+  },
+  "include": ["*.ts"]
+}

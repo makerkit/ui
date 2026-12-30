@@ -1,0 +1,44 @@
+{
+  "name": "@kit/editor",
+  "version": "1.0.0-alpha.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model": "./src/model.ts",
+    "./render": "./src/render.ts",
+    "./html": "./src/html.ts",
+    "./markdown": "./src/markdown.ts",
+    "./extensions": "./src/extensions.ts",
+    "./attachments": "./src/attachments.ts",
+    "./source": "./src/source.ts"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "1.7.4",
+    "@kit/ui": "workspace:*",
+    "@lexical/code-core": "0.54.0",
+    "@lexical/extension": "0.54.0",
+    "@lexical/history": "0.54.0",
+    "@lexical/link": "0.54.0",
+    "@lexical/list": "0.54.0",
+    "@lexical/markdown": "0.54.0",
+    "@lexical/react": "0.54.0",
+    "@lexical/rich-text": "0.54.0",
+    "@lexical/selection": "0.54.0",
+    "@lexical/utils": "0.54.0",
+    "htmlparser2": "12.0.0",
+    "lexical": "0.54.0",
+    "lucide-react": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  }
+}

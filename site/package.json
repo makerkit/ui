@@ -1,0 +1,38 @@
+{
+  "name": "@makerkit/ui-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "dev:stop": "astro dev stop",
+    "build": "astro build",
+    "check": "astro check",
+    "test": "playwright test",
+    "start": "node dist/server/entry.mjs",
+    "build:vercel": "VERCEL=1 astro build",
+    "test:vercel": "node tests/vercel.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "11.2.2",
+    "@astrojs/react": "7.1.11",
+    "@astrojs/vercel": "12.0.3",
+    "@kit/ui": "workspace:*",
+    "astro": "7.5.3",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "recharts": "catalog:"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@tailwindcss/vite": "^4.2.0",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "prettier": "catalog:",
+    "prettier-plugin-astro": "catalog:",
+    "shadcn": "4.24.1",
+    "tailwindcss": "^4.2.0",
+    "tw-animate-css": "1.5.0",
+    "typescript": "^6.0.3"
+  }
+}

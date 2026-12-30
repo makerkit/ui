@@ -1,0 +1,41 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "paths": {
+      "@makerkit/forms": [
+        "../../../stack/libraries/forms/packages/forms/dist/index.d.mts"
+      ],
+      "@makerkit/forms-postgres": [
+        "../../../stack/libraries/forms/packages/postgres/dist/index.d.mts"
+      ],
+      "@makerkit/notifications": [
+        "../../../stack/libraries/notifications/dist/index.d.mts"
+      ],
+      "@makerkit/notifications/postgres": [
+        "../../../stack/libraries/notifications/dist/postgres.d.mts"
+      ],
+      "@makerkit/notifications/testing": [
+        "../../../stack/libraries/notifications/dist/testing.d.mts"
+      ],
+      "@makerkit/stack-kit": [
+        "../../../stack/libraries/stack-kit/dist/index.d.mts"
+      ],
+      "@makerkit/stack-kit/sql": [
+        "../../../stack/libraries/stack-kit/dist/sql.d.mts"
+      ],
+      "@makerkit/stack-kit/testing": [
+        "../../../stack/libraries/stack-kit/dist/testing.d.mts"
+      ],
+      "@kit/notification-center/model": [
+        "../../components/notification-center/src/model.ts"
+      ]
+    },
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "module": "esnext",
+    "moduleResolution": "bundler"
+  },
+  "include": ["*.mts", "*.ts"]
+}

@@ -1,0 +1,240 @@
+---
+import '../styles.css';
+import { version } from '../../../package.json';
+import { Moon, Sun, Search, ArrowUpRight, X } from 'lucide-react';
+import { catalog, examples } from '../catalog';
+interface Props {
+  title: string;
+  description: string;
+  embed?: boolean;
+  explorer?: boolean;
+}
+
+const { title, description, embed, explorer } = Astro.props;
+
+const releaseLabel = version.includes('-alpha.')
+  ? 'v' + version.split('.')[0] + ' Alpha'
+  : 'v' + version;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" class="style-nova" data-embed={embed ? 'true' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light only" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · MakerKit UI</title>
+    <meta name="description" content={description} />
+    {embed ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={canonical} />
+    )}
+    <link rel="icon" href="/mark.svg" />
+    <script is:inline>
+      let theme = new URLSearchParams(location.search).get('theme');
+
+      if (document.documentElement.hasAttribute('data-embed')) {
+        theme = theme === 'dark' ? 'dark' : 'light';
+      } else
+        try {
+          theme ||= localStorage.getItem('ui-theme');
+        } catch {}
+
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+    </script>
+    <script
+      is:inline
+      defer
+      src="https://umami-production-f047.up.railway.app/script.js"
+      data-website-id="856bca71-7844-4d71-ae0e-4b577ee7ef31"
+    ></script>
+  </head>
+  <body>
+    {!embed && (
+      <>
+        <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-md focus:bg-background focus:p-3">Skip to content</a>
+        <header class="border-b">
+          <nav
+            class:list={[
+              'mx-auto flex h-16 items-center gap-1.5 px-3 min-[480px]:gap-3 min-[480px]:px-4 text-sm font-medium lg:gap-6',
+              explorer ? 'sm:px-5' : Astro.url.pathname === '/' ? 'max-w-[1320px] sm:px-8 lg:px-12' : 'max-w-[1440px] sm:px-8',
+            ]}
+            aria-label="Main"
+          >
+            <a
+              href="/"
+              class="mr-1 flex shrink-0 items-center gap-1 text-base min-[480px]:gap-2 min-[480px]:text-[19px] font-semibold tracking-tight"
+            >
+              <img src="/mark.svg" alt="" width="28" height="28" />
+              <span class="max-[390px]:sr-only">MakerKit<span class="hidden font-normal text-muted-foreground min-[420px]:inline"> UI</span></span>
+            </a>
+            <a
+              href="/changelog"
+              aria-label={'Changelog for MakerKit UI v' + version}
+              aria-current={Astro.url.pathname.startsWith('/changelog') ? 'page' : undefined}
+              class="shrink-0 rounded-full border border-amber-500/20 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium tracking-normal text-amber-800 hover:bg-amber-500/20 dark:text-amber-300"
+            >
+              {releaseLabel}
+            </a>
+            <a class="hidden text-muted-foreground hover:text-foreground sm:block" href="/#components">
+              Components
+            </a>
+            <a
+              class="flex h-full items-center border-b-2 border-transparent pt-0.5 text-muted-foreground hover:text-foreground aria-[current]:border-foreground aria-[current]:text-foreground"
+              aria-current={explorer ? 'location' : undefined}
+              href="/examples"
+            >
+              Explorer
+            </a>
+            <a
+              href="/docs"
+              aria-current={Astro.url.pathname.startsWith('/docs') ? 'location' : undefined}
+              class="flex h-full items-center border-b-2 border-transparent pt-0.5 text-muted-foreground hover:text-foreground aria-[current]:border-foreground aria-[current]:text-foreground"
+            >Docs</a>
+            <button
+              id="find"
+              aria-label="Search"
+              class="ml-auto flex h-9 items-center gap-2 rounded-lg px-2 text-muted-foreground sm:border sm:bg-muted/30 sm:text-[13px] hover:bg-muted"
+            >
+              <Search size={16} />
+              <span class="sr-only sm:not-sr-only">Search</span>
+              <kbd class="hidden rounded border bg-background px-1.5 py-0.5 text-[11px] lg:ml-12 lg:block">⌘ K</kbd>
+            </button>
+            <button id="theme" class="rounded-full p-2 hover:bg-muted" aria-label="Switch color theme">
+              <Moon size={18} className="dark:hidden" />
+              <Sun size={18} className="hidden dark:block" />
+            </button>
+            <a
+              class="hidden items-center gap-1 rounded-lg border px-3 py-2 text-[13px] hover:bg-muted md:flex"
+              href="https://makerkit.dev"
+            >
+              Starter kits <ArrowUpRight size={15} />
+            </a>
+          </nav>
+        </header>
+        <dialog
+          id="search"
+          class="fixed m-auto w-[min(92vw,36rem)] rounded-xl border bg-background p-4 text-foreground shadow-xl backdrop:bg-black/50"
+          aria-label="Find a component or example"
+        >
+          <div class="flex items-center gap-3 border-b pb-3">
+            <Search size={18} />
+            <input
+              type="search"
+              id="query"
+              class="min-w-0 flex-1 rounded px-2 py-1"
+              placeholder="Search components and examples…" autocomplete="off" name="query"
+              aria-label="Search components and examples"
+            />
+            <form method="dialog">
+              <button class="p-1" aria-label="Close search">
+                <X size={18} />
+              </button>
+            </form>
+          </div>
+          <div class="mt-3 max-h-[55dvh] overflow-y-auto text-sm" id="matches">
+            {catalog.map((c) => (
+              <a href={'/components/' + c.id}>
+                {c.title} <small>Component</small>
+              </a>
+            ))}
+            {examples.map(({ family, example }) => (
+              <a href={'/examples/' + example.slug}>
+                {example.name} <small>{family.title}</small>
+              </a>
+            ))}
+            <a href="/changelog">Changelog <small>Release notes · v{version}</small></a>
+            <a href="/docs">Getting started · Installation <small>Usage docs</small></a>
+            {catalog.map((c) => (
+              <a href={'/docs/' + c.id}>{c.title} <small>Usage docs</small></a>
+            ))}
+            <p hidden>No matches. Try “calendar” or “sales”.</p>
+          </div>
+        </dialog>
+      </>
+    )}
+    <slot />
+    {!embed && !explorer && (
+      <footer class="mx-auto flex max-w-[1320px] flex-wrap gap-6 border-t px-5 py-8 text-sm text-muted-foreground sm:px-8 lg:px-12">
+        <a href="/">MakerKit UI</a>
+        <a href="https://makerkit.dev/stack">Stack</a>
+        <a href="https://makerkit.dev/ui">Kits + Stack + UI</a>
+        <a href="/docs">UI docs</a>
+        <a href="/changelog">Changelog</a>
+        <a href="/license">MIT license</a>
+        <a href="https://makerkit.dev/docs">Kit docs</a>
+        <a href="https://makerkit.dev" class="ml-auto">
+          makerkit.dev ↗
+        </a>
+      </footer>
+    )}
+    <script>
+      document.querySelector('#theme')?.addEventListener('click', () => {
+        const dark = document.documentElement.classList.toggle('dark');
+
+        try {
+          localStorage.setItem('ui-theme', dark ? 'dark' : 'light');
+        } catch {}
+      });
+
+      const dialog = document.querySelector<HTMLDialogElement>('#search');
+
+      if (dialog) {
+        const input = dialog.querySelector('input')!;
+        const links = Array.from(dialog.querySelectorAll('a'));
+
+        const show = () => {
+          dialog.showModal();
+          input.focus();
+          input.select();
+        };
+
+        document.querySelector('#find')?.addEventListener('click', show);
+
+        document.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            show();
+          }
+        });
+
+        input.oninput = () => {
+          for (const a of links)
+            a.hidden = !a.textContent
+              ?.toLowerCase()
+              .includes(input.value.toLowerCase().trim());
+
+          dialog.querySelector('p')!.hidden = links.some((a) => !a.hidden);
+        };
+
+        input.onkeydown = (e) => {
+          if (e.key === 'Enter') links.find((a) => !a.hidden)?.click();
+
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            links.find((a) => !a.hidden)?.focus();
+          }
+        };
+      }
+    </script>
+  </body>
+</html>
+<style>
+  #matches a:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.7rem;
+    border-radius: 0.45rem;
+  }
+  #matches small {
+    color: var(--muted-foreground);
+  }
+  #matches a:is(:hover, :focus) {
+    background: var(--muted);
+  }
+</style>

@@ -1,0 +1,54 @@
+import type { ReactNode } from "react";
+import type { CommentParts } from "@kit/timeline";
+import {
+  Message,
+  MessageGroup,
+  MessageAvatar,
+  MessageHeader,
+  MessageContent,
+  MessageFooter,
+} from "@kit/ui/message";
+import { BubbleGroup, Bubble, BubbleContent } from "@kit/ui/bubble";
+import { Marker, MarkerContent, MarkerIcon } from "@kit/ui/marker";
+import { Attachment, AttachmentContent, AttachmentTitle } from "@kit/ui/attachment";
+import { CalendarDays } from "lucide-react";
+
+export function heading(label: ReactNode) {
+  return (
+    <Marker className="w-auto text-xs">
+      <MarkerIcon>
+        <CalendarDays className="size-3.5" />
+      </MarkerIcon>
+      <MarkerContent className="whitespace-nowrap">{label}</MarkerContent>
+    </Marker>
+  );
+}
+export function message({ avatar, header, body, footer }: CommentParts) {
+  return (
+    <MessageGroup>
+      <Message>
+        <MessageAvatar className="self-start group-has-data-[slot=message-footer]/message:translate-y-0">
+          {avatar}
+        </MessageAvatar>
+        <MessageContent className="gap-1">
+          <MessageHeader className="px-0">{header}</MessageHeader>
+          <BubbleGroup>
+            <Bubble variant="secondary" className="max-w-full">
+              <BubbleContent>{body}</BubbleContent>
+            </Bubble>
+          </BubbleGroup>
+          {footer && <MessageFooter className="px-0">{footer}</MessageFooter>}
+        </MessageContent>
+      </Message>
+    </MessageGroup>
+  );
+}
+export function FileLink({ children }: { children: ReactNode }) {
+  return (
+    <Attachment size="sm" className="min-w-0">
+      <AttachmentContent>
+        <AttachmentTitle>{children}</AttachmentTitle>
+      </AttachmentContent>
+    </Attachment>
+  );
+}

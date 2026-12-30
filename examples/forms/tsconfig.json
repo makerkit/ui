@@ -1,0 +1,91 @@
+{
+  "extends": "../workflow-builder/tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@makerkit/forms-core": [
+        "../../../stack/libraries/forms/packages/core/dist/index.d.mts"
+      ],
+      "@makerkit/forms": [
+        "../../../stack/libraries/forms/packages/forms/dist/index.d.mts"
+      ],
+      "@makerkit/forms/http": [
+        "../../../stack/libraries/forms/packages/forms/dist/http.d.mts"
+      ],
+      "@makerkit/forms/errors": [
+        "../../../stack/libraries/forms/packages/forms/dist/errors.d.mts"
+      ],
+      "@makerkit/forms-client": [
+        "../../../stack/libraries/forms/packages/client/dist/index.d.mts"
+      ],
+      "@makerkit/forms-client/authoring": [
+        "../../../stack/libraries/forms/packages/client/dist/authoring.d.mts"
+      ],
+      "@makerkit/forms-testing": [
+        "../../../stack/libraries/forms/packages/testing/dist/index.d.mts"
+      ],
+      "@makerkit/public-intake": [
+        "../../../stack/libraries/public-intake/dist/index.d.mts"
+      ],
+      "@makerkit/public-intake/testing": [
+        "../../../stack/libraries/public-intake/dist/testing.d.mts"
+      ],
+      "@makerkit/booking": [
+        "../../../stack/libraries/booking/packages/booking/dist/index.d.mts"
+      ],
+      "@makerkit/booking/memory": [
+        "../../../stack/libraries/booking/packages/booking/dist/memory.d.mts"
+      ],
+      "@makerkit/booking/adapter": [
+        "../../../stack/libraries/booking/packages/booking/dist/adapter.d.mts"
+      ],
+      "@kit/forms/model": ["../../components/forms/src/model.ts"],
+      "@kit/form-studio/model": ["../../components/form-studio/src/model.ts"],
+      "@kit/calendar/booking": [
+        "../../dist/components/calendar/src/booking.d.ts"
+      ],
+      "@kit/calendar/scheduling": [
+        "../../dist/components/calendar/src/scheduling.d.ts"
+      ],
+      "@makerkit/booking-core": [
+        "../../../stack/libraries/booking/packages/core/dist/index.d.mts"
+      ],
+      "@makerkit/booking-postgres": [
+        "../../../stack/libraries/booking/packages/postgres/dist/index.d.mts"
+      ],
+      "@makerkit/booking-postgres/testing": [
+        "../../../stack/libraries/booking/packages/postgres/dist/testing.d.mts"
+      ],
+      "@makerkit/stack-kit": [
+        "../../../stack/libraries/stack-kit/dist/index.d.mts"
+      ],
+      "@makerkit/stack-kit/testing": [
+        "../../../stack/libraries/stack-kit/dist/testing.d.mts"
+      ],
+      "@makerkit/messaging": [
+        "../../../stack/libraries/messaging/dist/index.d.mts"
+      ],
+      "@makerkit/messaging/testing": [
+        "../../../stack/libraries/messaging/dist/testing.d.mts"
+      ],
+      "@makerkit/notifications": [
+        "../../../stack/libraries/notifications/dist/index.d.mts"
+      ],
+      "@makerkit/notifications/testing": [
+        "../../../stack/libraries/notifications/dist/testing.d.mts"
+      ],
+      "@makerkit/entitlements": [
+        "../../../stack/libraries/entitlements/dist/index.d.mts"
+      ],
+      "@makerkit/entitlements/testing": [
+        "../../../stack/libraries/entitlements/dist/testing.d.mts"
+      ],
+      "@makerkit/limits": [
+        "../../../stack/libraries/limits/packages/limits/dist/index.d.mts"
+      ],
+      "@makerkit/limits/testing": [
+        "../../../stack/libraries/limits/packages/limits/dist/testing.d.mts"
+      ]
+    }
+  },
+  "include": ["*.mts"]
+}

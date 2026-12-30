@@ -1,0 +1,306 @@
+---
+import { Code } from 'astro:components';
+import { icons } from '../component-icons';
+import {
+  Box,
+  CodeXml,
+  Terminal,
+  ArrowUpRight,
+  RotateCcw,
+  Maximize2,
+  ChevronRight,
+  ChevronLeft,
+  PanelLeft,
+} from 'lucide-react';
+import { shadcnCommand } from '../install';
+import { capabilities, integrations } from '../features';
+import { stackGuides } from '../stack-guides';
+import Shell from './Shell.astro';
+import Directory from './Directory.astro';
+import Canvas from './Canvas';
+import PreviewSpinner from './PreviewSpinner';
+import { ExamplePrompt } from '../../../previews/explorer/prompt';
+import { catalog, plugins, type Example, type Family } from '../catalog';
+import { kitImports, pluginIds } from '../../../previews/explorer/install';
+interface Props {
+  family: Family;
+  example: Example;
+  overview?: boolean;
+  directory?: boolean;
+}
+
+const { family, example, overview, directory } = Astro.props;
+const { name, slug, prompt, source, index } = example;
+const current = family.items.findIndex((item) => item.slug === slug);
+
+const previous =
+  family.items[(current + family.items.length - 1) % family.items.length]!;
+
+const next = family.items[(current + 1) % family.items.length]!;
+const guide = stackGuides[family.id];
+
+const ids = pluginIds(prompt, plugins);
+const shadcn = shadcnCommand(ids);
+const command = 'npx @makerkit/cli plugins add ' + ids.join(' ');
+const integration = integrations[slug];
+
+const instructions: Record<string, string> = {
+  'shared-inbox':
+    'Open Maya’s conversation. Add an internal note, send a reply and choose Customer view to see what Maya sees. Try replying as Maya. All messages stay in this demo.',
+  'studio-booking':
+    'Open Demo controls and turn on Competing reservation. Request 9 AM to see another crew take the camera. Choose 10 AM with your details intact.',
+  'contact-import':
+    'Choose Use sample data. Ignore Legacy note, map Demo booked to Demo, then review the proposed changes to Ada’s record.',
+  'lead-routing':
+    'Select Qualify lead. Raise the threshold from $5,000 to $9,000 to send the $7,500 enquiry to review.',
+  'sales-pipeline':
+    'Switch between Table, Board and Calendar. Open a deal to schedule a follow-up.',
+};
+---
+
+<Shell
+  explorer
+  title={
+    directory
+      ? 'Component explorer'
+      : overview
+        ? family.title
+        : name + ' · ' + family.title
+  }
+  description={instructions[slug] ?? family.description}
+>
+  <main id="main" class="flex h-[calc(100dvh-4rem-1px)] flex-col overflow-hidden md:flex-row">
+    <Directory {slug} />
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div class="flex min-h-14 shrink-0 items-center gap-1 border-b px-2 text-sm sm:gap-2 sm:px-4">
+        <button
+          id="toggle-directory"
+          aria-controls="directory"
+          aria-expanded="true"
+          aria-label="Hide variants"
+          title="Hide variants"
+          class="flex shrink-0 items-center gap-1.5 rounded-md p-2 hover:bg-muted"
+        >
+          <PanelLeft size={17} />
+          <span class="md:hidden">Variants</span>
+        </button>
+        <a
+          href={'/components/' + family.id}
+          class="hidden shrink-0 text-muted-foreground hover:underline lg:block"
+        >
+          {family.title}
+        </a>
+        <ChevronRight
+          size={14}
+          className="hidden shrink-0 text-muted-foreground lg:block"
+        />
+        <div class="relative flex min-w-0 items-center gap-1 rounded-md px-1.5 py-1 hover:bg-muted focus-within:ring-2 focus-within:ring-ring">
+          <h1 class="truncate font-semibold">
+            {name}
+          </h1>
+          <ChevronRight
+            size={14}
+            className="shrink-0 rotate-90 text-muted-foreground"
+          />
+          <select
+            id="picker"
+            aria-label="Choose example"
+            class="absolute inset-0 w-full cursor-pointer opacity-0"
+          >
+            {family.items.map((s) => (
+              <option value={'/examples/' + s.slug} selected={s.slug === slug}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        {family.items.length > 1 && (
+          <div class="hidden items-center text-muted-foreground xl:flex">
+            <a
+              href={'/examples/' + previous.slug}
+              class="rounded-md p-1.5 hover:bg-muted"
+              title={previous.name}
+              aria-label="Previous variant"
+            >
+              <ChevronLeft size={15} />
+            </a>
+            <span class="text-xs tabular-nums">
+              {current + 1} / {family.items.length}
+            </span>
+            <a
+              href={'/examples/' + next.slug}
+              class="rounded-md p-1.5 hover:bg-muted"
+              title={next.name}
+              aria-label="Next variant"
+            >
+              <ChevronRight size={15} />
+            </a>
+          </div>
+        )}
+        <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          <a
+            href="#integration"
+            class="inline-flex items-center rounded-md bg-foreground px-2.5 py-1.5 text-xs font-medium text-background hover:opacity-85"
+          >
+            <CodeXml size={14} className="mr-1.5 hidden sm:block" />Code<span class="hidden sm:inline">&nbsp;&amp; setup</span>
+          </a>
+          <a href={'/docs/' + family.id} class="hidden rounded-md px-2 py-1.5 text-xs font-medium hover:bg-muted md:inline-flex">
+            Usage
+          </a>
+          <ExamplePrompt
+            client:only="react"
+            name={family.title + ' / ' + name}
+            instructions={integration ? prompt + ' ' + integration.test : prompt}
+            plugins={plugins}
+          />
+          <button
+            class="rounded-md p-2 hover:bg-muted"
+            title="Remount example"
+            aria-label="Remount example"
+            id="restart"
+          >
+            <RotateCcw size={16} />
+          </button>
+          <a
+            class="hidden rounded-md p-2 hover:bg-muted sm:block"
+            href={'/embed/' + slug}
+            aria-label="Open standalone example"
+            title="Open standalone example"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Maximize2 size={16} />
+          </a>
+        </div>
+      </div>
+      <!-- Keep absolutely positioned preview content inside this scroll area. -->
+      <div class="relative min-h-0 flex-1 overflow-y-auto p-2 sm:p-5">
+        <div id="preview" class="mx-auto max-w-[1680px]">
+          {instructions[slug] && (
+            <p class="mb-3 px-1 text-sm text-pretty text-muted-foreground">
+              {instructions[slug]}
+            </p>
+          )}
+          <div class="min-h-72 overflow-auto rounded-2xl border bg-background shadow-xs">
+            <Canvas client:only="react" {slug} {source} {index}>
+              <PreviewSpinner slot="fallback" />
+            </Canvas>
+          </div>
+          <section id="integration" class="mx-auto mt-10 max-w-3xl scroll-mt-6 px-2 pb-10 sm:px-6">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <h2 class="text-2xl font-semibold tracking-tight">Install {family.title}</h2>
+              <a href={'/docs/' + family.id} class="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
+                Usage guide <ArrowUpRight size={15} />
+              </a>
+            </div>
+            <div role="group" aria-label="Installation method" class="mb-4 flex gap-5 border-b text-sm font-medium">
+              {['shadcn Base UI', 'MakerKit starter kit'].map((method, index) => (
+                <button
+                  aria-pressed={index === 0 ? 'true' : 'false'}
+                  aria-controls={'install-' + index}
+                  class="-mb-px border-b-2 border-transparent pb-3 text-muted-foreground hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground"
+                >{method}</button>
+              ))}
+            </div>
+            {[shadcn, command].map((value, index) => (
+              <div id={'install-' + index} hidden={index !== 0} class="space-y-3 text-sm leading-relaxed text-muted-foreground">
+                {index === 0 ? (
+                  <p><a class="text-foreground underline underline-offset-4" href="/docs#with-shadcn">Add the registry once</a>, then run this in the folder containing <code>components.json</code>.</p>
+                ) : (
+                  <p>{family.id === 'inbox' && 'Inbox requires Editor. '}Run this from the kit root with a clean working tree. Omit plugins already installed.</p>
+                )}
+                <div class="flex items-start gap-3 rounded-xl border bg-muted/40 p-4 text-foreground">
+                  <Terminal size={16} className="mt-1 hidden shrink-0 text-muted-foreground sm:block" />
+                  <pre class="min-w-0 flex-1 text-[13px] leading-6 whitespace-pre-wrap break-words"><code id={"command-" + index}>{value}</code></pre>
+                  <button data-copy={"command-" + index} class="rounded-md px-2 py-1 text-xs font-medium hover:bg-muted" aria-label="Copy command">Copy</button>
+                </div>
+                {index === 0 ? (
+                  <p>In the example, replace <code>@kit/</code> with <code>@/components/</code>.</p>
+                ) : (
+                  <p>Edit the source in <code>{'packages/ui/src/plugins/' + family.id}</code>. Connect your records, permissions and save logic.</p>
+                )}
+              </div>
+            ))}
+            {family.snippet && [family.snippet, kitImports(family.snippet, plugins)].map((code, index) => (
+              <div id={'snippet-' + index} hidden={index !== 0} class="mt-7 overflow-hidden rounded-xl bg-[#16181d] text-zinc-100">
+                <div class="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5">
+                  <h3 class="flex items-center gap-2 font-mono text-xs"><CodeXml size={15} className="text-indigo-300" />{index ? '@kit/ui/plugins/' + family.id : family.packageName}</h3>
+                  <button data-copy={'code-' + index} class="rounded-md px-2 py-1 text-xs font-medium text-zinc-300 hover:bg-white/10">Copy code</button>
+                </div>
+                <div id={'code-' + index} class="[&_pre]:max-h-[32rem] [&_pre]:overflow-auto [&_pre]:bg-transparent! [&_pre]:p-5 [&_pre]:text-[13px] [&_pre]:leading-6">
+                  <Code code={code} lang="tsx" theme="github-dark" />
+                </div>
+              </div>
+            ))}
+            <div class="mt-10">
+              <h2 class="text-lg font-semibold tracking-tight">{ids.length > 1 ? 'Components in this example' : 'Component guide'}</h2>
+              {integration && <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{integration.server}</p>}
+              <dl class="mt-3 divide-y text-sm">
+                {ids.map((id) => {
+                  const component = catalog.find((item) => item.id === id)!;
+                  const Icon = icons[id] ?? Box;
+                  return (
+                    <div class="grid items-baseline gap-1 py-3 sm:grid-cols-[13rem_1fr] sm:gap-4">
+                      <dt>
+                        <a class="inline-flex items-center gap-2 font-medium hover:underline" href={'/docs/' + id}>
+                          <Icon size={15} className="text-muted-foreground" />{component.title}
+                        </a>
+                      </dt>
+                      <dd class="text-muted-foreground">{integration?.roles[id] ?? capabilities[id] ?? component.description}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </div>
+            <div class="mt-6 flex flex-wrap items-center gap-4 border-t pt-5 text-sm font-medium">
+              <a href={'/docs/' + family.id + '#without-makerkit'} class="hover:underline">Manual installation</a>
+              {guide && (
+                <a class="inline-flex items-center gap-1 hover:underline" href={'https://makerkit.dev/docs/stack/' + guide[1]}>
+                  Explore Stack {guide[0]} <ArrowUpRight size={15} />
+                </a>
+              )}
+              <a href="#preview" class="ml-auto text-muted-foreground hover:text-foreground">Back to preview ↑</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    const select = document.querySelector<HTMLSelectElement>('#picker')!;
+    select.onchange = () => location.assign(select.value);
+    const methods = document.querySelectorAll<HTMLButtonElement>('#integration button[aria-controls]');
+
+    for (const method of methods) {
+      method.onclick = () => {
+        for (const item of methods) {
+          item.setAttribute('aria-pressed', String(item === method));
+          const panel = item.getAttribute('aria-controls')!;
+          document.getElementById(panel)!.hidden = item !== method;
+          const snippet = document.getElementById(panel.replace('install-', 'snippet-'));
+          if (snippet) snippet.hidden = item !== method;
+        }
+      };
+    }
+
+    for (const button of document.querySelectorAll<HTMLButtonElement>('#integration [data-copy]')) {
+      const label = button.textContent;
+      const code = document.getElementById(button.dataset.copy!)!;
+      let timer: number;
+
+      button.onclick = async () => {
+        window.clearTimeout(timer);
+
+        try {
+          await navigator.clipboard.writeText(code.textContent ?? '');
+          button.textContent = 'Copied';
+        } catch {
+          window.getSelection()?.selectAllChildren(code);
+          button.textContent = 'Select and copy';
+        }
+
+        timer = window.setTimeout(() => (button.textContent = label), 2000);
+      };
+    }
+  </script>
+</Shell>

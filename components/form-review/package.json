@@ -1,0 +1,34 @@
+{
+  "name": "@kit/form-review",
+  "version": "1.0.0-alpha.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./analytics": "./src/analytics.ts"
+  },
+  "dependencies": {
+    "@kit/data-table": "workspace:*",
+    "@kit/filters": "workspace:*",
+    "@kit/forms": "workspace:*",
+    "@kit/metrics": "workspace:*",
+    "@kit/properties": "workspace:*",
+    "@kit/timeline": "workspace:*",
+    "@kit/ui": "workspace:*",
+    "@makerkit/forms": "1.0.1",
+    "@makerkit/forms-client": "1.0.1",
+    "@makerkit/forms-core": "1.0.1",
+    "lucide-react": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  }
+}

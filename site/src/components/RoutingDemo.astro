@@ -1,0 +1,336 @@
+---
+import {
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  GitFork,
+  Inbox,
+  UserRoundPlus,
+  Zap,
+} from 'lucide-react';
+
+const budget = 7500;
+const minimum = 5000;
+
+const currency = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0,
+});
+---
+
+<div class="demo">
+  <div
+    class="graph"
+    data-budget={budget}
+    data-route={budget >= minimum ? 'sales' : 'review'}
+  >
+    <svg viewBox="0 0 560 360" class="wires" aria-hidden="true" fill="none">
+      <path d="M280 69V140" class="live" />
+      {['sales', 'review'].map((destination, i) => (
+        <g class={destination}>
+          <path
+            d={`M280 193V214 Q280 232 ${i ? 298 : 262} 232 H${i ? 398 : 162} Q${i ? 418 : 142} 232 ${i ? 418 : 142} 252 V290`}
+          />
+        </g>
+      ))}
+    </svg>
+    <div class="node lead">
+      <span class="tile bg-orange-100 text-orange-600 dark:bg-orange-400/15 dark:text-orange-300">
+        <Zap aria-hidden="true" className="fill-current" />
+      </span>
+      New lead
+      <span class="ml-auto font-mono text-[0.9em] font-medium text-muted-foreground">
+        {currency.format(budget)}
+      </span>
+    </div>
+    <label class="node condition">
+      <span class="tile bg-indigo-100 text-indigo-600 dark:bg-indigo-400/20 dark:text-indigo-300">
+        <GitFork aria-hidden="true" className="rotate-180" />
+      </span>
+      Budget ≥
+      <span class="threshold">
+        <select aria-label="Minimum budget for sales">
+          {[3000, 5000, 7500, 9000, 12000].map((value) => (
+            <option value={value} selected={value === minimum}>
+              {currency.format(value)}
+            </option>
+          ))}
+        </select>
+        <ChevronDown aria-hidden="true" />
+      </span>
+    </label>
+    <span class="answer yes">Yes</span>
+    <span class="answer no">No</span>
+    <div class="node sales">
+      <span class="tile bg-emerald-100 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+        <UserRoundPlus aria-hidden="true" />
+      </span>
+      Assign to sales
+      <span class="check">
+        <Check aria-hidden="true" />
+      </span>
+    </div>
+    <div class="node review">
+      <span class="tile bg-sky-100 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">
+        <Inbox aria-hidden="true" />
+      </span>
+      Manual review
+      <span class="check">
+        <Check aria-hidden="true" />
+      </span>
+    </div>
+  </div>
+  <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+    <span role="status">Change the sales threshold</span>
+    <a
+      href="/examples/lead-routing"
+      class="inline-flex items-center gap-1 font-medium text-foreground hover:underline"
+    >
+      Open workflow <ArrowUpRight size={14} aria-hidden="true" />
+    </a>
+  </div>
+</div>
+<script>
+  const demo = document.querySelector<HTMLElement>('.demo')!;
+  const graph = demo.querySelector<HTMLElement>('.graph')!;
+  const threshold = demo.querySelector('select')!;
+
+  function route() {
+    const sales = Number(graph.dataset.budget) >= Number(threshold.value);
+    graph.dataset.route = sales ? 'sales' : 'review';
+
+    demo.querySelector('[role=status]')!.textContent = sales
+      ? 'Lead assigned to sales'
+      : 'Lead sent for review';
+  }
+
+  threshold.addEventListener('change', route);
+  if (!threshold.selectedOptions[0]?.defaultSelected) route();
+</script>
+<style>
+  .demo {
+    container-type: inline-size;
+    isolation: isolate;
+    position: relative;
+    width: 100%;
+    max-width: 40rem;
+    margin-inline: auto;
+    --accent: #5046e5;
+  }
+  :global(.dark) .demo {
+    --accent: #a49aff;
+  }
+  .demo::before,
+  .demo::after {
+    content: '';
+    position: absolute;
+    inset: -12% max(-5%, -1.15rem);
+    z-index: -1;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse, black 36%, transparent 73%);
+    background:
+      radial-gradient(ellipse at 45% 48%, #8882ff22, transparent 70%),
+      radial-gradient(ellipse at 80% 32%, #56caff1a, transparent 60%);
+  }
+  .demo::after {
+    background: radial-gradient(
+        color-mix(in srgb, var(--accent) 20%, transparent) 1px,
+        transparent 1.2px
+      )
+      50% 50% / 3cqw 3cqw;
+  }
+  .graph {
+    position: relative;
+    aspect-ratio: 560/360;
+    margin-bottom: 2cqw;
+  }
+  .wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    stroke: #aaaac0;
+    stroke-width: 1.75;
+  }
+  .wires g {
+    stroke-dasharray: 5 5;
+  }
+  .wires .live,
+  [data-route='sales'] .wires .sales,
+  [data-route='review'] .wires .review {
+    stroke: var(--accent);
+    stroke-dasharray: none;
+    stroke-width: 2.3;
+  }
+  .node,
+  .answer {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    left: 50%;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .node {
+    font-size: 2.72cqw;
+    font-weight: 500;
+    letter-spacing: -0.016em;
+    display: flex;
+    align-items: center;
+    gap: 1.9cqw;
+    border-radius: 2.25cqw;
+    padding: 0 2.2cqw;
+    height: 11.4cqw;
+    box-shadow:
+      0 0.35cqw 0.55cqw #1e1b4b09,
+      0 1.35cqw 3.5cqw -1cqw #1e1b4b21;
+  }
+  .node::before,
+  .node::after {
+    position: absolute;
+    content: '';
+    left: 50%;
+    transform: translate(-50%, -50%);
+    top: 0;
+    width: 1.65cqw;
+    height: 1.65cqw;
+    border: 0.34cqw solid var(--accent);
+    border-radius: 100%;
+    background: var(--card);
+  }
+  .node::after {
+    top: 100%;
+  }
+  .lead::before,
+  .sales::after,
+  .review::after {
+    display: none;
+  }
+  .lead {
+    top: 12.5%;
+    width: 43%;
+  }
+  .condition {
+    top: 46%;
+    width: 47%;
+    outline: 0.32cqw solid var(--accent);
+    box-shadow:
+      0 0 0 1.1cqw #655cff1a,
+      0 1cqw 3cqw #312e811c;
+  }
+  .tile,
+  .check {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 6.4cqw;
+    height: 6.4cqw;
+    border-radius: 1.4cqw;
+  }
+  .tile :global(svg) {
+    width: 3.55cqw;
+    height: 3.55cqw;
+  }
+  .threshold {
+    position: relative;
+    margin-left: auto;
+  }
+  select {
+    appearance: none;
+    padding: 1cqw 4.4cqw 1cqw 1.6cqw;
+    background: var(--muted);
+    font-weight: 550;
+    border: 1px solid var(--border);
+    border-radius: 1.1cqw;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.dark) select {
+    color-scheme: dark;
+  }
+  select:hover {
+    border-color: var(--accent);
+  }
+  .threshold :global(svg) {
+    pointer-events: none;
+    width: 2.6cqw;
+    position: absolute;
+    right: 1cqw;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .answer {
+    top: 64.45%;
+    font: 500 2.2cqw/1 var(--font-geist-mono);
+    padding: 0.72cqw 1.35cqw;
+    border-radius: 1cqw;
+    color: var(--muted-foreground);
+  }
+  @container (max-width: 460px) {
+    .node {
+      font-size: 3.2cqw;
+      padding: 0 1.7cqw;
+      gap: 1.4cqw;
+      height: 13.5cqw;
+    }
+    .lead {
+      width: 49%;
+    }
+    .condition {
+      width: 53%;
+    }
+    .answer {
+      font-size: 2.75cqw;
+    }
+    .graph .node.sales,
+    .graph .node.review {
+      width: 46%;
+    }
+    .threshold select {
+      padding-block: 1.7cqw;
+    }
+  }
+  .yes {
+    left: 35%;
+  }
+  .no {
+    left: 65%;
+  }
+  .node.sales,
+  .node.review {
+    top: 87%;
+    width: 40%;
+  }
+  .node.sales {
+    left: 25.36%;
+  }
+  .node.review {
+    left: 74.64%;
+  }
+  .check {
+    margin-left: auto;
+    visibility: hidden;
+    border-radius: 100%;
+    width: 3.6cqw;
+    height: 3.6cqw;
+    background: #059669;
+    color: white;
+  }
+  .check :global(svg) {
+    width: 2.4cqw;
+    height: 2.4cqw;
+    stroke-width: 3;
+  }
+  [data-route='sales'] .sales .check,
+  [data-route='review'] .review .check {
+    visibility: visible;
+  }
+  [data-route='sales'] .yes,
+  [data-route='review'] .no {
+    background: var(--accent);
+    color: var(--background);
+    border-color: transparent;
+  }
+  [data-route='sales'] .review::before,
+  [data-route='review'] .sales::before {
+    border-color: #aaaac0;
+  }
+</style>

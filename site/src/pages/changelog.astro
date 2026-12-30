@@ -1,0 +1,8 @@
+---
+import { Content, getHeadings } from '../../../CHANGELOG.md';
+import Usage from '../components/Usage.astro';
+---
+
+<Usage changelog headings={getHeadings()}>
+  <Content />
+</Usage>

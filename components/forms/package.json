@@ -1,0 +1,31 @@
+{
+  "name": "@kit/forms",
+  "version": "1.0.0-alpha.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model": "./src/model.ts",
+    "./renderer": "./src/renderer.ts",
+    "./conversational": "./src/conversational.ts"
+  },
+  "dependencies": {
+    "@kit/editor": "workspace:*",
+    "@kit/ui": "workspace:*",
+    "@makerkit/forms": "1.0.1",
+    "@makerkit/forms-client": "1.0.1",
+    "@makerkit/forms-core": "1.0.1",
+    "lucide-react": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  }
+}

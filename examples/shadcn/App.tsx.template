@@ -1,0 +1,83 @@
+import { DataTable } from '@/components/data-table';
+import { KanbanBoard } from '@/components/kanban';
+import { MoneyInput } from '@/components/money-input';
+import { useState } from 'react';
+
+const invoice = { id: '1042', customer: 'Juniper Studio' };
+const usd = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+});
+
+export default function App() {
+  const [amount, setAmount] = useState<number | null>(125000);
+  const [stage, setStage] = useState('draft');
+  const status = stage === 'draft' ? 'Draft' : 'Sent';
+  const total = amount === null ? '—' : usd.format(amount / 100);
+
+  return (
+    <main className="mx-auto grid max-w-4xl gap-8 px-5 py-10">
+      <header>
+        <p className="text-muted-foreground text-sm">Accounts receivable</p>
+        <h1 className="text-3xl font-semibold tracking-tight">Invoices</h1>
+      </header>
+      <section className="bg-muted/30 grid gap-4 rounded-xl border p-5 sm:grid-cols-2 sm:items-center">
+        <div>
+          <h2 className="font-semibold">{invoice.customer}</h2>
+          <p className="text-muted-foreground text-sm">
+            Invoice #{invoice.id} · {status}
+          </p>
+        </div>
+        <MoneyInput
+          name="amount"
+          label="Invoice amount"
+          locale="en-US"
+          currency="USD"
+          value={amount}
+          onValueChange={setAmount}
+        />
+      </section>
+      <div className="min-w-0">
+        <KanbanBoard
+          columns={['draft', 'sent'].map((id) => ({
+            id,
+            title: id === 'draft' ? 'Draft' : 'Sent',
+            items: stage === id ? [invoice] : [],
+          }))}
+          getId={(row) => row.id}
+          getLabel={(row) => row.customer}
+          renderCard={(row) => (
+            <div className="grid gap-1">
+              <strong>{row.customer}</strong>
+              <span>{total}</span>
+            </div>
+          )}
+          onMove={async ({ to }) => {
+            setStage(to);
+            return 'accepted';
+          }}
+        />
+      </div>
+      <div className="min-w-0">
+        <DataTable
+          caption="Invoice register"
+          getRowId={(row) => row.id}
+          data={[
+            { ...invoice, status, total },
+            {
+              id: '1041',
+              customer: 'Atlas Press',
+              status: 'Paid',
+              total: '$820.00',
+            },
+          ]}
+          columns={[
+            { accessorKey: 'customer', header: 'Customer' },
+            { accessorKey: 'status', header: 'Status' },
+            { accessorKey: 'total', header: 'Amount', enableSorting: false },
+          ]}
+        />
+      </div>
+    </main>
+  );
+}

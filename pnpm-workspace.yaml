@@ -1,0 +1,26 @@
+packages:
+  - components/*
+  - site
+  - site/ui
+catalogMode: prefer
+catalog:
+  '@electric-sql/pglite': ^0.6.3
+  lucide-react: 1.94.0
+  '@changesets/cli': ^3.0.3
+  '@types/node': ^24
+  '@types/react': ^19
+  '@types/react-dom': ^19
+  '@playwright/test': 1.66.1
+  '@axe-core/playwright': ^4
+  typescript: ^7.0.2
+  vite-plus: 1.6.0
+  react: 19.3.1
+  react-dom: 19.3.1
+  prettier: ^3.10.3
+  prettier-plugin-astro: ^1.1.2
+  recharts: 3.11.3
+  '@standard-schema/spec': 1.1.0
+  '@noble/hashes': 2.4.0
+  '@oxlint/plugins': ^1.99.0
+peerDependencyRules:
+  allowAny: [vite]

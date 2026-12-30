@@ -1,0 +1,60 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@kit/calendar/booking": [
+        "../../dist/components/calendar/src/booking.d.ts"
+      ],
+      "@kit/calendar/scheduling": [
+        "../../dist/components/calendar/src/scheduling.d.ts"
+      ],
+      "@makerkit/booking": ["../../dist/calendar-types/index.d.mts"],
+      "@makerkit/booking/memory": ["../../dist/calendar-types/memory.d.mts"],
+      "@makerkit/booking/adapter": ["../../dist/calendar-types/adapter.d.mts"],
+      "@makerkit/booking-core": [
+        "../../../stack/libraries/booking/packages/core/dist/index.d.mts"
+      ],
+      "@makerkit/booking-postgres": [
+        "../../../stack/libraries/booking/packages/postgres/dist/index.d.mts"
+      ],
+      "@makerkit/booking-postgres/testing": [
+        "../../../stack/libraries/booking/packages/postgres/dist/testing.d.mts"
+      ],
+      "@makerkit/stack-kit": [
+        "../../../stack/libraries/stack-kit/dist/index.d.mts"
+      ],
+      "@makerkit/stack-kit/testing": [
+        "../../../stack/libraries/stack-kit/dist/testing.d.mts"
+      ],
+      "@makerkit/forms": [
+        "../../../stack/libraries/forms/packages/forms/dist/index.d.mts"
+      ],
+      "@makerkit/messaging": [
+        "../../../stack/libraries/messaging/dist/index.d.mts"
+      ],
+      "@makerkit/messaging/testing": [
+        "../../../stack/libraries/messaging/dist/testing.d.mts"
+      ],
+      "@makerkit/notifications": [
+        "../../../stack/libraries/notifications/dist/index.d.mts"
+      ],
+      "@makerkit/notifications/testing": [
+        "../../../stack/libraries/notifications/dist/testing.d.mts"
+      ],
+      "@makerkit/entitlements": [
+        "../../../stack/libraries/entitlements/dist/index.d.mts"
+      ],
+      "@makerkit/entitlements/testing": [
+        "../../../stack/libraries/entitlements/dist/testing.d.mts"
+      ],
+      "@makerkit/limits": [
+        "../../../stack/libraries/limits/packages/limits/dist/index.d.mts"
+      ],
+      "@makerkit/limits/testing": [
+        "../../../stack/libraries/limits/packages/limits/dist/testing.d.mts"
+      ]
+    },
+    "allowImportingTsExtensions": true
+  },
+  "include": ["*.mts"]
+}

@@ -1,0 +1,351 @@
+---
+import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Search, Box } from 'lucide-react';
+import { icons } from '../component-icons';
+import { catalog, examples } from '../catalog';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+
+const groups = catalog.toSorted((a, b) => a.title.localeCompare(b.title));
+---
+
+<nav
+  id="directory"
+  aria-label="Component variants"
+  class="flex min-h-0 flex-col bg-muted/30 text-[13px] leading-5"
+>
+  <button
+    id="close-directory"
+    type="button"
+    class="absolute top-3 right-3 rounded-lg border px-3 py-2 md:hidden"
+  >
+    Close
+  </button>
+  <div class="space-y-2 px-4 pt-4 pb-1">
+    <label class="flex items-center gap-2 rounded-lg border bg-background px-3 py-2 text-muted-foreground shadow-xs focus-within:ring-2 focus-within:ring-ring">
+      <Search size={15} />
+      <input
+        type="search"
+        id="filter-variants"
+        class="w-0 flex-1 text-foreground outline-none! placeholder:text-muted-foreground"
+        placeholder="Filter variants…"
+        aria-label="Filter variants"
+        autocomplete="off"
+      />
+      <kbd class="hidden rounded border px-1.5 text-xs md:block">/</kbd>
+    </label>
+    <div class="flex items-center justify-between pl-1 text-xs font-medium text-muted-foreground">
+      <span role="status" id="total">
+        {groups.length} components · {examples.length} variants
+      </span>
+      <button
+        type="button"
+        id="fold"
+        title="Expand all"
+        aria-label="Expand all"
+        class="rounded-md p-2 hover:bg-muted hover:text-foreground"
+      >
+        <ChevronsUpDown size={15} />
+        <ChevronsDownUp className="hidden" size={15} />
+      </button>
+    </div>
+  </div>
+  <div
+    id="variant-tree"
+    class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-6"
+  >
+    {groups.map(({ id, title, items, packageName }) => {
+      const Icon = icons[id] ?? Box;
+      const current = items.some((item) => item.slug === slug);
+      return (
+        <details open={current} data-package={packageName} class="group mb-0.5">
+          <summary class="flex cursor-pointer list-none items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium hover:bg-muted [&::-webkit-details-marker]:hidden">
+            <ChevronRight
+              className="order-last shrink-0 text-muted-foreground/70 group-open:rotate-90"
+              size={13}
+            />
+            <Icon className="shrink-0 text-muted-foreground" size={16} />
+            <span class="min-w-0 flex-1">{title}</span>
+            <small class="text-[11px] font-normal text-muted-foreground tabular-nums">
+              {items.length}
+            </small>
+          </summary>
+          <div class="relative ml-[18px] my-1 space-y-0.5 border-l pl-3">
+            {items.map((item) => (
+              <a
+                href={'/examples/' + item.slug}
+                aria-current={slug === item.slug ? 'page' : undefined}
+                class="block rounded-lg px-2.5 py-2 text-muted-foreground hover:bg-muted hover:text-foreground aria-[current]:bg-indigo-500/10 aria-[current]:font-medium aria-[current]:text-indigo-700 md:py-1.5 dark:aria-[current]:text-indigo-300"
+              >
+                {item.name}
+              </a>
+            ))}
+          </div>
+        </details>
+      );
+    })}
+    <div
+      id="no-variants"
+      hidden
+      class="px-3 py-6 text-center text-muted-foreground"
+    >
+      <p>No matching variants</p>
+      <button class="mt-2 text-foreground underline" type="button">
+        Clear filter
+      </button>
+    </div>
+  </div>
+</nav>
+
+<script>
+  const root = document.querySelector<HTMLElement>('#directory')!;
+  const tree = document.querySelector<HTMLElement>('#variant-tree')!;
+  const input = document.querySelector<HTMLInputElement>('#filter-variants')!;
+  const total = document.querySelector('#total')!;
+  const fold = document.querySelector<HTMLButtonElement>('#fold')!;
+  const empty = document.querySelector<HTMLElement>('#no-variants')!;
+
+  const toggle =
+    document.querySelector<HTMLButtonElement>('#toggle-directory')!;
+
+  const mobile = matchMedia('(max-width: 767px)');
+  const active = tree.querySelector<HTMLAnchorElement>('[aria-current]')!;
+
+  const groups = Array.from(tree.querySelectorAll('details'), (group) => ({
+    group,
+    count: group.querySelector('small')!,
+    links: Array.from(group.querySelectorAll('a')),
+    title: (
+      group.querySelector('span')!.textContent +
+      ' ' +
+      group.dataset.package
+    ).toLowerCase(),
+  }));
+
+  const defaultTotal = total.textContent;
+
+  const expanded = () =>
+    groups
+      .filter(({ group }) => group.open)
+      .map(({ group }) => group.dataset.package);
+
+  let open = expanded();
+
+  function updateFold() {
+    const all = groups.every(({ group }) => group.open);
+    fold.title = all ? 'Collapse all' : 'Expand all';
+    fold.setAttribute('aria-label', fold.title);
+    fold.children[0]!.classList.toggle('hidden', all);
+    fold.children[1]!.classList.toggle('hidden', !all);
+  }
+
+  for (const { group } of groups) group.addEventListener('toggle', updateFold);
+
+  fold.onclick = () => {
+    const expand = !groups.every(({ group }) => group.open);
+    for (const { group } of groups) group.open = expand;
+  };
+
+  function filter() {
+    const query = input.value.toLowerCase().trim();
+    const words = query.split(/\s+/);
+    let matches = 0;
+
+    for (const { group, title, links, count } of groups) {
+      let found = 0;
+
+      for (const link of links) {
+        const text =
+          title + ' ' + link.textContent!.toLowerCase() + ' ' + link.pathname;
+
+        link.hidden = !words.every((word) => text.includes(word));
+        if (!link.hidden) found++;
+      }
+
+      count.textContent = String(found);
+      group.hidden = !found;
+      group.open = query ? found > 0 : open.includes(group.dataset.package);
+      matches += found;
+    }
+
+    fold.hidden = !!query;
+
+    total.textContent = query
+      ? matches + (matches === 1 ? ' variant' : ' variants')
+      : defaultTotal;
+
+    empty.hidden = !!matches;
+    tree.scrollTop = 0;
+  }
+
+  input.oninput = filter;
+
+  tree.addEventListener(
+    'toggle',
+    () => {
+      if (!input.value.trim()) open = expanded();
+    },
+    true,
+  );
+
+  function clear() {
+    input.value = '';
+    filter();
+    input.focus();
+  }
+
+  empty.querySelector('button')!.onclick = clear;
+
+  function reveal() {
+    if (!active.getClientRects().length) return;
+    const item = active.getBoundingClientRect();
+    const box = tree.getBoundingClientRect();
+
+    if (item.top < box.top || item.bottom > box.bottom)
+      tree.scrollTop += item.top - box.top - box.height / 2;
+  }
+
+  function show(visible: boolean) {
+    root.hidden = !visible;
+    (root.nextElementSibling as HTMLElement).inert = visible && mobile.matches;
+    toggle.setAttribute('aria-expanded', String(visible));
+    toggle.title = visible ? 'Hide variants' : 'Browse variants';
+    toggle.setAttribute('aria-label', toggle.title);
+    if (visible) reveal();
+  }
+
+  document.querySelector<HTMLButtonElement>('#close-directory')!.onclick =
+    () => {
+      show(false);
+      toggle.focus();
+    };
+
+  toggle.onclick = () => {
+    show(Boolean(root.hidden));
+    if (mobile.matches && !root.hidden) input.focus();
+  };
+
+  mobile.onchange = () => show(!mobile.matches);
+
+  // Carry the tree position through ordinary Astro links without changing shareable URLs.
+  const key = 'ui-directory';
+
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(key) || 'null');
+    sessionStorage.removeItem(key);
+
+    if (saved?.path === location.pathname.replace(/\/$/, '')) {
+      open = [...new Set([...open, ...saved.open])];
+      input.value = saved.query;
+      filter();
+
+      if (active.hidden) {
+        input.value = '';
+        filter();
+      }
+
+      tree.scrollTop = saved.scroll;
+    }
+  } catch {}
+
+  show(!mobile.matches);
+
+  document.addEventListener('click', (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+      return;
+
+    const link =
+      event.target instanceof Element &&
+      event.target.closest<HTMLAnchorElement>('a[href^="/examples/"]');
+
+    if (!link) return;
+
+    try {
+      sessionStorage.setItem(
+        key,
+        JSON.stringify({
+          path: link.pathname,
+          query: input.value,
+          open,
+          scroll: tree.scrollTop,
+        }),
+      );
+    } catch {}
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (
+      event.defaultPrevented ||
+      event.altKey ||
+      event.metaKey ||
+      event.ctrlKey
+    )
+      return;
+
+    if (
+      event.key === '/' &&
+      event.target instanceof HTMLElement &&
+      !event.target.closest(
+        'input, select, textarea, [contenteditable], [role="dialog"], dialog',
+      )
+    ) {
+      event.preventDefault();
+      show(true);
+      input.select();
+      return;
+    }
+
+    if (!root.contains(document.activeElement)) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+
+      if (input.value) clear();
+      else {
+        if (mobile.matches) show(false);
+        toggle.focus();
+      }
+
+      return;
+    }
+
+    const links = groups.flatMap(({ group, links }) =>
+      group.open ? links.filter((link) => !link.hidden) : [],
+    );
+
+    if (event.key === 'Enter' && event.target === input) links[0]?.click();
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+
+    const next =
+      links.indexOf(document.activeElement as HTMLAnchorElement) +
+      (event.key === 'ArrowDown' ? 1 : -1);
+
+    (links[next] ?? input).focus();
+  });
+</script>
+
+<style>
+  #directory {
+    width: 16.75rem;
+    border-right: 1px solid var(--border);
+  }
+  @media (max-width: 767px) {
+    #directory:not([hidden]) {
+      position: fixed;
+      z-index: 40;
+      inset: calc(4rem + 1px) 0 0;
+      width: 100%;
+      background: var(--background);
+    }
+    #directory:not([hidden])::before {
+      content: 'Component variants';
+      padding: 1.25rem 1rem 0;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+  }
+</style>

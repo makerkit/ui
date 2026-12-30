@@ -1,0 +1,31 @@
+{
+  "name": "@kit/inbox",
+  "version": "1.0.0-alpha.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model": "./src/model.ts",
+    "./conversation": "./src/conversation.ts",
+    "./composer": "./src/composer.ts",
+    "./chat": "./src/chat.ts",
+    "./voice": "./src/voice.ts",
+    "./ai": "./src/ai.ts"
+  },
+  "dependencies": {
+    "@kit/editor": "workspace:*",
+    "@kit/ui": "workspace:*",
+    "lucide-react": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  }
+}

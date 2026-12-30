@@ -1,0 +1,16 @@
+export const stackGuides: Record<string, [string, string]> = {
+  forms: ['Forms', 'forms/quickstart'],
+  'form-studio': ['Forms', 'forms/editor'],
+  'form-review': ['Forms', 'forms/review'],
+  'file-manager': ['Files', 'files/resumable-uploads'],
+  approvals: ['Approvals', 'approvals/quickstart'],
+  inbox: ['Shared Inbox', 'shared-inbox/react'],
+  calendar: ['Booking', 'booking/resources'],
+  importer: ['Imports', 'imports/preview-and-receipts'],
+  'workflow-builder': ['Workflows', 'workflows'],
+  'notification-center': ['Notifications', 'notifications/preferences'],
+  metrics: ['Usage Metering', 'usage-metering/totals-and-charts'],
+  timeline: ['Change History', 'change-history/feed-and-snapshots'],
+  editor: ['Conversations', 'conversations'],
+  'data-table': ['Bulk Operations', 'bulk-operations'],
+};

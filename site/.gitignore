@@ -1,0 +1,6 @@
+.astro/
+
+public/r/
+public/shadcn-license.txt
+.vercel/
+ui/generated/

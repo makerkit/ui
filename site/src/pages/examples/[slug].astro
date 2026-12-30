@@ -1,0 +1,12 @@
+---
+import { examples } from '../../catalog';
+import Example from '../../components/Example.astro';
+export function getStaticPaths() {
+  return examples.map(({ family, example }) => ({
+    params: { slug: example.slug },
+    props: { family, example },
+  }));
+}
+---
+
+<Example {...Astro.props} />

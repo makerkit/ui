@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="658" viewBox="0 0 1600 658" role="img">
+  <title>MakerKit UI</title>
+  <desc>React components for SaaS. A cursor selects a switch among a chart, a checklist and a tick, drawn in luminous threads.</desc>
+  <defs>
+    <filter id="haze" x="-45%" y="-50%" width="190%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="glow" x="-45%" y="-75%" width="190%" height="250%"><feGaussianBlur stdDeviation="8"/></filter>
+    <linearGradient id="trend-edge" x2="1" y2=".45">
+      <stop stop-color="#ff446a"/><stop offset=".5" stop-color="#ff9942"/><stop offset="1" stop-color="#ffe390"/>
+    </linearGradient>
+    <rect id="trend-outline" width="368" height="207" rx="36"/>
+    <g id="trend-layers" fill="none" stroke="url(#trend-edge)">
+      <use xlink:href="#trend-outline" transform="translate(-23.0 33.0) rotate(-3.0 184 103.5)" opacity="0.25" stroke-width="1.6"/>
+      <use xlink:href="#trend-outline" transform="translate(-21.1 30.3) rotate(-2.8 184 103.5)" opacity="0.31" stroke-width="1.6"/>
+      <use xlink:href="#trend-outline" transform="translate(-19.2 27.5) rotate(-2.5 184 103.5)" opacity="0.38" stroke-width="1.6"/>
+      <use xlink:href="#trend-outline" transform="translate(-17.3 24.8) rotate(-2.3 184 103.5)" opacity="0.44" stroke-width="1.6"/>
+      <use xlink:href="#trend-outline" transform="translate(-15.3 22.0) rotate(-2.0 184 103.5)" opacity="0.50" stroke-width="1.6"/>
+      <use xlink:href="#trend-outline" transform="translate(-13.4 19.3) rotate(-1.8 184 103.5)" opacity="0.56" stroke-width="1.6"/>
+      <use xlink:href="#trend-outline" transform="translate(-11.5 16.5) rotate(-1.5 184 103.5)" opacity="0.63" stroke-width="1.6"/>
+      <use xlink:href="#trend-outline" transform="translate(-9.6 13.8) rotate(-1.3 184 103.5)" opacity="0.69" stroke-width="1.6"/>
+      <use xlink:href="#trend-outline" transform="translate(-7.7 11.0) rotate(-1.0 184 103.5)" opacity="0.75" stroke-width="1.6"/>
+      <use xlink:href="#trend-outline" transform="translate(-5.8 8.3) rotate(-0.8 184 103.5)" opacity="0.81" stroke-width="1.6"/>
+      <use xlink:href="#trend-outline" transform="translate(-3.8 5.5) rotate(-0.5 184 103.5)" opacity="0.88" stroke-width="1.6"/>
+      <use xlink:href="#trend-outline" transform="translate(-1.9 2.8) rotate(-0.3 184 103.5)" opacity="0.94" stroke-width="1.6"/>
+      <use xlink:href="#trend-outline" transform="translate(0.0 0.0) rotate(0.0 184 103.5)" opacity="1.00" stroke-width="1.6"/>
+    </g>
+    <linearGradient id="check-edge" x2="1" y2=".45">
+      <stop stop-color="#ff409c"/><stop offset=".5" stop-color="#ff617e"/><stop offset="1" stop-color="#ffa15f"/>
+    </linearGradient>
+    <rect id="check-outline" width="210" height="207" rx="36"/>
+    <g id="check-layers" fill="none" stroke="url(#check-edge)">
+      <use xlink:href="#check-outline" transform="translate(-23.0 33.0) rotate(4.0 105 103.5)" opacity="0.25" stroke-width="1.6"/>
+      <use xlink:href="#check-outline" transform="translate(-21.1 30.3) rotate(3.7 105 103.5)" opacity="0.31" stroke-width="1.6"/>
+      <use xlink:href="#check-outline" transform="translate(-19.2 27.5) rotate(3.3 105 103.5)" opacity="0.38" stroke-width="1.6"/>
+      <use xlink:href="#check-outline" transform="translate(-17.3 24.8) rotate(3.0 105 103.5)" opacity="0.44" stroke-width="1.6"/>
+      <use xlink:href="#check-outline" transform="translate(-15.3 22.0) rotate(2.7 105 103.5)" opacity="0.50" stroke-width="1.6"/>
+      <use xlink:href="#check-outline" transform="translate(-13.4 19.3) rotate(2.3 105 103.5)" opacity="0.56" stroke-width="1.6"/>
+      <use xlink:href="#check-outline" transform="translate(-11.5 16.5) rotate(2.0 105 103.5)" opacity="0.63" stroke-width="1.6"/>
+      <use xlink:href="#check-outline" transform="translate(-9.6 13.8) rotate(1.7 105 103.5)" opacity="0.69" stroke-width="1.6"/>
+      <use xlink:href="#check-outline" transform="translate(-7.7 11.0) rotate(1.3 105 103.5)" opacity="0.75" stroke-width="1.6"/>
+      <use xlink:href="#check-outline" transform="translate(-5.8 8.3) rotate(1.0 105 103.5)" opacity="0.81" stroke-width="1.6"/>
+      <use xlink:href="#check-outline" transform="translate(-3.8 5.5) rotate(0.7 105 103.5)" opacity="0.88" stroke-width="1.6"/>
+      <use xlink:href="#check-outline" transform="translate(-1.9 2.8) rotate(0.3 105 103.5)" opacity="0.94" stroke-width="1.6"/>
+      <use xlink:href="#check-outline" transform="translate(0.0 0.0) rotate(0.0 105 103.5)" opacity="1.00" stroke-width="1.6"/>
+    </g>
+    <linearGradient id="list-edge" x2="1" y2=".45">
+      <stop stop-color="#5278ff"/><stop offset=".5" stop-color="#8b79ff"/><stop offset="1" stop-color="#da83ff"/>
+    </linearGradient>
+    <rect id="list-outline" width="284" height="196" rx="36"/>
+    <g id="list-layers" fill="none" stroke="url(#list-edge)">
+      <use xlink:href="#list-outline" transform="translate(-23.0 33.0) rotate(3.0 142 98)" opacity="0.25" stroke-width="1.6"/>
+      <use xlink:href="#list-outline" transform="translate(-21.1 30.3) rotate(2.8 142 98)" opacity="0.31" stroke-width="1.6"/>
+      <use xlink:href="#list-outline" transform="translate(-19.2 27.5) rotate(2.5 142 98)" opacity="0.38" stroke-width="1.6"/>
+      <use xlink:href="#list-outline" transform="translate(-17.3 24.8) rotate(2.3 142 98)" opacity="0.44" stroke-width="1.6"/>
+      <use xlink:href="#list-outline" transform="translate(-15.3 22.0) rotate(2.0 142 98)" opacity="0.50" stroke-width="1.6"/>
+      <use xlink:href="#list-outline" transform="translate(-13.4 19.3) rotate(1.8 142 98)" opacity="0.56" stroke-width="1.6"/>
+      <use xlink:href="#list-outline" transform="translate(-11.5 16.5) rotate(1.5 142 98)" opacity="0.63" stroke-width="1.6"/>
+      <use xlink:href="#list-outline" transform="translate(-9.6 13.8) rotate(1.3 142 98)" opacity="0.69" stroke-width="1.6"/>
+      <use xlink:href="#list-outline" transform="translate(-7.7 11.0) rotate(1.0 142 98)" opacity="0.75" stroke-width="1.6"/>
+      <use xlink:href="#list-outline" transform="translate(-5.8 8.3) rotate(0.8 142 98)" opacity="0.81" stroke-width="1.6"/>
+      <use xlink:href="#list-outline" transform="translate(-3.8 5.5) rotate(0.5 142 98)" opacity="0.88" stroke-width="1.6"/>
+      <use xlink:href="#list-outline" transform="translate(-1.9 2.8) rotate(0.3 142 98)" opacity="0.94" stroke-width="1.6"/>
+      <use xlink:href="#list-outline" transform="translate(0.0 0.0) rotate(0.0 142 98)" opacity="1.00" stroke-width="1.6"/>
+    </g>
+    <linearGradient id="toggle-edge" x2="1" y2=".45">
+      <stop stop-color="#8865ff"/><stop offset=".5" stop-color="#ce79ff"/><stop offset="1" stop-color="#ff63c1"/>
+    </linearGradient>
+    <rect id="toggle-outline" width="282" height="178" rx="36"/>
+    <g id="toggle-layers" fill="none" stroke="url(#toggle-edge)">
+      <use xlink:href="#toggle-outline" transform="translate(-23.0 33.0) rotate(-3.0 141 89)" opacity="0.25" stroke-width="1.6"/>
+      <use xlink:href="#toggle-outline" transform="translate(-21.1 30.3) rotate(-2.8 141 89)" opacity="0.31" stroke-width="1.6"/>
+      <use xlink:href="#toggle-outline" transform="translate(-19.2 27.5) rotate(-2.5 141 89)" opacity="0.38" stroke-width="1.6"/>
+      <use xlink:href="#toggle-outline" transform="translate(-17.3 24.8) rotate(-2.3 141 89)" opacity="0.44" stroke-width="1.6"/>
+      <use xlink:href="#toggle-outline" transform="translate(-15.3 22.0) rotate(-2.0 141 89)" opacity="0.50" stroke-width="1.6"/>
+      <use xlink:href="#toggle-outline" transform="translate(-13.4 19.3) rotate(-1.8 141 89)" opacity="0.56" stroke-width="1.6"/>
+      <use xlink:href="#toggle-outline" transform="translate(-11.5 16.5) rotate(-1.5 141 89)" opacity="0.63" stroke-width="1.6"/>
+      <use xlink:href="#toggle-outline" transform="translate(-9.6 13.8) rotate(-1.3 141 89)" opacity="0.69" stroke-width="1.6"/>
+      <use xlink:href="#toggle-outline" transform="translate(-7.7 11.0) rotate(-1.0 141 89)" opacity="0.75" stroke-width="1.6"/>
+      <use xlink:href="#toggle-outline" transform="translate(-5.8 8.3) rotate(-0.8 141 89)" opacity="0.81" stroke-width="1.6"/>
+      <use xlink:href="#toggle-outline" transform="translate(-3.8 5.5) rotate(-0.5 141 89)" opacity="0.88" stroke-width="1.6"/>
+      <use xlink:href="#toggle-outline" transform="translate(-1.9 2.8) rotate(-0.3 141 89)" opacity="0.94" stroke-width="1.6"/>
+      <use xlink:href="#toggle-outline" transform="translate(0.0 0.0) rotate(0.0 141 89)" opacity="1.00" stroke-width="1.6"/>
+    </g>
+    <path id="cursor" d="M0 0L37 145L65 104L100 150L126 130L90 86L140 72Z" stroke-linejoin="round"/>
+  </defs>
+  <rect width="1600" height="658" fill="#0b0b12"/>
+  <g id="makerkit" transform="translate(132 140) scale(.38)">
+    <defs>
+    <linearGradient id="E-fine-cut-wordmark-spectrum-on-dark" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="736" y2="73.60000000000001">
+    <stop offset="0" stop-color="#5d9eff"/>
+    <stop offset="0.2" stop-color="#9983ff"/>
+    <stop offset="0.4" stop-color="#db78d5"/>
+    <stop offset="0.6" stop-color="#ff7168"/>
+    <stop offset="0.8" stop-color="#ff9651"/>
+    <stop offset="1" stop-color="#ffcc56"/>
+    </linearGradient>
+    </defs>
+    <path fill="url(#E-fine-cut-wordmark-spectrum-on-dark)" fill-rule="evenodd" transform="translate(0 0)" d="M1 144V79C1 57 16.5 42 38.5 42C58.5 42 76 57 76 79V132L63 144V79C63 64 52.5 54.25 38.5 54.25C23.75 54.25 14 64 14 79V144ZM77 55Q88 42 104 42C126 42 141 57 141 79V144H128V79C128 64 118 54.25 104 54.25Q91 54.25 81.5 65.5Z M258 44V144H245.25V123.25C237.5 137.25 223.75 146 206 146C178.3 146 157 123.8 157 94C157 64.2 178.3 42 206 42C223.75 42 237.5 50.75 245.25 64.75V44ZM170 94C170 116.5 186.35 133.75 207.75 133.75C229.4 133.75 245.75 116.5 245.75 94C245.75 71.5 229.4 54.25 207.75 54.25C186.35 54.25 170 71.5 170 94Z M278 144V3H291V92.5L339.5 44H356.5L312.9 86.9L359.75 144H342.85L303.4 95.8L291 108V144Z M463.5 98.25H378C379.75 119 395.25 134 416 134C430.5 134 441.35 127.5 448.25 115.5L459.5 121.75C451.5 137.5 436 146 415.5 146C386 146 365 124.2 365 94C365 64.3 386.5 42 415 42C444.5 42 464 65 464 94Q464 96.5 463.5 98.25ZM378.3 87.25H451C448.5 67.25 434.75 53.85 415 53.85C396.1 53.85 381.25 67.25 378.3 87.25Z M480 144V83C480 56.5 496.2 42 521 42H532V54.25H521C503 54.25 493 65 493 83V144Z M547 144V3H560V92.5L608.5 44H625.5L581.9 86.9L628.75 144H611.85L572.4 95.8L560 108V144Z M644.5 44H657.5V144H644.5ZM651 3.5A9.25 9.25 0 1 0 651 22A9.25 9.25 0 1 0 651 3.5Z M692 44V16L705 9V44H735V56.25H705V112C705 126.25 712.5 132.25 726 132.25H735V144H725.5C704 144 692 134.5 692 113V56.25H674V44Z"/>
+    </g>
+  <g aria-label="UI" fill="#faf9f6">
+    <path d="M132 238H160V355C160 395 182 416 219 416S278 395 278 355V238H306V356C306 411 273 442 219 442S132 411 132 356Z"/>
+    <path d="M348 238H376V439H348Z"/>
+  </g>
+  <text x="130" y="513" font-family="Menlo,Consolas,monospace" font-size="34" letter-spacing="-1" fill="#c2c1ce">React components for SaaS</text>
+  <g transform="matrix(1 -.18 .27 .91 746 161)">
+    <g transform="translate(0 0)">
+      <use xlink:href="#trend-layers" filter="url(#haze)" opacity=".7"/>
+      <use xlink:href="#trend-layers" />
+      <use xlink:href="#trend-outline" fill="#0b0b12" fill-opacity=".9" stroke="url(#trend-edge)" stroke-width="3.4"/>
+      <use xlink:href="#trend-outline" fill="url(#trend-edge)" opacity=".1"/>
+      <g fill="url(#trend-edge)" stroke="url(#trend-edge)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M40 53H132M40 103H328M40 154H328" fill="none" stroke-width="2" opacity=".22" stroke-dasharray="3 9"/>
+        <path id="line" d="M40 155C68 150 100 79 132 83S178 146 214 119S249 48 307 47" fill="none" stroke-width="9"/>
+        <use xlink:href="#line" filter="url(#glow)"/>
+        <circle cx="307" cy="47" r="28" fill="#ffcd61" stroke="none" opacity=".18"/>
+        <circle cx="307" cy="47" r="13" fill="#ffe08a" stroke="none"/>
+      </g>
+    </g>
+    <g transform="translate(421 -13)">
+      <use xlink:href="#check-layers" filter="url(#haze)" opacity=".7"/>
+      <use xlink:href="#check-layers" />
+      <use xlink:href="#check-outline" fill="#0b0b12" fill-opacity=".9" stroke="url(#check-edge)" stroke-width="3.4"/>
+      <use xlink:href="#check-outline" fill="url(#check-edge)" opacity=".1"/>
+      <g fill="url(#check-edge)" stroke="url(#check-edge)" stroke-linecap="round" stroke-linejoin="round">
+        <path id="tick" d="M54 105L89 140L157 67" fill="none" stroke-width="19"/>
+        <use xlink:href="#tick" filter="url(#glow)"/>
+      </g>
+    </g>
+    <g transform="translate(12 262)">
+      <use xlink:href="#list-layers" filter="url(#haze)" opacity=".7"/>
+      <use xlink:href="#list-layers" />
+      <use xlink:href="#list-outline" fill="#0b0b12" fill-opacity=".9" stroke="url(#list-edge)" stroke-width="3.4"/>
+      <use xlink:href="#list-outline" fill="url(#list-edge)" opacity=".1"/>
+      <g fill="url(#list-edge)" stroke="url(#list-edge)" stroke-linecap="round" stroke-linejoin="round">
+        <g stroke="none">
+          <circle cx="52" cy="49" r="12" fill="#898aff"/>
+          <circle cx="52" cy="98" r="12" fill="#898aff"/>
+          <circle cx="52" cy="147" r="12" fill="#898aff"/>
+          <rect x="90" y="42" width="151" height="14" rx="7"/>
+          <rect x="90" y="91" width="100" height="14" rx="7"/>
+          <rect x="90" y="140" width="132" height="14" rx="7"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(349 250)">
+      <use xlink:href="#toggle-layers" filter="url(#haze)" opacity=".7"/>
+      <use xlink:href="#toggle-layers" />
+      <use xlink:href="#toggle-outline" fill="#0b0b12" fill-opacity=".9" stroke="url(#toggle-edge)" stroke-width="3.4"/>
+      <use xlink:href="#toggle-outline" fill="url(#toggle-edge)" opacity=".1"/>
+      <g fill="url(#toggle-edge)" stroke="url(#toggle-edge)" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="43" y="42" width="196" height="94" rx="47" stroke="none"/>
+        <circle cx="192" cy="89" r="35" stroke="none" fill="#170f27"/>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(1380 394) rotate(3)">
+    <use xlink:href="#cursor" fill="#0b0b12" stroke="#0b0b12" stroke-width="24" opacity=".75"/>
+    <use xlink:href="#cursor" transform="translate(-6 10)" fill="#a469ff" stroke="#a469ff" stroke-width="12"/>
+    <use xlink:href="#cursor" fill="#faf9f6" stroke="#faf9f6" stroke-width="12"/>
+  </g>
+</svg>

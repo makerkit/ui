@@ -1,0 +1,46 @@
+@import 'tailwindcss' source(none);
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import './theme.css';
+@import '../ui/generated/style-nova.css' layer(components);
+@source './';
+@source '../../previews';
+@source '../../components/*/src/**/*.{ts,tsx}';
+@source '../ui/generated/*.tsx';
+:root {
+  --font-sans-fallback: Inter, 'Helvetica Neue', Arial, sans-serif;
+  --font-geist-mono: ui-monospace, monospace;
+}
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 3px;
+  }
+}
+
+/* Keep Safari Adaptive Dark Mode from recoloring the light theme. */
+html {
+  color-scheme: light only;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+/* The desk manages its own queue, messages and composer scroll regions. */
+html[data-embed] {
+  --inbox-height: 100dvh;
+}
+#preview {
+  --inbox-height: calc(100dvh - 13rem);
+}

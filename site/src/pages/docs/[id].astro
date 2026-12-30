@@ -1,0 +1,28 @@
+---
+import type { MarkdownInstance } from 'astro';
+import { catalog, type Family } from '../../catalog';
+import Usage from '../../components/Usage.astro';
+
+export function getStaticPaths() {
+  return catalog.map((family) => ({
+    params: { id: family.id },
+    props: { family },
+  }));
+}
+interface Props {
+  family: Family;
+}
+
+const { family } = Astro.props;
+
+const guides = import.meta.glob<MarkdownInstance<Record<string, unknown>>>(
+  '../../../../components/*/README.md',
+);
+
+const { Content, getHeadings } =
+  await guides['../../../../components/' + family.id + '/README.md']!();
+---
+
+<Usage {family} headings={getHeadings()}>
+  <Content />
+</Usage>

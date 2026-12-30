@@ -1,0 +1,324 @@
+---
+import Shell from '../components/Shell.astro';
+import RoutingDemo from '../components/RoutingDemo.astro';
+import { catalog, examples, plugins } from '../catalog';
+import { Artwork } from '../../../previews/explorer/art';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  CalendarDays,
+  Columns3,
+  FileSpreadsheet,
+  Workflow,
+  SquareTerminal,
+} from 'lucide-react';
+import { capabilities, projects, integrations } from '../features';
+import { ExamplePrompt } from '../../../previews/explorer/prompt';
+
+const routing = projects.find(
+  ({ example }) => example.slug === 'lead-routing',
+)!;
+
+const icons: Record<string, typeof Workflow> = {
+  'lead-routing': Workflow,
+  'studio-booking': CalendarDays,
+  'kanban-pipeline': Columns3,
+  'contact-import': FileSpreadsheet,
+};
+
+const groups = [
+  {
+    name: 'Data',
+    ids: ['data-table', 'kanban', 'calendar', 'global-search', 'custom-dashboard', 'metrics', 'filters', 'importer'],
+  },
+  {
+    name: 'Collaboration',
+    ids: ['file-manager', 'document-builder', 'inbox', 'editor', 'timeline', 'notification-center'],
+  },
+  { name: 'Forms', ids: ['forms', 'form-studio', 'form-review'] },
+  { name: 'Inputs', ids: ['entity-picker', 'properties', 'money-input'] },
+  { name: 'Automation', ids: ['workflow-builder', 'logic-engine', 'approvals', 'integration-center'] },
+];
+
+const order = [
+  'data-table',
+  'kanban',
+  'calendar',
+  'inbox',
+  'workflow-builder',
+  'metrics',
+];
+
+function rank(id: string) {
+  const index = order.indexOf(id);
+  return index === -1 ? order.length : index;
+}
+
+const cards = catalog.toSorted((a, b) => rank(a.id) - rank(b.id));
+---
+
+<Shell
+  title="React components for SaaS"
+  description="Browse editable React components for SaaS apps. Try live examples, install with shadcn and connect your own data."
+>
+  <main id="main" class="overflow-clip">
+    <div class="mx-auto max-w-[1320px] px-5 pb-20 sm:px-8 lg:px-12">
+      <section class="grid items-center gap-9 pt-12 pb-12 md:grid-cols-[1fr_1fr] md:gap-4 lg:py-14 xl:py-16">
+        <div class="relative z-10">
+          <a
+            href="/docs#with-shadcn"
+            class="mb-6 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium shadow-xs hover:bg-muted"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              width="15"
+              height="15"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+            >
+              <path d="M2 16 16 2M10 18l8-8" />
+            </svg>
+            shadcn/ui registry <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+          <h1 class="text-[clamp(2.15rem,10.4vw,3.75rem)] leading-[1.06] font-semibold tracking-[-0.047em] md:text-[min(5.55vw,4.8rem)] text-balance">
+            React components
+            <br />
+            <span class="text-zinc-500 dark:text-zinc-400">for SaaS apps.</span>
+          </h1>
+          <p class="mt-6 max-w-[28rem] text-base leading-relaxed text-pretty text-muted-foreground lg:text-lg">
+            Tables, inboxes and workflows you can install with shadcn,
+            customize and connect to your data.
+          </p>
+          <div class="mt-7 flex flex-wrap items-center gap-2 text-[13px] font-medium min-[375px]:gap-3 min-[375px]:text-sm">
+            <a
+              class="inline-flex h-11 items-center gap-2.5 rounded-xl bg-foreground px-3 min-[375px]:px-4 text-background shadow-sm hover:opacity-85 sm:px-5"
+              href="/docs#with-shadcn"
+            >
+              Get started <ArrowRight size={16} aria-hidden="true" />
+            </a>
+            <a
+              href="/examples"
+              class="inline-flex h-11 items-center gap-2 rounded-xl border bg-background px-2 min-[375px]:px-3 shadow-xs hover:bg-muted sm:px-4"
+            >
+              Explore {examples.length} variants
+            </a>
+          </div>
+        </div>
+        <RoutingDemo />
+      </section>
+      <section id="components" class="border-t pt-8">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <h2 class="flex items-center gap-2.5 text-2xl font-semibold tracking-tight">
+            Components{' '}
+            <span
+              class="rounded-md bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground"
+              aria-live="polite"
+            >
+              <span id="count">{catalog.length}</span>
+              <span class="sr-only"> components shown</span>
+            </span>
+          </h2>
+          <div
+            class="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-xl bg-muted/70 p-1 text-xs font-medium sm:gap-1 sm:text-[13px]"
+            role="group"
+            aria-label="Filter components"
+          >
+            {['All', ...groups.map((group) => group.name)].map((name, i) => (
+              <button
+                type="button"
+                data-filter={name}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+                class="rounded-lg px-2 py-1.5 text-muted-foreground hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm sm:px-3"
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          {cards.map((c) => (
+            <article
+              data-group={groups.find((g) => g.ids.includes(c.id))?.name}
+              class="min-w-0"
+            >
+              <a class="group block" href={'/components/' + c.id}>
+                <div class="overflow-hidden rounded-2xl border border-black/5 bg-card transition-shadow group-hover:shadow-md dark:border-white/10">
+                  <Artwork id={c.id} />
+                </div>
+                <div class="mt-4 flex items-center justify-between gap-2">
+                  <h3 class="text-lg font-semibold tracking-tight">
+                    {c.title}
+                  </h3>
+                  <ArrowUpRight
+                    size={16}
+                    className="text-muted-foreground transition-transform group-hover:text-foreground motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </div>
+                <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  {capabilities[c.id] ?? c.description}
+                </p>
+              </a>
+              <div class="mt-3 flex flex-wrap items-center gap-3 text-xs font-medium">
+                <a
+                  href={'/docs/' + c.id}
+                  class="inline-flex items-center gap-1.5 hover:underline"
+                >
+                  <BookOpen size={14} aria-hidden="true" /> Usage
+                </a>
+                <span class="h-3 border-l" aria-hidden="true"></span>
+                <a
+                  href={'/docs/' + c.id + '#examples'}
+                  class="text-muted-foreground hover:text-foreground hover:underline"
+                >
+                  {c.items.length}{' '}
+                  {c.items.length === 1 ? 'example' : 'examples'}
+                </a>
+                {c.id === 'inbox' && (
+                  <a
+                    class="text-indigo-600 hover:underline dark:text-indigo-300"
+                    href="/examples/shared-inbox"
+                  >
+                    Shared inbox ↗
+                  </a>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section
+        id="features"
+        aria-label="Feature examples"
+        class="mt-16 grid gap-8 border-t py-12 lg:grid-cols-[1fr_1.7fr]"
+      >
+        <div>
+          <h2 class="text-3xl font-semibold tracking-tight">
+            Try a complete workflow
+          </h2>
+          <p class="mt-3 max-w-sm text-pretty leading-relaxed text-muted-foreground">
+            Explore working examples with sample data, setup instructions and
+            prompts for your coding agent.
+          </p>
+        </div>
+        <div>
+          {projects.map(({ example, title, detail }) => {
+            const Icon = icons[example.slug] ?? Workflow;
+            return (
+              <a
+                href={'/examples/' + example.slug}
+                class="group flex items-center gap-4 border-b py-5 first:pt-0"
+              >
+                <span class="rounded-lg border p-2.5 text-indigo-600 dark:text-indigo-300">
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+                <div class="flex-1">
+                  <h3 class="font-medium tracking-tight group-hover:underline">
+                    {title}
+                  </h3>
+                  <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
+                    {detail}
+                  </p>
+                </div>
+                <ArrowUpRight
+                  size={17}
+                  className="text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </a>
+            );
+          })}
+        </div>
+      </section>
+      <section class="grid items-center gap-8 rounded-2xl border bg-muted/30 p-6 sm:p-9 lg:grid-cols-2 lg:gap-14">
+        <div>
+          <h2 class="text-2xl font-semibold tracking-tight text-balance">
+            Connect the workflow to your app
+          </h2>
+          <p class="mt-3 max-w-xl leading-relaxed text-muted-foreground">
+            Try the{' '}
+            <a
+              href="/examples/lead-routing"
+              class="text-foreground underline underline-offset-4"
+            >
+              lead routing example
+            </a>
+            , then give your agent the integration prompt. Run the rule on your
+            own backend or use{' '}
+            <a
+              href="https://makerkit.dev/docs/stack/workflows"
+              class="text-foreground underline underline-offset-4"
+            >
+              MakerKit Stack
+            </a>
+            .
+          </p>
+        </div>
+        <div class="min-w-0 rounded-xl border bg-background p-5 shadow-xs">
+          <div class="mb-4 flex min-h-7 items-center gap-2 text-sm font-medium [&_button_span]:inline">
+            <SquareTerminal size={17} aria-hidden="true" /> Lead routing
+            <ExamplePrompt
+              client:only="react"
+              name="Lead routing"
+              instructions={
+                routing.example.prompt +
+                ' ' +
+                integrations['lead-routing']!.test
+              }
+              {plugins}
+            />
+          </div>
+          <p class="text-sm leading-relaxed">
+            {integrations['lead-routing']!.test}
+          </p>
+        </div>
+      </section>
+      <div class="mt-8 flex flex-wrap justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+        Using a MakerKit starter kit?
+        <a
+          class="inline-flex items-center gap-1 font-medium text-foreground hover:underline"
+          href="/docs#with-a-makerkit-starter-kit"
+        >
+          Install with the MakerKit CLI{' '}
+          <ArrowRight size={14} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </main>
+  <script>
+    if (location.hash.startsWith('#/notification-center/'))
+      location.replace('/examples/notification-center-full-notification-inbox');
+
+    const filters =
+      document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+
+    const cards = document.querySelectorAll<HTMLElement>('#components article');
+
+    for (const button of filters) {
+      button.addEventListener('click', () => {
+        for (const option of filters)
+          option.setAttribute('aria-pressed', String(option === button));
+
+        let count = 0;
+
+        for (const card of cards) {
+          card.hidden =
+            button.dataset.filter !== 'All' &&
+            button.dataset.filter !== card.dataset.group;
+
+          if (!card.hidden) count++;
+        }
+
+        document.querySelector('#count')!.textContent = String(count);
+      });
+    }
+  </script>
+</Shell>
+<style>
+  h1 {
+    word-spacing: 0.035em;
+  }
+</style>

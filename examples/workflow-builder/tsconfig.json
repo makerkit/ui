@@ -1,0 +1,65 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "paths": {
+      "@makerkit/workflows-core": [
+        "../../../stack/libraries/workflows/packages/core/dist/index.d.mts"
+      ],
+      "@makerkit/workflows": [
+        "../../../stack/libraries/workflows/packages/workflows/dist/index.d.mts"
+      ],
+      "@makerkit/workflows-testing": [
+        "../../../stack/libraries/workflows/packages/testing/dist/index.d.mts"
+      ],
+      "@makerkit/workflows-postgres": [
+        "../../../stack/libraries/workflows/packages/postgres/dist/index.d.mts"
+      ],
+
+      "@makerkit/forms": [
+        "../../../stack/libraries/forms/packages/forms/dist/index.d.mts"
+      ],
+      "@makerkit/forms-postgres": [
+        "../../../stack/libraries/forms/packages/postgres/dist/index.d.mts"
+      ],
+      "@makerkit/notifications": [
+        "../../../stack/libraries/notifications/dist/index.d.mts"
+      ],
+      "@makerkit/notifications/postgres": [
+        "../../../stack/libraries/notifications/dist/postgres.d.mts"
+      ],
+      "@makerkit/notifications/testing": [
+        "../../../stack/libraries/notifications/dist/testing.d.mts"
+      ],
+      "@makerkit/stack-kit": [
+        "../../../stack/libraries/stack-kit/dist/index.d.mts"
+      ],
+      "@makerkit/stack-kit/sql": [
+        "../../../stack/libraries/stack-kit/dist/sql.d.mts"
+      ],
+      "@makerkit/stack-kit/testing": [
+        "../../../stack/libraries/stack-kit/dist/testing.d.mts"
+      ],
+      "@makerkit/approvals": [
+        "../../../stack/libraries/approvals/dist/index.d.mts"
+      ],
+      "@makerkit/approvals/postgres": [
+        "../../../stack/libraries/approvals/dist/postgres.d.mts"
+      ],
+      "@kit/filters/model": ["../../components/filters/src/model.ts"],
+      "@kit/workflow-builder/model": [
+        "../../components/workflow-builder/src/model.ts"
+      ],
+      "@kit/workflow-builder": [
+        "../../dist/components/workflow-builder/src/index.d.ts"
+      ]
+    },
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx"
+  },
+  "include": ["*.mts", "*.ts"]
+}
