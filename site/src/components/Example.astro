@@ -205,7 +205,7 @@ const instructions: Record<string, string> = {
             {[shadcn, command].map((value, index) => (
               <div id={'install-' + index} hidden={index !== 0} class="space-y-3 text-sm leading-relaxed text-muted-foreground">
                 {index === 0 ? (
-                  <p><a class="text-foreground underline underline-offset-4" href="/docs#with-shadcn">Add the registry once</a>, then run this in the folder containing <code>components.json</code>.</p>
+                  <p>For standalone apps, <a class="text-foreground underline underline-offset-4" href="/docs#with-shadcn">add the registry once</a>, then run this in the folder containing <code>components.json</code>. In a kit, select <strong>MakerKit starter kit</strong> to reuse existing controls.</p>
                 ) : (
                   <p>{family.id === 'inbox' && 'Inbox requires Editor. '}Run this from the kit root with a clean working tree. Omit plugins already installed.</p>
                 )}
@@ -215,16 +215,16 @@ const instructions: Record<string, string> = {
                   <button data-copy={"command-" + index} class="rounded-md px-2 py-1 text-xs font-medium hover:bg-muted" aria-label="Copy command">Copy</button>
                 </div>
                 {index === 0 ? (
-                  <p>In the example, replace <code>@kit/</code> with <code>@/components/</code>.</p>
+                  <p>Import from <code>{'@/components/' + family.id}</code>.</p>
                 ) : (
                   <p>Edit the source in <code>{'packages/ui/src/plugins/' + family.id}</code>. Connect your records, permissions and save logic.</p>
                 )}
               </div>
             ))}
-            {family.snippet && [family.snippet, kitImports(family.snippet, plugins)].map((code, index) => (
+            {family.snippet && [family.snippet.replaceAll('@kit/', '@/components/'), kitImports(family.snippet, plugins)].map((code, index) => (
               <div id={'snippet-' + index} hidden={index !== 0} class="mt-7 overflow-hidden rounded-xl bg-[#16181d] text-zinc-100">
                 <div class="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5">
-                  <h3 class="flex items-center gap-2 font-mono text-xs"><CodeXml size={15} className="text-indigo-300" />{index ? '@kit/ui/plugins/' + family.id : family.packageName}</h3>
+                  <h3 class="flex items-center gap-2 font-mono text-xs"><CodeXml size={15} className="text-indigo-300" />{(index ? '@kit/ui/plugins/' : '@/components/') + family.id}</h3>
                   <button data-copy={'code-' + index} class="rounded-md px-2 py-1 text-xs font-medium text-zinc-300 hover:bg-white/10">Copy code</button>
                 </div>
                 <div id={'code-' + index} class="[&_pre]:max-h-[32rem] [&_pre]:overflow-auto [&_pre]:bg-transparent! [&_pre]:p-5 [&_pre]:text-[13px] [&_pre]:leading-6">

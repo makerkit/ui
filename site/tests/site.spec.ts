@@ -47,7 +47,7 @@ test('search, switch examples, edit the installation prompt and copy a starter',
   await expect(button(page, 'Copied')).toBeVisible();
 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-    '@kit/calendar',
+    '@/components/calendar',
   );
 
   await button(page, 'MakerKit starter kit').click();

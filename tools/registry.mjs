@@ -9,20 +9,22 @@ import { json, write } from './shared.mjs';
 import { workspaceItem } from './workspace-item.mjs';
 const hashes = {};
 const plugins = {};
-const idFilter = process.argv[2];
-const standalone = idFilter === '--shadcn';
+const standalone = process.argv[2] === '--shadcn';
+const siteKits = process.argv[2] === '--site-kits';
+const idFilter = standalone || siteKits ? undefined : process.argv[2];
 
 const registryDir =
   process.argv[3] === '--site' ? 'site/public/r' : 'artifacts/shadcn';
 
 const items = [];
-const candidates = selected(standalone ? undefined : idFilter);
-const fixture = !standalone && idFilter && process.argv[3] === '--fixture';
+const candidates = selected(idFilter);
+const fixture = idFilter && process.argv[3] === '--fixture';
 const entries = fixture ? candidates : candidates.filter(isPublished);
 assert.ok(entries.length, 'Component is not enabled for publication');
 
 const individual = idFilter ? 'artifacts/individual/' + idFilter : 'artifacts';
 const output = fixture ? 'hosts/registry-fixtures/' + idFilter : individual;
+const kitDir = siteKits ? 'site/public/r/kits' : output + '/r';
 
 const staged = new Map();
 
@@ -48,6 +50,10 @@ for (const component of entries) {
   staged.set(component, result);
 }
 
+// This directory belongs only to the generated MIT items. Rebuild it from
+// the current catalog so retired variants and disabled items disappear too.
+if (siteKits) fs.rmSync(kitDir, { recursive: true, force: true });
+
 // Validate every item before touching the previous catalog. A bad import or
 // missing file in a later package must not leave earlier hashes out of sync.
 for (const [component, result] of staged) {
@@ -68,9 +74,9 @@ for (const [component, result] of staged) {
     variants[variant] = { path: component.destination, envVars: [] };
 
     for (const major of majors) {
-      const file = `r/${variant}/v${major}/${id}.json`;
-      write(output + '/' + file, content);
-      hashes[file] = hash;
+      const file = `${variant}/v${major}/${id}.json`;
+      write(kitDir + '/' + file, content);
+      hashes['r/' + file] = hash;
     }
   }
 
@@ -87,7 +93,7 @@ for (const entry of candidates.filter((item) => !staged.has(item))) {
 
   for (const [variant, majors] of Object.entries(entry.kits)) {
     for (const major of majors)
-      fs.rmSync(`${output}/r/${variant}/v${major}/${entry.id}.json`, {
+      fs.rmSync(`${kitDir}/${variant}/v${major}/${entry.id}.json`, {
         force: true,
       });
   }
@@ -114,6 +120,10 @@ if (standalone) {
   });
 
   console.log('Built ' + items.length + ' shadcn items in ' + registryDir);
+} else if (siteKits) {
+  console.log(
+    'Built ' + Object.keys(hashes).length + ' kit items in ' + kitDir,
+  );
 } else {
   write(output + '/catalog.json', { plugins });
   write(output + '/hashes.json', hashes);

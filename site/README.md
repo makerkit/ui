@@ -19,7 +19,7 @@ Visit [the catalog](http://127.0.0.1:4321/), [studio scheduling](http://127.0.0.
 
 1. Import this repository and set the project **Root Directory** to `site`. Enable **Include source files outside of the Root Directory in the Build Step** so the workspace packages, previews, guides and lockfile are available.
 2. Select Node.js 24.x. Leave the install, build and output settings at their defaults. [vercel.json](vercel.json) pins pnpm for the frozen workspace install and runs the Astro build. The [Vercel adapter](https://docs.astro.build/en/guides/integrations-guide/vercel/) writes static pages, registry files and the API function to `site/.vercel/output`.
-3. Deploy without any private tokens, host paths or Stack environment variables. Check `/api/variants`, `/r/registry.json` and `/embed/studio-booking` on the deployment.
+3. Deploy without any private tokens, host paths or Stack environment variables. Check `/api/variants`, `/r/registry.json`, `/r/kits/next-supabase/v4/inbox.json` and `/embed/studio-booking` on the deployment.
 
 To exercise the packaged function locally after installing dependencies, run both commands from the repository root.
 
@@ -36,9 +36,16 @@ Form Studio stays in the private development explorer. Public builds omit its gu
 
 To include the builder, export `NEXT_PUBLIC_ENABLE_FORM_STUDIO=true` in the build environment before running the registry, Astro build and site tests. Use the same flag for the makerkit-next build. Redeploy the UI site first when enabling it. To withdraw it, unset the flag, rebuild both sites and replace the previous deployment including registry files.
 
-## Public shadcn registry
+## Component registries
 
-Astro runs `tools/registry.mjs --shadcn --site` before dev and build. The generated `site/public/r/` directory is ignored by Git. Restart the dev server after component source changes to refresh it. The adapter includes the generated registry in its static output. Keep the workspace registry and host files outside the public directory.
+Astro generates both formats from the published MIT components on dev startup and every build. Restart the dev server after component source changes. The Node and Vercel builds check the final static output against the catalog. Missing, changed or unexpected files fail the build. Keep the generated `site/public/r/` directory out of Git.
+
+- **Starter kits** use the MakerKit CLI. After the existing membership check, makerkit.dev serves local plugins first and looks up missing versioned items at `https://ui.makerkit.dev/r/kits/<variant>/v<major>/<id>.json`. The UI site serves these MIT files publicly. The generator reads only the component manifest, README and approved source. Keep licensed kit files, private fixtures and the local artifacts directory out of the deployment.
+- **Standalone React apps** use the shadcn registry below. It installs controls and rewrites imports to `@/components/…`. Running this command inside a starter kit can overwrite shared controls.
+
+Deploy the UI site before enabling the makerkit.dev fallback. Subsequent component updates ship with the UI site alone. Copying JSON into the marketing site would hide newer versions. Adding a new plugin ID also requires registering it in the MakerKit CLI catalog.
+
+### Standalone shadcn registry
 
 The [registry index](https://ui.makerkit.dev/r/registry.json) lists the components. Configure `@makerkit` as `https://ui.makerkit.dev/r/{name}.json` in the consumer’s `components.json`. For local checks, use `http://127.0.0.1:4321/r/{name}.json`. Run `npx shadcn@4.24.1 search @makerkit` and `npx shadcn@4.24.1 add @makerkit/inbox --dry-run` in that app. See the [standalone example](../examples/shadcn/README.md) for the complete catalog check.
 

@@ -28,20 +28,18 @@ export default defineConfig({
   integrations: [
     react(),
     {
-      name: 'makerkit-shadcn-registry',
+      name: 'makerkit-registries',
       hooks: {
         'astro:config:setup': async ({ command }) => {
           await prepareControls();
           if (command !== 'build' && command !== 'dev') return;
 
-          execFileSync(
-            process.execPath,
-            ['tools/registry.mjs', '--shadcn', '--site'],
-            {
+          for (const args of [['--shadcn', '--site'], ['--site-kits']]) {
+            execFileSync(process.execPath, ['tools/registry.mjs', ...args], {
               cwd: root,
               stdio: 'inherit',
-            },
-          );
+            });
+          }
         },
       },
     },

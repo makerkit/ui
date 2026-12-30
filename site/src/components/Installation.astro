@@ -19,9 +19,10 @@ const { targets, plugins, controls, runtime, sources, paths } =
   </div>
   <details name="installation" id="with-shadcn" open>
     <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 font-medium">
-      With shadcn Base UI <ChevronDown size={16} />
+      Standalone app with shadcn Base UI <ChevronDown size={16} />
     </summary>
     <div class="px-4 pb-3">
+      <p>Using a starter kit? <a href="#with-makerkit">Use the MakerKit CLI</a> to keep your existing controls and imports.</p>
       <p><strong>1. Add the registry once.</strong> Run this in the folder with
         <code>components.json</code>. Skip it if you already added <code>@makerkit</code>.
       </p>
@@ -42,7 +43,8 @@ const { targets, plugins, controls, runtime, sources, paths } =
     </summary>
     <div class="px-4 pb-3">
       <p>
-        Run these commands from the kit root. Use the GitHub username connected
+        Run the MakerKit CLI from the kit root. It reuses your existing <code>@kit/ui</code> controls.
+        Use the GitHub username connected
         to MakerKit. Skip initialization if already configured.
       </p>
       <pre data-language="sh"><code>{'npx @makerkit/cli plugins init\nnpx @makerkit/cli plugins list'}</code></pre>

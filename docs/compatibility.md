@@ -13,13 +13,13 @@ Each MakerKit UI package targets the web kits below. The [registry catalog](../t
 
 ## Check your workspace
 
-- Keep the editable source in `packages/<id>` in your kit. The app and its UI packages should resolve the same React 19 and React DOM installations. If a component reports an invalid hook call, check for duplicate copies.
+- Use the [MakerKit CLI](../README.md#build-with-makerkit-starter-kits) in a kit. New installs live in `packages/ui/src/plugins/<id>` and export `@kit/ui/plugins/<id>`. Keep existing `packages/<id>` installs and their imports in place. If a component reports an invalid hook call, check for duplicate copies of React 19 or React DOM.
 - Check the public `@kit/ui` exports required by your component. The kit supplies the theme, focus management and portals. For example, [Kanban](../components/kanban/README.md) uses Button, Dialog and Select. Its move dialog needs `initialFocus`, `finalFocus` and `showCloseButton` on DialogContent and `alignItemWithTrigger` on SelectContent.
 - In TanStack Start, make sure `apps/web/src/styles.css` scans the installed workspace packages for utility classes.
-- In both Void kits, include nested dependencies in the Vite optimizer for the client and `void_worker`. For example, Kanban needs `@kit/kanban > @dnd-kit/core`. Restart the development server after changing the optimizer configuration.
+- In both Void kits, check the Vite optimizer for the client and `void_worker`. For example, the CLI adds `@kit/ui > @dnd-kit/core` for Kanban. Restart the development server after changing the optimizer configuration.
 
 ## Component dependencies
 
 [Inbox](../components/inbox/README.md) requires [Editor](../components/editor/README.md). Editor uses Lexical 0.54.0. If you add extensions, keep the Lexical packages on the same version. See [optional Editor integrations](editor-forms.md) to connect your kit’s attachment control.
 
-Use [Filters](../components/filters/README.md) in a client component for interactive conditions. Import `@kit/filters/model` on the server to validate conditions without loading the UI.
+Use [Filters](../components/filters/README.md) in a client component for interactive conditions. For a new CLI install, import `@kit/ui/plugins/filters/model` on the server to validate conditions without loading the UI.

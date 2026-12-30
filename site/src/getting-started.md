@@ -2,13 +2,15 @@
 
 > **v1 Alpha** · Component APIs and installation steps may change before the stable release.
 
-**Choose one installation method.** For a React app with shadcn Base UI, follow the three steps below. Using a [MakerKit starter kit](#with-a-makerkit-starter-kit)? Skip to the MakerKit CLI. If you maintain your own UI controls, see [manual installation](#manual-installation).
+**Choose one installation method.** Use the [MakerKit CLI in a starter kit](#with-a-makerkit-starter-kit) or [shadcn in a standalone React app](#with-shadcn). Both install editable source. If you maintain your own UI controls, see [manual installation](#manual-installation).
 
 MakerKit UI uses the [MIT license](/license). MakerKit starter kits and third-party dependencies have their own licenses.
 
 Already have an earlier copy? Read the [changelog](/changelog) before updating. Commit your edits, review the incoming changes and test the affected workflows.
 
 ## With shadcn
+
+These commands are for standalone apps. In a [MakerKit starter kit](#with-a-makerkit-starter-kit), `shadcn add @makerkit/…` can prompt you to overwrite shared controls and leave unresolved `@/components/…` imports.
 
 You’ll need React 19, TypeScript, Tailwind CSS 4 and [shadcn Base UI](https://ui.shadcn.com/docs/installation). We tested the Nova style with the default aliases. You don’t need a MakerKit account.
 
@@ -69,7 +71,7 @@ Open **Company**, select **Acme Studio** and clear the selection. Run your app�
 
 ## With a MakerKit starter kit
 
-Use the MakerKit CLI from the root of your starter kit. Skip `plugins init` if you’ve already set it up. When prompted, use the GitHub username linked to MakerKit.
+Use the MakerKit CLI from the kit root, even if you see a `components.json` in `packages/ui`. The CLI reuses your existing `@kit/ui` controls. Skip `plugins init` if you’ve already set it up. When prompted, use the GitHub username linked to MakerKit.
 
 ```sh
 npx @makerkit/cli plugins init

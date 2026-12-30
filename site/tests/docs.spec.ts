@@ -53,6 +53,11 @@ test('usage guides cover the public catalog and link each example back to its co
     await page.getByRole('tab', { name: 'Preview', exact: true }).click();
     await expect(page.locator('#install')).toHaveCount(1);
     const steps = page.locator('#with-shadcn pre');
+
+    await expect(
+      page.locator('#with-shadcn a[href="#with-makerkit"]'),
+    ).toBeVisible();
+
     await expect(steps.first()).toHaveText(setup);
     await expect(steps.last()).toContainText("from '@/components/" + id + "'");
     const command = steps.nth(1);

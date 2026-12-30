@@ -29,4 +29,4 @@ Run `pnpm exec changeset` for customer-visible changes. Select the affected pack
 
 For a release, review `pnpm exec changeset status`, then summarize the pending notes in [CHANGELOG.md](../CHANGELOG.md) before running `pnpm exec changeset version`. Changesets consumes the pending files and updates the affected private package versions. Keep the catalog version in the root `package.json` and the newest level-two changelog heading in sync. The site renders that file at `/changelog`. Use absolute `https://ui.makerkit.dev` links so the same notes work on GitHub.
 
-Run `pnpm ready`, `pnpm check:targets` and the [site checks](../site/README.md#verify-and-serve). Inspect the generated public registry and verify the release against clean consumers separately. Keep the kit checkouts and workspace registry private.
+Run `pnpm ready`, `pnpm check:targets` and the [site checks](../site/README.md#verify-and-serve). The site build generates and checks both [public MIT formats](../site/README.md#component-registries). Keep licensed kit checkouts and private fixtures out of the release. Verify clean consumer installs separately.

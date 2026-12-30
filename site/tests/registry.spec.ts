@@ -46,6 +46,34 @@ test('shadcn index serves every standalone component and its dependencies', asyn
   }
 });
 
+test('kit URLs serve workspace items and keep standalone aliases out of kit source', async ({
+  request,
+}) => {
+  for (const id of ['editor', 'inbox']) {
+    const response = await request.get(
+      '/r/kits/next-supabase/v4/' + id + '.json',
+    );
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/json');
+    const item = await response.json();
+    expect(item.name).toBe(id);
+    expect(item.meta.workspacePackage.kits['next-supabase']).toContain(4);
+    expect(item.registryDependencies).toEqual(id === 'inbox' ? ['editor'] : []);
+
+    for (const file of item.files) {
+      expect(file.target.startsWith('packages/' + id + '/')).toBe(true);
+
+      if (file.target.includes('/src/'))
+        expect(file.content).not.toContain('@/components/');
+    }
+  }
+
+  for (const path of ['next-supabase/v3/inbox', 'next-supabase/v4/feedback']) {
+    expect((await request.get('/r/kits/' + path + '.json')).status()).toBe(404);
+  }
+});
+
 test('Form Studio publication covers the catalog, direct URLs and registry files', async ({
   request,
 }) => {
@@ -63,6 +91,7 @@ test('Form Studio publication covers the catalog, direct URLs and registry files
     '/embed/form-studio',
     '/examples/form-studio-start-from-scratch',
     '/r/form-studio.json',
+    '/r/kits/next-supabase/v4/form-studio.json',
   ]) {
     expect((await request.get(path)).status(), path).toBe(enabled ? 200 : 404);
   }

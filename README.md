@@ -6,7 +6,7 @@
 
 **Editable React components for SaaS applications.** Give a sales team three views of the same deals, let customers book appointments, or route a form submission to the right reviewer.
 
-Install any published component family with shadcn/ui or use them in a [MakerKit starter kit](https://makerkit.dev). Connect them to [MakerKit Stack](https://makerkit.dev/docs/stack) or your existing services. Your app owns the data, permissions and business rules.
+Use the [MakerKit CLI in a starter kit](#build-with-makerkit-starter-kits) or [shadcn/ui in a standalone React app](#install-with-shadcnui). Both install editable source. Connect it to [MakerKit Stack](https://makerkit.dev/docs/stack) or your existing services. Your app owns the data, permissions and business rules.
 
 [Changelog](CHANGELOG.md) · [MIT license](LICENSE) · [Component gallery](#components) · [Install with shadcn/ui](#install-with-shadcnui) · [MakerKit starter kits](#build-with-makerkit-starter-kits) · [MakerKit Stack](#connect-makerkit-stack) · [Local explorer](#run-the-explorer) · [Contributing](#contributing)
 
@@ -397,7 +397,9 @@ See the [Forms walkthrough](docs/forms.md) for the local Stack setup and end-to-
 
 ## Build with MakerKit starter kits
 
-Run the MakerKit CLI in your starter kit’s root. Skip `plugins init` if you’ve already set it up. Check `plugins list` for the components available to your kit before adding them.
+Use the MakerKit CLI from the kit root, even if the kit has a `components.json`. It reuses the kit’s `@kit/ui` controls. Running `shadcn add @makerkit/…` in a kit can prompt you to overwrite those controls and leave unresolved `@/components/…` imports.
+
+Skip `plugins init` if you’ve already set it up. Check `plugins list` for the components available to your kit before adding them.
 
 ```sh
 npx @makerkit/cli plugins init

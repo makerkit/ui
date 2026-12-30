@@ -4,6 +4,8 @@
 
 Install any published component family into a plain React 19 app. The local registry serves editable TypeScript source without a MakerKit workspace, CLI, account or token. The example keeps one invoice in memory. Reload to reset it.
 
+In a [MakerKit starter kit](../../README.md#build-with-makerkit-starter-kits), use the MakerKit CLI. The commands below assume standalone import paths and can prompt you to replace the kit’s shared controls.
+
 Before updating a customized component, read the [changelog](../../CHANGELOG.md) and commit your local edits so you can review the diff.
 
 ## Use the site registry
