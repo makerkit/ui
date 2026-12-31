@@ -226,7 +226,7 @@ export function useDesignSurface(
 
       if (block) {
         const r = block.getBoundingClientRect();
-        el.scrollTop += r.top - el.getBoundingClientRect().top - scroll.offset;
+        el.scrollBy(0, r.top - el.getBoundingClientRect().top - scroll.offset);
       }
     } else {
       const ref =

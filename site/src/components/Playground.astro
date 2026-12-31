@@ -12,6 +12,7 @@ const sources = import.meta.glob<string>(
     '../../../previews/{integration-center,document-builder,logic-engine}/index.tsx',
     '../../../previews/logic-engine/{expenses,renewals,support}.tsx',
     '../widgets/*.tsx',
+    '../../../previews/agentic/{compose,history,tools,minimal,queue,plan,question,tasks,evidence,revisions}.tsx',
     '../../../previews/{calendar,importer,notification-center}/minimal.tsx',
   ],
   { query: '?raw', import: 'default' },
@@ -40,7 +41,8 @@ const demos = await Promise.all(
 
 <div
   id="playground"
-  class="mb-7 scroll-mt-5 rounded-2xl border bg-background shadow-xs"
+  class="mb-7 min-w-0 scroll-mt-5 rounded-2xl border bg-background shadow-xs"
+  data-family={family.id}
 >
   <div class="flex items-center justify-between gap-2 border-b px-3 py-2">
     <div
@@ -80,11 +82,15 @@ const demos = await Promise.all(
     <div
       role="group"
       aria-label="Example type"
-      class="flex flex-wrap gap-1 border-b px-2 py-2 sm:gap-1.5 sm:px-4 sm:py-3"
+      class:list={[
+        'gap-1 border-b px-2 py-2',
+        family.id === 'agentic' ? 'agentic-choices' : 'flex flex-wrap sm:gap-1.5 sm:px-4 sm:py-3',
+      ]}
     >
       {demos.map(({ label }, index) => (
         <button
           data-choice
+          type="button"
           aria-pressed={index === 0 ? 'true' : 'false'}
           class="rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground aria-pressed:bg-blue-50 aria-pressed:text-blue-700 dark:aria-pressed:bg-blue-400/15 dark:aria-pressed:text-blue-300"
         >
@@ -111,7 +117,7 @@ const demos = await Promise.all(
                 'max-w-sm',
             ]}
           >
-            <Widget client:only="react" {file}>
+            <Widget client:only="react" {file} defer={family.id === 'agentic' && index > 0}>
               <p slot="fallback" role="status">Loading example…</p>
             </Widget>
           </div>
@@ -148,6 +154,24 @@ const demos = await Promise.all(
         choice.setAttribute('aria-pressed', String(i === index));
         widgets[i]!.hidden = sources[i]!.hidden = i !== index;
       });
+
+      widgets[index]!.dispatchEvent(new Event('show-example'));
+    };
+
+    button.onkeydown = (event) => {
+      const last = choices.length - 1;
+
+      const target = new Map([
+        ['ArrowRight', index === last ? 0 : index + 1],
+        ['ArrowLeft', index === 0 ? last : index - 1],
+        ['Home', 0],
+        ['End', last],
+      ]).get(event.key);
+
+      if (target === undefined) return;
+      event.preventDefault();
+      choices[target]!.focus();
+      choices[target]!.click();
     };
   });
 
@@ -180,6 +204,32 @@ const demos = await Promise.all(
   });
 </script>
 <style>
+  #playground[data-family="agentic"] {
+    container-type: inline-size;
+  }
+  .agentic-choices {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .agentic-choices button {
+    min-height: 2rem;
+    padding-inline: 0.25rem;
+    overflow-wrap: anywhere;
+  }
+  @container (max-width: 30rem) {
+    .agentic-choices {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .agentic-choices button {
+      grid-column: span 4;
+    }
+    .agentic-choices button:nth-child(n+4):nth-child(-n+7) {
+      grid-column: span 3;
+    }
+    #playground[data-family="agentic"] .demo-stage {
+      padding: 0.625rem;
+    }
+  }
   .demo-stage {
     background-image: radial-gradient(
       color-mix(in srgb, var(--foreground) 9%, transparent) 0.7px,

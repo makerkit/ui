@@ -22,6 +22,7 @@ export function linkForms(cwd, packages) {
         'integration-center',
         'document-builder',
         'global-search',
+        'agentic',
         'approvals',
         'custom-dashboard',
         'forms',

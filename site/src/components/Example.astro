@@ -45,6 +45,10 @@ const command = 'npx @makerkit/cli plugins add ' + ids.join(' ');
 const integration = integrations[slug];
 
 const instructions: Record<string, string> = {
+  'agentic-coding-agent': 'Queue a follow-up, approve the patch and inspect the rerun. Use Checkpoints to compare or fork a version. Commands and files are simulated.',
+  'agentic-deep-research': 'Inspect a citation, include the staffing memo and rerun the analysis. Compare the new recommendation with the earlier report.',
+  'agentic-agent-operations': 'Review a stock transfer, answer a dispatch question and check the other jobs while they run. All changes stay in this demo.',
+  'agentic-trip-planner': 'Plan around rain in Porto. Choose which stops to change, check the sources and compare the revised day before saving.',
   'shared-inbox':
     'Open Maya’s conversation. Add an internal note, send a reply and choose Customer view to see what Maya sees. Try replying as Maya. All messages stay in this demo.',
   'studio-booking':

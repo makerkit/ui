@@ -11,6 +11,7 @@ import {
   Text,
 } from 'lucide-react';
 import {
+  createElement,
   memo,
   type KeyboardEvent,
   type PointerEvent,
@@ -126,7 +127,7 @@ export const Row = memo(
             }
           >
             <span className="w-4 text-end">{number}</span>
-            <Icon size={14} aria-hidden />
+            {createElement(Icon, { size: 14, 'aria-hidden': true })}
           </span>
           <span className="grid min-w-0 flex-1">
             <span className="truncate">{title}</span>

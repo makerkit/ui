@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { resolve } from 'node:path';
 
 import { selected, optimizerEntries } from './component.mjs';
-import { kitItem } from './kit-source.mjs';
+import { kitItem, workspaceFiles } from './kit-source.mjs';
 import { json, write } from './shared.mjs';
 import planVoid from './void.cjs';
 import { workspaceItem } from './workspace-item.mjs';
@@ -39,7 +39,8 @@ async function include(id) {
   if (packages.has(id)) return;
   const [entry] = selected(id, variant);
   const item = await kitItem(variant, workspaceItem(entry));
-  packages.set(id, { entry, item });
+  const files = await workspaceFiles({ item, destination: entry.destination });
+  packages.set(id, { entry, item, files });
   for (const dependency of item.registryDependencies) await include(dependency);
 }
 
@@ -75,8 +76,8 @@ const edits = planVoid(
   ),
 );
 
-for (const { entry, item } of packages.values()) {
-  for (const file of item.files) write(resolve(cwd, file.target), file.content);
+for (const { entry, files } of packages.values()) {
+  for (const file of files) write(resolve(cwd, file.target), file.content);
   app.dependencies[entry.packageName] = 'workspace:*';
 }
 
@@ -92,5 +93,12 @@ console.log(
   'Added ' +
     packages.size +
     ' packages. Run pnpm install --no-frozen-lockfile in ' +
-    cwd,
+    cwd +
+    '\n\nImport from:\n' +
+    [...packages.values()]
+      .map(
+        ({ entry }) =>
+          '  ' + entry.packageName + ' (' + entry.destination + ')',
+      )
+      .join('\n'),
 );

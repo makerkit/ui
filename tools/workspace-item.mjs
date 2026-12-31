@@ -1,20 +1,22 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { resolve } from 'node:path';
 
 import { selected } from './component.mjs';
 import {
   embedMoneyImports,
   verifyRegistryImports,
 } from './registry-imports.mjs';
-import { json } from './shared.mjs';
+import { json, root } from './shared.mjs';
 
 // Both distribution formats include the entry point, even when the installer
 // copies only TypeScript. Keep the notice with the code in either layout.
-const license = fs.readFileSync('LICENSE', 'utf8').trim();
+// Source paths start at this repository: the installer may run inside a kit.
+const license = fs.readFileSync(resolve(root, 'LICENSE'), 'utf8').trim();
 
 export function workspaceItem(component, standalone = false) {
   const { id, title, description, kits, uiExports, optimizeDeps } = component;
-  const dir = component.source + '/';
+  const dir = resolve(root, component.source) + '/';
   const pkg = json(dir + 'package.json');
 
   assert.ok(
@@ -95,7 +97,7 @@ export function workspaceItem(component, standalone = false) {
 
     for (const name of money.files) {
       const target = component.destination + '/src/money-input/' + name;
-      const source = money.source + '/src/' + name;
+      const source = resolve(root, money.source, 'src', name);
       assert(!fs.lstatSync(source).isSymbolicLink());
 
       files.push({

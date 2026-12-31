@@ -121,6 +121,8 @@ const imports: Record<string, string> = {
   'integration-center': 'IntegrationCenter',
   'document-builder': 'DocumentBuilder',
   'global-search': 'GlobalSearch',
+  agentic:
+    'AgentComposer, AgentTranscript, ToolCall, Approval, FileDiff, CommandOutput',
   approvals: 'ApprovalQueue, ApprovalReview',
   'custom-dashboard': 'CustomDashboard',
   metrics: 'MetricCard',
