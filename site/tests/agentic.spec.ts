@@ -12,6 +12,7 @@ test('the embedded coding agent keeps the composer inside the frame', async ({
   ]) {
     await page.setViewportSize(size);
     await expect(composer).toBeInViewport({ ratio: 1 });
+
     expect(
       await page.evaluate(() => document.documentElement.scrollHeight),
     ).toBe(size.height);
