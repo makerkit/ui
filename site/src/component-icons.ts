@@ -1,4 +1,5 @@
 import {
+  SquareTerminal,
   ListTree,
   Plug,
   FileText,
@@ -46,6 +47,7 @@ export const icons: Record<string, typeof Box> = {
   'integration-center': Plug,
   'document-builder': FileText,
   'global-search': Search,
+  agentic: SquareTerminal,
   approvals: ClipboardCheck,
   'custom-dashboard': LayoutDashboard,
   metrics: ChartNoAxesCombined,

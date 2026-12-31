@@ -21,6 +21,7 @@ const routing = projects.find(
 )!;
 
 const icons: Record<string, typeof Workflow> = {
+  'agentic-coding-agent': SquareTerminal,
   'lead-routing': Workflow,
   'studio-booking': CalendarDays,
   'kanban-pipeline': Columns3,
@@ -38,7 +39,7 @@ const groups = [
   },
   { name: 'Forms', ids: ['forms', 'form-studio', 'form-review'] },
   { name: 'Inputs', ids: ['entity-picker', 'properties', 'money-input'] },
-  { name: 'Automation', ids: ['workflow-builder', 'logic-engine', 'approvals', 'integration-center'] },
+  { name: 'Automation', ids: ['agentic', 'workflow-builder', 'logic-engine', 'approvals', 'integration-center'] },
 ];
 
 const order = [

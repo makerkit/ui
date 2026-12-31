@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { parseSync, Visitor } from 'vite-plus';
@@ -32,6 +32,32 @@ await test('release notes match the workspace version and packages stay private'
 // while this test prevents a workspace alias or relative import hiding a fork.
 await test('customer examples use only public package entry points', () => {
   const examples = {
+    'agentic/index': ['agentic'],
+    'agentic/itinerary-data': ['agentic'],
+    'agentic/itinerary': ['agentic'],
+    'agentic/plan': ['agentic'],
+    'agentic/question': ['agentic'],
+    'agentic/queue': ['agentic'],
+    'agentic/tasks': ['agentic'],
+    'agentic/evidence': ['agentic'],
+    'agentic/revisions': ['agentic'],
+    'agentic/run-controls': ['agentic'],
+    'agentic/backlog': ['agentic'],
+    'agentic/runs': ['agentic'],
+    'agentic/projects': [],
+    'agentic/operations': ['agentic'],
+    'agentic/operations-state': ['agentic'],
+    'agentic/research': ['agentic'],
+    'agentic/research-data': ['agentic'],
+    'agentic/compose': ['agentic'],
+    'agentic/tools': ['agentic'],
+    'agentic/history': ['agentic'],
+    'agentic/prompt': ['agentic'],
+    'agentic/navigation': ['agentic'],
+    'agentic/summary': ['agentic'],
+    'agentic/thread': ['agentic'],
+    'agentic/sandbox': ['agentic'],
+    'agentic/minimal': ['agentic'],
     'form-studio/layout': ['form-studio'],
     'form-review/decisions': ['form-review', 'filters'],
     'custom-dashboard/sources': ['custom-dashboard'],
@@ -76,12 +102,28 @@ await test('customer examples use only public package entry points', () => {
   const ui = new Set(components.flatMap((entry) => entry.uiExports));
 
   for (const [path, required] of Object.entries(examples)) {
-    const target = 'previews/' + path + '.tsx';
+    const source = 'previews/' + path;
+
+    const target = existsSync(source + '.tsx')
+      ? source + '.tsx'
+      : source + '.ts';
+
     const file = { target, content: readFileSync(target, 'utf8') };
     const used = new Set();
 
     for (const { value } of imports(file)) {
       if (value === 'react' || value === 'lucide-react') continue;
+      // The agent examples compose local views. Check every module in that
+      // example against the same public-import rules as a single-file preview.
+      if (path.startsWith('agentic/') && value.startsWith('./')) {
+        assert.ok(
+          Object.hasOwn(examples, 'agentic/' + value.slice(2)),
+          target + ' imports ' + value,
+        );
+
+        continue;
+      }
+
       const error = target + ' imports ' + value;
       assert.match(value, /^@kit\/[a-z-]+(?:\/[a-z-]+)?$/, error);
       const [, id, subpath] = value.split('/');
@@ -103,6 +145,31 @@ await test('customer examples use only public package entry points', () => {
 
     for (const id of required)
       assert.ok(used.has(id), target + ' must exercise @kit/' + id);
+  }
+});
+
+await test('the HTTP example keeps server code on the public model entry point', () => {
+  const expected = {
+    'api.ts': ['@kit/agentic/model'],
+    'transport.ts': ['@kit/agentic/model'],
+    'main.tsx': [
+      '@kit/agentic',
+      '@kit/agentic/model',
+      '@kit/ui/button',
+      '@kit/ui/textarea',
+    ],
+  };
+
+  for (const [name, modules] of Object.entries(expected)) {
+    const target = 'examples/agentic-stream/' + name;
+    const specs = imports({ target, content: readFileSync(target, 'utf8') });
+
+    const entries = specs
+      .map(({ value }) => value)
+      .filter((value) => value.startsWith('@kit/'));
+
+    assert.deepEqual(new Set(entries), new Set(modules), target);
+    assert.ok(!specs.some(({ value }) => value.startsWith('../')), target);
   }
 });
 

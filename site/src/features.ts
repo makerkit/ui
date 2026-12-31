@@ -2,6 +2,11 @@ import { examples } from './catalog';
 
 export const projects = [
   [
+    'agentic-coding-agent',
+    'Build a coding agent',
+    'Inspect a failed test, approve a patch and see the rerun.',
+  ],
+  [
     'lead-routing',
     'Build a workflow editor',
     'Change a budget rule and watch the same lead take a different path.',
@@ -46,6 +51,8 @@ export const capabilities: Record<string, string> = {
   'integration-center': 'Connect apps and review workspace permissions.',
   'document-builder': 'Arrange proposal sections and merge customer details.',
   'global-search': 'Find records and run actions from the keyboard.',
+  agentic:
+    'Build coding assistants, research workspaces and background operations consoles.',
   approvals: 'Compare a proposed change and approve or reject it.',
   'custom-dashboard': 'Arrange and resize widgets for each team.',
   metrics: 'Compare totals and inspect the underlying records.',

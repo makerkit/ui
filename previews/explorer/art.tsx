@@ -1013,7 +1013,44 @@ function LogicArt() {
   );
 }
 
+function AgentArt() {
+  return (
+    <div className={panel + ' w-[78%] overflow-hidden text-[2.6cqw]'}>
+      <div className="flex items-center gap-[2cqw] px-[3cqw] py-[2cqw]">
+        <span className="rounded-[1cqw] bg-orange-600 px-[1cqw] font-mono font-semibold text-white">
+          {'>_'}
+        </span>
+        Fix the cart total
+      </div>
+      <div className="mx-[3cqw] overflow-hidden rounded-[1cqw] border border-black/10 font-mono text-[2.3cqw] dark:border-white/15">
+        <div className="bg-zinc-500/5 px-[2cqw] py-[1cqw]">src/cart.ts</div>
+        <div className="bg-rose-500/10 px-[2cqw] py-[1cqw] text-rose-700 dark:text-rose-300">
+          − sum + item.price
+        </div>
+        <div className="bg-emerald-500/10 px-[2cqw] py-[1cqw] text-emerald-700 dark:text-emerald-300">
+          + sum + item.price * item.qty
+        </div>
+      </div>
+      <div className="flex items-center gap-[3cqw] px-[3cqw] py-[2.5cqw]">
+        Allow this edit?
+        <span className="ms-auto rounded-[1cqw] bg-zinc-900 px-[2cqw] py-[1cqw] text-white dark:bg-white dark:text-zinc-900">
+          Allow once
+        </span>
+        <span>Deny</span>
+      </div>
+    </div>
+  );
+}
+
 const artwork = new Map([
+  [
+    'agentic',
+    {
+      render: AgentArt,
+      color:
+        'from-orange-50 to-orange-200 dark:from-orange-950 dark:to-stone-950',
+    },
+  ],
   [
     'logic-engine',
     {

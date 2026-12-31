@@ -83,21 +83,30 @@ export function FormOutline({
   const focus = focusOf(selection);
   const target = focus && keyOf(focus);
 
-  // Selecting on the canvas shows the place in the structure as well.
+  const [shown, show] = useState<string>();
+
+  // Selecting on the canvas shows the place in the structure as well. Unfold it
+  // while rendering, so the row is there when the effect below scrolls to it.
+  if ((target || undefined) !== shown) {
+    show(target || undefined);
+
+    if (target) {
+      const [page = '', id = ''] = target.split('\n');
+      const path = pathTo(s, { page, id }).slice(0, -1);
+      const above = [page, ...path.map((b) => keyOf({ page, id: b.id }))];
+
+      if (above.some((key) => closed.has(key))) {
+        fold(new Set([...closed].filter((key) => !above.includes(key))));
+      }
+    }
+  }
+
   useEffect(() => {
     if (!target) {
       return;
     }
 
     const [page = '', id = ''] = target.split('\n');
-    const path = pathTo(s, { page, id }).slice(0, -1);
-    const above = [page, ...path.map((b) => keyOf({ page, id: b.id }))];
-
-    fold((old) =>
-      above.some((key) => old.has(key))
-        ? new Set([...old].filter((key) => !above.includes(key)))
-        : old,
-    );
 
     const frame = requestAnimationFrame(() =>
       surface.current

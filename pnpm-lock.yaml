@@ -241,6 +241,9 @@ importers:
       '@electric-sql/pglite':
         specifier: 'catalog:'
         version: 0.6.4
+      '@kit/agentic':
+        specifier: workspace:*
+        version: link:components/agentic
       '@kit/approvals':
         specifier: workspace:*
         version: link:components/approvals
@@ -355,6 +358,28 @@ importers:
       vite-plus:
         specifier: 'catalog:'
         version: 1.6.0(@astrojs/compiler-rs@0.5.3)(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(@vitest/ui@5.1.0)(jiti@2.7.0)(playwright@1.66.1)(typescript@7.1.2)(yaml@2.9.1)
+
+  components/agentic:
+    dependencies:
+      '@kit/ui':
+        specifier: workspace:*
+        version: link:../../site/ui
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
 
   components/approvals:
     dependencies:

@@ -14,6 +14,7 @@ const modules = import.meta.glob<{ default: ComponentType }>([
   '../../../previews/logic-engine/{expenses,renewals,support}.tsx',
   '../widgets/*.tsx',
   '!../widgets/form-studio.tsx',
+  '../../../previews/agentic/{compose,history,tools,minimal,queue,plan,question,tasks,evidence,revisions}.tsx',
   '../../../previews/{calendar,importer,notification-center}/minimal.tsx',
 ]);
 
@@ -22,23 +23,38 @@ if (process.env.NEXT_PUBLIC_ENABLE_FORM_STUDIO === 'true') {
     import('../widgets/form-studio');
 }
 
-export default function Widget({ file }: { file: string }) {
+export default function Widget({
+  file,
+  defer = false,
+}: {
+  file: string;
+  defer?: boolean;
+}) {
+  const [visited, visit] = useState(!defer);
   const [View] = useState(() => lazy(modules[file]!));
   const [version, setVersion] = useState(0);
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const panel = root.current!.closest('[data-widget]')!;
+    const panel = root.current!.closest<HTMLElement>('[data-widget]')!;
     const reset = () => setVersion((v) => v + 1);
+    const show = () => visit(true);
+    // The first switch may happen before this island hydrates.
+    if (!panel.hidden) show();
+    panel.addEventListener('show-example', show, { once: true });
     panel.addEventListener('reset-example', reset);
-    return () => panel.removeEventListener('reset-example', reset);
+
+    return () => {
+      panel.removeEventListener('show-example', show);
+      panel.removeEventListener('reset-example', reset);
+    };
   }, []);
 
   return (
     <div ref={root}>
       <Boundary key={version}>
         <Suspense fallback={<p role="status">Loading example…</p>}>
-          <View />
+          {visited && <View />}
         </Suspense>
       </Boundary>
     </div>

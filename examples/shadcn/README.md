@@ -53,11 +53,11 @@ Inspect the new directories under `src/components`. The CLI installs the shared 
 
 The Forms component uses ES2023 array methods. Use modern browsers and include `ES2023`, `DOM` and `DOM.Iterable` in your TypeScript `lib` setting when targeting earlier JavaScript versions.
 
-These 15 items pull in the remaining components through registry dependencies. Run this after registering `@makerkit` with the [site registry](../../README.md#install-with-shadcnui) or the local server above. Use the namespace exactly as configured above so sibling items resolve.
+These 16 items pull in the remaining components through registry dependencies. Run this after registering `@makerkit` with the [site registry](../../README.md#install-with-shadcnui) or the local server above. Use the namespace exactly as configured above so sibling items resolve.
 
 ```sh
 npx shadcn@4.24.1 add \
-  @makerkit/approvals @makerkit/calendar @makerkit/custom-dashboard \
+  @makerkit/agentic @makerkit/approvals @makerkit/calendar @makerkit/custom-dashboard \
   @makerkit/document-builder @makerkit/entity-picker @makerkit/file-manager \
   @makerkit/form-review @makerkit/workflow-builder @makerkit/global-search \
   @makerkit/importer @makerkit/inbox @makerkit/integration-center \

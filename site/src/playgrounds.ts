@@ -76,6 +76,58 @@ export const playgrounds: Record<string, string | readonly Variant[]> = {
   'integration-center': 'Reconnect HubSpot and sync the sample account.',
   'document-builder': 'Edit a section and preview the merged proposal.',
   'global-search': 'Open search and use the arrow keys to choose a result.',
+  agentic: [
+    [
+      'agentic/compose',
+      'Composer',
+      'Attach a source and preview the request sent to your provider.',
+    ],
+    [
+      'agentic/history',
+      'Sessions',
+      'Pin a handoff, search by team and switch sessions.',
+    ],
+    [
+      'agentic/tools',
+      'Tool activity',
+      'Open a log, inspect the patch and check the proposed changes.',
+    ],
+    [
+      'agentic/queue',
+      'Queue',
+      'Edit a photo request, move it ahead of the others and send it to the work list.',
+    ],
+    [
+      'agentic/plan',
+      'Plan',
+      'Edit the opening checklist. Approve the order and walk through each step.',
+    ],
+    [
+      'agentic/question',
+      'Question',
+      'Pick two workshops that fit your three-credit pass.',
+    ],
+    [
+      'agentic/tasks',
+      'Tasks',
+      'Retry the failed export, pause another and advance ten frames.',
+    ],
+    [
+      'agentic/minimal',
+      'Edit review',
+      'Apply selected edits or simulate a competing change to the draft.',
+    ],
+    [
+      'agentic/evidence',
+      'Citations',
+      'Inspect a numbered quote, then update the returns guide to see which claim needs review.',
+    ],
+    [
+      'agentic/revisions',
+      'Versions',
+      'Restore a design or simulate a later edit during confirmation.',
+    ],
+  ],
   approvals: 'Review the request and record a decision.',
   'custom-dashboard': 'Choose Customize to add a widget or change its size.',
   metrics: 'Select a metric to inspect the change since last month.',
