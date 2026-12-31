@@ -916,6 +916,23 @@ test('selection and drag stay fast with 100 questions', async ({ page: p }) => {
   expect(Math.max(...select)).toBeLessThan(500);
 });
 
+test('selecting on the canvas unfolds its page in the outline', async ({
+  page: p,
+}) => {
+  await open(p, 'large');
+  await layer(p, 's0_0').locator('[aria-expanded]').click();
+  await button(p, 'Collapse page 1').click();
+  await expect(layer(p, 't0')).toHaveCount(0);
+
+  await board(p, 't0').click();
+  await expect.poll(() => selected(p)).toEqual(['t0']);
+  await expect(layer(p, 't0')).toBeInViewport();
+
+  // It opens once for a new selection. Folding it again is up to the author.
+  await button(p, 'Collapse page 1').click();
+  await expect(layer(p, 't0')).toHaveCount(0);
+});
+
 test('pages reorder and layers rename in the outline', async ({ page: p }) => {
   await open(p, 'large');
   const nav = p.getByRole('navigation', { name: 'Page outline' });

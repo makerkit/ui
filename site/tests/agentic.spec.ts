@@ -1,5 +1,23 @@
 import { expect, test, type Page } from '@playwright/test';
 
+test('the embedded coding agent keeps the composer inside the frame', async ({
+  page,
+}) => {
+  await page.goto('/embed/agentic-coding-agent');
+  const composer = page.locator('[data-slot="agent-composer"]');
+
+  for (const size of [
+    { width: 1214, height: 553 },
+    { width: 356, height: 608 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect(composer).toBeInViewport({ ratio: 1 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight),
+    ).toBe(size.height);
+  }
+});
+
 test('agentic workspace and individual parts are available in the public gallery', async ({
   page,
 }) => {

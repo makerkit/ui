@@ -41,6 +41,9 @@ html.dark {
 html[data-embed] {
   --inbox-height: 100dvh;
 }
+html[data-embed] [data-slot='agent-workspace'] {
+  height: 100dvh;
+}
 #preview {
   --inbox-height: calc(100dvh - 13rem);
 }

@@ -7,4 +7,4 @@ Let people skip optional questions or write their own answers with `AgentQuestio
 
 Use `ScrollShadow` to show where more content sits beyond a fixed header or footer. The transcript, queue and session list use it automatically.
 
-Try each control in the interactive guide or run the local HTTP example to reconnect a stream and recover an approval receipt.
+Keep the coding agent composer in view when embedding the example in a shorter frame. Try each control in the interactive guide or run the local HTTP example to reconnect a stream and recover an approval receipt.
