@@ -8,7 +8,7 @@
 
 Use the [MakerKit CLI in a starter kit](#build-with-makerkit-starter-kits) or [shadcn/ui in a standalone React app](#install-with-shadcnui). Both install editable source. Connect it to [MakerKit Stack](https://makerkit.dev/docs/stack) or your existing services. Your app owns the data, permissions and business rules.
 
-[Changelog](CHANGELOG.md) · [MIT license](LICENSE) · [Component gallery](#components) · [Install with shadcn/ui](#install-with-shadcnui) · [MakerKit starter kits](#build-with-makerkit-starter-kits) · [MakerKit Stack](#connect-makerkit-stack) · [Local explorer](#run-the-explorer) · [Contributing](#contributing)
+[Changelog](CHANGELOG.md) · [MIT license](LICENSE) · [Component gallery](#components) · [Application screens](https://ui.makerkit.dev/screens) · [Install with shadcn/ui](#install-with-shadcnui) · [MakerKit starter kits](#build-with-makerkit-starter-kits) · [MakerKit Stack](#connect-makerkit-stack) · [Local explorer](#run-the-explorer) · [Contributing](#contributing)
 
 ## Install with shadcn/ui
 

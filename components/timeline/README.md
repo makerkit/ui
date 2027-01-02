@@ -6,6 +6,10 @@
 
 Use ActivityTimeline for one record, ActivityFeed for a compact cross-record list and Comment for messages. Your app supplies authorized records, order, navigation and writes. Timeline never fetches a member or interprets stored content as markup.
 
+Try the full-page [customer account example](https://ui.makerkit.dev/screens/account). Update account health and post an internal note. Filter the activity history to see each kind of entry.
+
+In the [client portal](https://ui.makerkit.dev/screens/client-portal#messages), a project conversation includes feedback from design reviews.
+
 ## Install Timeline
 
 Run `npx @makerkit/cli plugins add timeline` at the kit root. It adds editable source at `packages/ui/src/plugins/timeline`. Keep React 19 and React DOM as peers, the host's UI workspace package and Tailwind scanning `packages/*/src`. The client entry uses AlertDialog, Avatar, Button, Collapsible, DropdownMenu, Item, Separator, Skeleton and Tabs. The pure `@kit/timeline/model` entry works in loaders. Review local modifications against their saved bases on every upgrade.

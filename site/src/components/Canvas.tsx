@@ -121,7 +121,9 @@ export default function Canvas(props: Props) {
 
   return (
     <Boundary key={version}>
-      <Suspense fallback={<PreviewSpinner embed={!!props.embed} />}>
+      <Suspense
+        fallback={<PreviewSpinner area={props.embed ? 'screen' : 'preview'} />}
+      >
         <Mounted view={View} slug={props.slug} embed={!!props.embed} />
       </Suspense>
     </Boundary>

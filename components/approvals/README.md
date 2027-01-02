@@ -4,6 +4,10 @@
 
 Give a reviewer the original request, proposed changes and authorized actions together. Use `ApprovalReview` on a record page or `ApprovalQueue` to work through a list. The app owns authorization, data and mutations. The UI captures the revision being reviewed and keeps the decision and note together while saving.
 
+Try the full-page [budget requests example](https://ui.makerkit.dev/screens/budgets). Choose a request, compare the limits and confirm a decision. The queue, reserve and decision history update together.
+
+In the [client portal](https://ui.makerkit.dev/screens/client-portal), approve a packaging proof or request changes with a reason. The decision updates project progress and appears in Messages.
+
 ## Installation
 
 Run `npx @makerkit/cli plugins add data-table properties approvals` at the kit root if those packages are missing. Include the editable packages in the Tailwind scan. These components use React 19, Lucide and the host Button, Dialog and Textarea.

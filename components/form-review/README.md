@@ -6,6 +6,8 @@
 
 Install the editable packages with `npx @makerkit/cli plugins add editor forms data-table filters properties timeline metrics form-review`. Use React 19 and the Forms 1.0.1 packages. Keep charts in `@kit/form-review/analytics`.
 
+Try the full-page [lead intake example](https://ui.makerkit.dev/screens/intake). Choose a company to inspect the submitted answers and test how the routing rules apply.
+
 ## Display a historical response
 
 ```tsx

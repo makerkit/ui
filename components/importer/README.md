@@ -6,6 +6,8 @@
 
 Use this editable React 19 package for reviewed data transfers. Start with **ImportDialog** for an existing fixed file contract. Choose **ImportWizard** when people need to map their own headers, fix records or decide which matches to update. Use **MigrationWizard** for a server-directed sequence of files. Use **ExportDialog** for scoped downloads.
 
+Try the full-page [growth dashboard example](https://ui.makerkit.dev/screens/analytics). Choose a date range, open Export and select the columns to download as CSV.
+
 ## Installation
 
 Run `npx @makerkit/cli plugins add importer` at the kit root to install the source in `packages/ui/src/plugins/importer`. The host supplies React 19, React DOM, Tailwind scanning workspace source and public Button, Checkbox, Dialog, Input, Popover, Progress, Select and Table exports from `@kit/ui`. The package imports no database, storage, table engine or framework. Keep interactive callers inside a client boundary.

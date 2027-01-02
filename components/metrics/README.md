@@ -6,6 +6,10 @@
 
 Build a dashboard from authorized aggregates. MakerKit UI supplies editable presentation and controls. Your application chooses the meaning of each number and owns data access, queries, writes and delivery. Recharts draws the visualizations inside the host's shadcn chart container. Stack can supply event history, policy, capacity and background exports.
 
+Try the full-page [growth dashboard example](https://ui.makerkit.dev/screens/analytics). Change the date range and compare the daily report with the dashboard totals.
+
+The [email marketing dashboard](https://ui.makerkit.dev/screens/email-marketing) calculates open and click rates from delivery totals for the selected campaigns.
+
 ## Installation
 
 If `packages/ui/src/plugins/metrics` is missing, run `npx @makerkit/cli plugins add metrics`. Keep customer edits and review upgrades against the installed base. This package requires React 19, the host `@kit/ui` exports and its Recharts 3 catalog entry. Keep a single copy of each runtime.
@@ -36,6 +40,8 @@ export function Summary() {
 ```
 
 Use `relative` for proportional change, `absolute` for a difference in original units and `points` for percentage points. A drop from 3.1% to 2.4% is −0.7 pp. Set `direction` to `lower` for costs or `neutral` for context. Both zeroes show a flat result. A missing baseline or a move from zero to a nonzero value has no relative delta. The Internal Tools `changeOf` helper returns null for every zero baseline.
+
+Use `<MetricGroup separators borderless>` for a shared outline with thin dividers. The group draws the outline and `borderless` removes each card’s own border.
 
 Pass `state` for loading, empty, inactive, failed, unavailable, restricted or stale data. Only a stale result can stay visible alongside a warning. Use `retry` to refresh. Put supplementary actions beside a selectable label. Use `help` for calculation details and `description` for context people need without hovering.
 

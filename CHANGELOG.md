@@ -6,6 +6,16 @@
 
 This preview includes 24 editable React component families under the MIT license. [Install a component](https://ui.makerkit.dev/docs) with shadcn Base UI or the MakerKit CLI, or copy the source into your app. Your app supplies the records, permissions and save handlers.
 
+### Application screens
+
+Explore [ten interactive apps](https://ui.makerkit.dev/screens) built with MakerKit UI. Each includes a responsive sidebar, workspace search, sample records, copyable React source and an editable integration prompt. Changes stay in the current session. Reload or reset to restore the sample data.
+
+- **Work with records.** Save a filtered view in the [sales pipeline](https://ui.makerkit.dev/screens/pipeline) and follow the same deals across the board, table, calendar and forecast. Complete activities in bulk in the [production run sheet](https://ui.makerkit.dev/screens/studio#run-sheet) or export matching days from the [growth dashboard](https://ui.makerkit.dev/screens/analytics#daily-report).
+- **Test rules before applying them.** Compare current and proposed outcomes for [email segments](https://ui.makerkit.dev/screens/email-marketing#segment-rules), [support routing](https://ui.makerkit.dev/screens/support#routing-rules) and [budget reviews](https://ui.makerkit.dev/screens/budgets#review-policy). See which rule matched each record. You can also route [new enquiries](https://ui.makerkit.dev/screens/intake) and schedule [renewal follow-ups](https://ui.makerkit.dev/screens/account).
+- **Try a customer workflow.** Compare rooms and available times in [Room bookings](https://ui.makerkit.dev/screens/booking#new-booking). In the [client portal](https://ui.makerkit.dev/screens/client-portal), review artwork, request changes and confirm delivery details before the print handoff.
+
+Application screens, embedded previews and component examples now share a centered loading indicator that respects reduced motion.
+
 ### What you can build
 
 - **Agent workspaces.** Use [AI Agentic](https://ui.makerkit.dev/docs/agentic) to edit a plan and approve a patch in the [coding agent](https://ui.makerkit.dev/examples/agentic-coding-agent). The same collection powers [Deep Research](https://ui.makerkit.dev/examples/agentic-deep-research) for comparing cited reports, [Agent Operations](https://ui.makerkit.dev/examples/agentic-agent-operations) for managing concurrent jobs and a [trip planner](https://ui.makerkit.dev/examples/agentic-trip-planner) with undo.

@@ -62,7 +62,20 @@ test('featured prompts and setup guides match the components to install', async 
   page,
 }) => {
   await page.goto('/');
-  await expect(page.locator('#features a')).toHaveCount(4);
+
+  const destinations = await page
+    .locator('#features a')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+
+  expect(destinations).toEqual([
+    '/screens',
+    '/examples/agentic-coding-agent',
+    '/examples/lead-routing',
+    '/examples/studio-booking',
+    '/examples/kanban-pipeline',
+    '/examples/contact-import',
+  ]);
+
   await button(page, 'AI prompt').click();
   const area = page.getByLabel('Integration prompt');
 

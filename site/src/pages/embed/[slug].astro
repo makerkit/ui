@@ -18,6 +18,6 @@ const { slug, name, source, index } = Astro.props as Example;
   embed
 >
   <Canvas client:only="react" embed {slug} {source} {index}>
-    <PreviewSpinner slot="fallback" embed />
+    <PreviewSpinner slot="fallback" area="screen" />
   </Canvas>
 </Shell>

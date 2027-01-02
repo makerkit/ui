@@ -4,6 +4,8 @@
 
 **Built with** dnd kit (`@dnd-kit/core`) handles pointer dragging, collision detection and the drag overlay. The React board uses `@kit/ui` controls for move actions.
 
+Try the full-page [sales pipeline example](https://ui.makerkit.dev/screens/pipeline). Search for a company, move a deal and switch to the table. Open the company to edit the value and watch the forecast update.
+
 ## Create a board
 
 Save this example as a client component in your app.

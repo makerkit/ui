@@ -6,6 +6,8 @@
 
 Use a few rows for an inspector, a group for related edits and the same controls inside your own forms. Your application owns the page, permissions, persistence and record cache.
 
+Try the full-page [customer account example](https://ui.makerkit.dev/screens/account). Update account health and post an internal note. Filter the activity history to see each kind of entry.
+
 ## Installation
 
 The `properties` plugin adds editable source under `packages/ui/src/plugins/properties`. From the kit root, run `npx @makerkit/cli plugins add properties`. The package uses React 19, TanStack React Form 1.33.6, the host's public Button, Input, Calendar, Select and Popover and Tailwind scanning packages. The registry includes the shared Money Input source in this package. No separate plugin install is required. Place callbacks inside a client boundary. Import pure utilities from `@kit/properties/model` in loaders.

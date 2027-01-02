@@ -6,6 +6,8 @@
 
 Use `@kit/inbox` for your team’s queue, `@kit/inbox/chat` for the customer widget and `@kit/inbox/conversation` for a discussion on a record. Your app supplies the messages and handles each action.
 
+Try the full-page [support desk example](https://ui.makerkit.dev/screens/support). Reply to a customer, resolve the conversation and reopen it from Resolved.
+
 ## Install Inbox and Editor
 
 Install the Editor and Inbox plugins together from the kit root. Omit Editor if the kit already includes it.

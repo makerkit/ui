@@ -4,6 +4,8 @@
 
 **Built with** React 19, Lucide icons and the host Button, Input and Dialog controls. Use Global Search to navigate across record types. For a form field that assigns a person or saves a record ID, use Entity Picker.
 
+Try the full-page [support desk example](https://ui.makerkit.dev/screens/support). Press Ctrl/⌘ K and search for a customer or a queue to open it.
+
 ## Installation
 
 Run `npx @makerkit/cli plugins add global-search` at the kit root. Include the editable package in the Tailwind source scan. Keep the loader, navigation and authorization in the application.

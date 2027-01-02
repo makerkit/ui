@@ -32,6 +32,84 @@ await test('release notes match the workspace version and packages stay private'
 // while this test prevents a workspace alias or relative import hiding a fork.
 await test('customer examples use only public package entry points', () => {
   const examples = {
+    'screens/record-views': ['filters'],
+    'screens/decision-rules': ['data-table', 'filters', 'logic-engine'],
+    'screens/client-portal/handoff': ['filters', 'data-table', 'metrics'],
+    'screens/email-marketing/subscribers': ['filters', 'logic-engine'],
+    'screens/budgets/requests': ['properties', 'approvals'],
+    'screens/booking/reservations': ['filters', 'calendar', 'data-table'],
+    'screens/workspace': [
+      'data-table',
+      'global-search',
+      'notification-center',
+      'properties',
+    ],
+    'screens/email-marketing': ['metrics', 'data-table'],
+    'screens/email-marketing/letters': ['editor'],
+    'screens/client-portal': [
+      'approvals',
+      'editor',
+      'file-manager',
+      'metrics',
+      'timeline',
+    ],
+    'screens/client-portal/artwork': [],
+    'screens/booking/rooms': ['calendar'],
+    'screens/booking': ['calendar', 'metrics'],
+    'screens/analytics': [
+      'filters',
+      'metrics',
+      'custom-dashboard',
+      'integration-center',
+      'importer',
+      'data-table',
+    ],
+    'screens/studio': [
+      'filters',
+      'data-table',
+      'entity-picker',
+      'agentic',
+      'calendar',
+      'document-builder',
+      'file-manager',
+      'properties',
+    ],
+    'screens/support/conversations': ['editor', 'inbox'],
+    'screens/support': [
+      'filters',
+      'data-table',
+      'editor',
+      'entity-picker',
+      'inbox',
+      'properties',
+    ],
+    'screens/intake': [
+      'filters',
+      'forms',
+      'form-review',
+      'workflow-builder',
+      'logic-engine',
+      'data-table',
+      'metrics',
+    ],
+    'screens/account/history': ['editor'],
+    'screens/account': [
+      'filters',
+      'metrics',
+      'editor',
+      'file-manager',
+      'properties',
+      'timeline',
+    ],
+    'screens/budgets': ['money-input', 'approvals', 'data-table', 'filters'],
+    'screens/pipeline': [
+      'calendar',
+      'metrics',
+      'data-table',
+      'filters',
+      'kanban',
+      'properties',
+    ],
     'agentic/index': ['agentic'],
     'agentic/itinerary-data': ['agentic'],
     'agentic/itinerary': ['agentic'],
@@ -113,6 +191,30 @@ await test('customer examples use only public package entry points', () => {
 
     for (const { value } of imports(file)) {
       if (value === 'react' || value === 'lucide-react') continue;
+
+      if (
+        path.startsWith('screens/') &&
+        value === '../record-views' &&
+        path.split('/').length === 3
+      )
+        continue;
+
+      if (path.startsWith('screens/') && value.startsWith('./')) {
+        const module = 'screens/' + value.slice(2);
+
+        assert.ok(
+          ([
+            'screens/workspace',
+            'screens/record-views',
+            'screens/decision-rules',
+          ].includes(module) ||
+            module.startsWith(path + '/')) &&
+            Object.hasOwn(examples, module),
+          target + ' imports ' + value,
+        );
+
+        continue;
+      }
       // The agent examples compose local views. Check every module in that
       // example against the same public-import rules as a single-file preview.
       if (path.startsWith('agentic/') && value.startsWith('./')) {

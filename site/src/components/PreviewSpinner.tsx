@@ -1,18 +1,41 @@
-import { LoaderCircle } from 'lucide-react';
+const sizes = {
+  screen: 'min-h-dvh',
+  preview: 'min-h-72',
+  example: 'min-h-32',
+};
 
-export default function PreviewSpinner({ embed = false }: { embed?: boolean }) {
+export default function PreviewSpinner({
+  area = 'preview',
+}: {
+  area?: keyof typeof sizes;
+}) {
   return (
     <div
       role="status"
-      className={
-        'grid place-items-center ' + (embed ? 'min-h-dvh' : 'min-h-72')
-      }
+      data-preview-spinner={area}
+      className={'grid place-items-center ' + sizes[area]}
     >
-      <LoaderCircle
+      <svg
         aria-hidden="true"
-        className="text-muted-foreground size-6 motion-safe:animate-spin"
-      />
-      <span className="sr-only">Loading preview…</span>
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeWidth="2.4"
+        className={
+          'text-foreground/80 ' + (area === 'screen' ? 'size-7' : 'size-6')
+        }
+      >
+        {Array.from({ length: 8 }, (_, i) => (
+          <path
+            key={i}
+            d="M12 2v4"
+            transform={`rotate(${i * 45} 12 12)`}
+            opacity={(i + 1) / 8}
+          />
+        ))}
+      </svg>
+      <span className="sr-only">Loading {area}…</span>
     </div>
   );
 }

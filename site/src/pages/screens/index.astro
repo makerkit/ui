@@ -1,0 +1,139 @@
+---
+import { ArrowUpRight, Search } from 'lucide-react';
+import Shell from '../../components/Shell.astro';
+import { screens } from '../../screens';
+---
+
+<Shell
+  title="Application screens"
+  description="Explore full-page SaaS screens built with MakerKit UI. Try each workflow and copy the React source for your app."
+>
+  <main
+    id="main"
+    class="mx-auto max-w-[1320px] px-5 py-12 sm:px-8 lg:px-12 lg:py-16"
+  >
+    <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">
+      Application screens
+    </h1>
+    <div class="mt-4 flex flex-wrap items-end justify-between gap-5">
+      <p class="max-w-xl text-pretty text-muted-foreground sm:text-lg">
+        Explore {screens.length} interactive apps built with{' '}
+        {new Set(screens.flatMap((s) => s.components.map((c) => c.id))).size}{' '}
+        components. Switch sections, edit sample data and copy the React source.
+      </p>
+      <label class="flex h-10 w-full items-center gap-2 rounded-lg border px-3 text-sm text-muted-foreground focus-within:ring-2 focus-within:ring-ring sm:w-80">
+        <Search size={16} />
+        <input
+          id="screen-filter"
+          type="search"
+          aria-label="Filter apps by name or component"
+          placeholder="Find an app or component…"
+          class="min-w-0 flex-1 bg-transparent text-foreground outline-none"
+        />
+      </label>
+    </div>
+    <p
+      id="screen-status"
+      aria-live="polite"
+      class="mt-6 text-sm text-muted-foreground empty:hidden"
+    ></p>
+    <div class="mt-10 grid gap-x-7 gap-y-12 lg:grid-cols-2">
+      {screens.map(
+        ({ name, slug, href, team, description, components, workspace }) => (
+          <article
+            data-keywords={[
+              name,
+              workspace,
+              team,
+              description,
+              ...components.flatMap((c) => [c.id, c.title]),
+            ]
+              .join(' ')
+              .toLowerCase()}
+            class="flex min-w-0 flex-col gap-5"
+          >
+            <a
+              {href}
+              aria-label={'Preview ' + name}
+              class="group overflow-hidden rounded-xl border bg-muted/60 p-2.5 sm:p-4"
+            >
+              {['light', 'dark'].map((theme) => (
+                <img
+                  class:list={[
+                    'rounded-lg border shadow-sm transition-transform motion-safe:group-hover:scale-[1.015]',
+                    theme === 'light' ? 'dark:hidden' : 'hidden dark:block',
+                  ]}
+                  src={'/screens/' + slug + '-' + theme + '.png'}
+                  width="1440"
+                  height="900"
+                  alt=""
+                />
+              ))}
+            </a>
+            <div class="flex flex-1 flex-col items-start">
+              <p class="text-sm font-medium text-muted-foreground">{team}</p>
+              <h2 class="mt-1 text-2xl font-semibold tracking-tight">
+                <a class="hover:underline" {href}>
+                  {name}
+                </a>
+              </h2>
+              <p class="mt-2 text-pretty text-muted-foreground">
+                {description}
+              </p>
+              <div class="mt-4 mb-5 flex flex-wrap gap-1.5">
+                {components.map((c) => (
+                  <a
+                    class="rounded-md border px-2 py-1 text-xs font-medium hover:bg-muted"
+                    href={'/docs/' + c.id}
+                  >
+                    {c.title}
+                  </a>
+                ))}
+              </div>
+              <a
+                class="mt-auto inline-flex items-center gap-2 rounded-lg bg-foreground px-4 py-2.5 text-sm font-medium text-background hover:opacity-85"
+                {href}
+              >
+                Open screen <ArrowUpRight size={16} />
+              </a>
+            </div>
+          </article>
+        ),
+      )}
+    </div>
+  </main>
+</Shell>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('#screen-filter')!;
+  const status = document.getElementById('screen-status')!;
+
+  const cards = document.querySelectorAll<HTMLElement>(
+    'article[data-keywords]',
+  );
+
+  function filterScreens() {
+    const query = input.value.toLowerCase().trim();
+    const words = query.split(/\s+/);
+    let count = 0;
+
+    for (const card of cards) {
+      card.hidden = !words.every((word) =>
+        card.dataset.keywords!.includes(word),
+      );
+
+      if (!card.hidden) count++;
+    }
+
+    status.textContent = '';
+    if (!query) return;
+
+    if (count)
+      status.textContent =
+        count === 1 ? '1 matching app' : count + ' matching apps';
+    else status.textContent = 'No matching apps. Try “calendar” or “inbox”.';
+  }
+
+  input.addEventListener('input', filterScreens);
+  window.addEventListener('pageshow', filterScreens);
+</script>

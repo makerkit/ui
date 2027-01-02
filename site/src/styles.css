@@ -47,3 +47,15 @@ html[data-embed] [data-slot='agent-workspace'] {
 #preview {
   --inbox-height: calc(100dvh - 13rem);
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-preview-spinner] > svg {
+    animation: preview-turn 800ms steps(8) infinite;
+  }
+
+  @keyframes preview-turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+}

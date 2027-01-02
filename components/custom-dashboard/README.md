@@ -4,6 +4,8 @@
 
 Give each team its own arrangement of charts, totals and operational widgets. Use Metrics for a fixed report or inside a widget. Custom Dashboard owns the editing draft and uses `react-grid-layout` 2.3.0 for drag, resize and vertical compaction. Your app supplies authorized content, filters and persistence.
 
+Try the full-page [growth dashboard example](https://ui.makerkit.dev/screens/analytics). Rearrange the metrics and chart, save the layout and switch to the daily report.
+
 ## Installation
 
 Run `npx @makerkit/cli plugins add custom-dashboard` if the package is missing. Use the host React 19, Lucide and UI controls. The handles and placeholder use Tailwind utilities, so no global stylesheet is required.

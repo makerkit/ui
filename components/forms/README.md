@@ -6,6 +6,8 @@
 
 Render a versioned Stack definition in React 19. Keep ordinary sign-in and settings forms on the host controls. Use Editable Properties for changes to an existing record.
 
+Try the full-page [lead intake example](https://ui.makerkit.dev/screens/intake). Submit an enquiry and see the answers and proposed route in the staff queue.
+
 ## Try a local response
 
 The MakerKit CLI command is `npx @makerkit/cli plugins add editor forms`. It targets `packages/ui/src/plugins/forms`. Include this source in the host Tailwind scan. Use the public Field, Input, Textarea, Select, Button, Progress, Dialog, Sheet and Popover exports. The manifest pins `@makerkit/forms-core` and `@makerkit/forms-client` 1.0.1 and uses types from `@makerkit/forms` 1.0.1. Keep server implementations on the server. No Studio, Workflow Builder or charts are needed.

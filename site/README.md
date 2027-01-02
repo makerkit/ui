@@ -59,6 +59,14 @@ The [getting started guide](http://127.0.0.1:4321/docs) lives in `site/src/getti
 
 Each guide starts with a focused React example. The Preview and Code tabs read the same TSX file. Use a self-contained default export in `site/src/widgets/<id>.tsx` or a standalone explorer example included in the globs in `Playground.astro` and `Widget.tsx`. Add an interaction hint to `Playground.astro`. Keep the example portable and use public imports and synthetic data. The larger demos open the existing catalog embeds on demand and unload on close.
 
+## Application screens
+
+Open the [screens gallery](http://127.0.0.1:4321/screens) to try ten apps in a MakerKit team workspace. Try the [newsletter editor](http://127.0.0.1:4321/screens/email-marketing) to simulate a campaign or the [client portal](http://127.0.0.1:4321/screens/client-portal) to review a design proof. Filter the gallery by app, workspace or component. Combine search terms such as `calendar kanban` to find apps that use both. Navigate with the sidebar or press Ctrl/⌘ K to search. Edits stay in memory as you move between sections. Reset from the toolbar, switch workspaces or reload to restore the sample data. **Code** includes the app, its supporting files and the shared workspace with imports for the selected project.
+
+Try bulk completion in the [run sheet](http://127.0.0.1:4321/screens/studio#run-sheet) or compare suggested owners in [routing rules](http://127.0.0.1:4321/screens/support#routing-rules). The shared `record-views.tsx` helper owns personal views for complete local collections. The `decision-rules.tsx` helper compares the draft against the applied rules and lists the matching rule for each record. Both helpers appear in **Code** when the example imports them.
+
+Each app in [previews/screens](../previews/screens) has a default export and imports its layout from `./workspace`. Place supporting TSX files in a folder named after the app slug to include them in **Code**. Register the app in [screens.ts](src/screens.ts) and name each public package in the integration prompt so the guide links and both install commands stay in sync. Capture light and dark previews at 1440 × 900 with the site toolbar hidden in `public/screens`. Check the public imports and run `pnpm --filter @makerkit/ui-site test screens.spec.ts`.
+
 ## Explore variants
 
 Open the [component explorer](http://127.0.0.1:4321/examples). Expand a component or press `/` and filter by component, package or variant name. Use the arrow keys and Enter to open a match. Escape clears the filter. On mobile, tap **Variants** to reopen the list. Hiding the sidebar gives the live demo the full width.

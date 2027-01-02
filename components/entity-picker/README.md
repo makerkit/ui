@@ -6,6 +6,8 @@
 
 Choose records, assign owners and manage relationships with stable string IDs. You can use it without a table, board or form library. Run `npx @makerkit/cli plugins add entity-picker` at the kit root. For a manual install, copy the source and connect your own equivalents of these four controls.
 
+Try the full-page [support desk example](https://ui.makerkit.dev/screens/support). Assign a conversation to yourself and find it in Assigned to me.
+
 ## Start with a company field
 
 ```tsx

@@ -6,6 +6,8 @@
 
 Use this package for a recipient’s inbox and topic preferences. Use Timeline for record history and Editor Composer for replies. Your application owns identity, data, navigation, delivery and authorization.
 
+Try the full-page [growth dashboard example](https://ui.makerkit.dev/screens/analytics). Open the bell and follow the report notification to the daily breakdown.
+
 ## Install and add a bell
 
 Run `npx @makerkit/cli plugins add notification-center` from the kit root. Check that `packages/ui/src/plugins/notification-center` contains the editable source and Tailwind scans workspace sources. The package uses React 19 peers, catalog Lucide and public host UI components. Keep your existing notification service.

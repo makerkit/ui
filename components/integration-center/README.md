@@ -4,6 +4,8 @@
 
 Connect workspace apps, check access and repair expired connections.
 
+Try the full-page [growth dashboard example](https://ui.makerkit.dev/screens/analytics). Open Integrations to connect or disconnect a sample data source and see the sidebar count update.
+
 ## Installation
 
 Run `npx @makerkit/cli plugins add integration-center` at the kit root.

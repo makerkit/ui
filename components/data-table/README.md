@@ -8,6 +8,12 @@ Use this editable React 19 component for lists of business records. Use Kanban f
 
 The host supplies React, React DOM, Tailwind 4 scanning packages, and public @kit/ui/button, @kit/ui/select, @kit/ui/popover and @kit/ui/dialog. The package declares TanStack React Table 8.21.3 directly. Define action and column functions inside a client boundary. Keep one stable, unique string ID per record across pages. Avoid prototype property names and IDs that collide with synthetic group IDs.
 
+Try the full-page [budget requests example](https://ui.makerkit.dev/screens/budgets). Choose a request, compare the limits and confirm a decision. The queue, reserve and decision history update together.
+
+In the [production run sheet](https://ui.makerkit.dev/screens/studio#run-sheet), choose **To do**, select activities and mark them complete together. The schedule and crew totals share those records. The [ticket queue](https://ui.makerkit.dev/screens/support#triage) pairs suggested owners with a per-row assignment action.
+
+The [email marketing example](https://ui.makerkit.dev/screens/email-marketing#audience) lets you filter subscribers and see how audience changes affect draft campaigns.
+
 ## Start local
 
 ```tsx

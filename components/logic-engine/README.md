@@ -6,6 +6,10 @@ Use ordered rules when a record needs one outcome. Build nested conditions with 
 
 Drag a rule by its grip with a mouse or touch. For keyboard reordering, focus the grip, press Space, use the up and down arrows, then press Space to drop or Escape to cancel. The move buttons also work one step at a time. Priority and the test result change on drop. Keep the array order when saving.
 
+Try the full-page [lead intake example](https://ui.makerkit.dev/screens/intake). Change the team size threshold and see the proposed routes update across the queue.
+
+In [support routing](https://ui.makerkit.dev/screens/support#routing-rules), pause **Product specialists** and select **Changes only**. The table compares applied owners with draft suggestions. Applying the rules updates suggestions. Staff assign tickets in Triage. The [email segment editor](https://ui.makerkit.dev/screens/email-marketing#segment-rules) uses the same pattern for engagement groups.
+
 ## Route a lead
 
 Run `npx @makerkit/cli plugins add filters logic-engine`. Define fields and allowed outcomes in your app. Use a stable record shape and expose only fields the current user can see.

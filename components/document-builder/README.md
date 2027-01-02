@@ -4,6 +4,8 @@
 
 Compose reusable documents with ordered blocks and merge fields.
 
+Try the full-page [production studio example](https://ui.makerkit.dev/screens/studio). Edit the creative brief and preview the client and launch date merged into the copy.
+
 ## Installation
 
 Run `npx @makerkit/cli plugins add document-builder` at the kit root.

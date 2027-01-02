@@ -6,6 +6,10 @@
 
 Start with a date field on a record. Add timed meetings, editable hours or a reservation workflow only when your app needs them.
 
+Try the [meeting-room booking desk](https://ui.makerkit.dev/screens/booking). Compare [room layouts, equipment and openings](https://ui.makerkit.dev/screens/booking#new-booking) for the same day and time zone. Reserve a room, move or cancel the reservation and check the updated inventory. Opening hours and date exceptions apply to new bookings and rescheduling. The example uses local sample data.
+
+Try the full-page [production studio example](https://ui.makerkit.dev/screens/studio). Move a shoot and check the updated shot schedule in Files.
+
 ## Installation and quick start
 
 Run `npx @makerkit/cli plugins add calendar` in an eligible MakerKit app. Review existing customizations and base versions before accepting upgrades. The editable source lands in `packages/ui/src/plugins/calendar`. Your host supplies React 19, Tailwind scanning of package sources, and its public UI primitives. The only additional runtime package is temporal-polyfill.

@@ -1,0 +1,207 @@
+---
+import { Code } from 'astro:components';
+import { CodeXml, Terminal } from 'lucide-react';
+import { kitImports } from '../../../previews/explorer/install';
+import { plugins } from '../catalog';
+import { shadcnCommand } from '../install';
+
+interface Props {
+  ids: string[];
+  id?: string;
+  filename?: string;
+  companions?: Array<{ filename: string; content: string }>;
+  snippet?: string;
+}
+
+const { ids, id, filename, snippet, companions = [] } = Astro.props;
+const files = snippet ? [{ filename, content: snippet }, ...companions] : [];
+const shadcn = shadcnCommand(ids);
+const command = 'npx @makerkit/cli plugins add ' + ids.join(' ');
+---
+
+<div
+  role="group"
+  aria-label="Installation method"
+  class="mb-4 flex gap-5 border-b text-sm font-medium"
+>
+  {['shadcn Base UI', 'MakerKit starter kit'].map((method, index) => (
+    <button
+      aria-pressed={index === 0 ? 'true' : 'false'}
+      aria-controls={'install-' + index}
+      class="-mb-px border-b-2 border-transparent pb-3 text-muted-foreground hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground"
+    >
+      {method}
+    </button>
+  ))}
+</div>
+{[shadcn, command].map((value, index) => (
+  <div
+    id={'install-' + index}
+    hidden={index !== 0}
+    class="space-y-3 text-sm leading-relaxed text-muted-foreground"
+  >
+    {index === 0 ? (
+      <p>
+        For standalone apps,{' '}
+        <a
+          class="text-foreground underline underline-offset-4"
+          href="/docs#with-shadcn"
+        >
+          add the registry once
+        </a>
+        , then run this in the folder containing <code>components.json</code>.
+        In a kit, select <strong>MakerKit starter kit</strong> to reuse existing
+        controls.
+      </p>
+    ) : (
+      <p>
+        {id === 'inbox' && 'Inbox requires Editor. '}Run this from the kit root
+        with a clean working tree. Omit plugins already installed.
+      </p>
+    )}
+    <div class="flex items-start gap-3 rounded-xl border bg-muted/40 p-4 text-foreground">
+      <Terminal
+        size={16}
+        className="mt-1 hidden shrink-0 text-muted-foreground sm:block"
+      />
+      <pre class="min-w-0 flex-1 text-[13px] leading-6 whitespace-pre-wrap break-words"><code id={"command-" + index}>{value}</code></pre>
+      <button
+        data-copy={'command-' + index}
+        class="rounded-md px-2 py-1 text-xs font-medium hover:bg-muted"
+        aria-label="Copy command"
+      >
+        Copy
+      </button>
+    </div>
+    {index === 0
+      ? id && (
+          <p>
+            Import from <code>{'@/components/' + id}</code>.
+          </p>
+        )
+      : id && (
+          <p>
+            Edit the source in <code>{'packages/ui/src/plugins/' + id}</code>.
+            Connect your records, permissions and save logic.
+          </p>
+        )}
+  </div>
+))}
+{snippet &&
+  [0, 1].map((index) => (
+    <div id={'snippet-' + index} hidden={index !== 0}>
+      {companions.length > 0 && (
+        <div
+          role="group"
+          aria-label="Source file"
+          class="mt-5 flex flex-wrap gap-2"
+        >
+          {files.map(({ filename: file }, i) => (
+            <button
+              data-file={i}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+              class="rounded-lg border px-3 py-2 font-mono text-xs aria-pressed:bg-muted"
+            >
+              {file}
+            </button>
+          ))}
+        </div>
+      )}
+      {files.map(({ filename: file, content }, i) => (
+        <div
+          data-content={i}
+          hidden={i !== 0}
+          class="mt-3 overflow-hidden rounded-xl bg-[#16181d] text-zinc-100"
+        >
+          <div class="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5">
+            <h3 class="flex items-center gap-2 font-mono text-xs">
+              <CodeXml size={15} className="text-indigo-300" />
+              {file ?? (index ? '@kit/ui/plugins/' : '@/components/') + id}
+            </h3>
+            <button
+              data-copy={'code-' + index + '-' + i}
+              class="rounded-md px-2 py-1 text-xs font-medium text-zinc-300 hover:bg-white/10"
+            >
+              Copy code
+            </button>
+          </div>
+          <div
+            id={'code-' + index + '-' + i}
+            class="[&_pre]:max-h-[32rem] [&_pre]:overflow-auto [&_pre]:bg-transparent! [&_pre]:p-5 [&_pre]:text-[13px] [&_pre]:leading-6"
+          >
+            <Code
+              code={
+                index
+                  ? kitImports(content, plugins)
+                  : content.replaceAll('@kit/', '@/components/')
+              }
+              lang="tsx"
+              theme="github-dark"
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  ))}
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    '#integration [data-file]',
+  )) {
+    button.onclick = () => {
+      for (const tab of document.querySelectorAll<HTMLButtonElement>(
+        '#integration [data-file]',
+      ))
+        tab.setAttribute(
+          'aria-pressed',
+          String(tab.dataset.file === button.dataset.file),
+        );
+
+      for (const panel of document.querySelectorAll<HTMLElement>(
+        '#integration [data-content]',
+      ))
+        panel.hidden = panel.dataset.content !== button.dataset.file;
+    };
+  }
+
+  const methods = document.querySelectorAll<HTMLButtonElement>(
+    '#integration button[aria-controls]',
+  );
+
+  for (const method of methods) {
+    method.onclick = () => {
+      for (const item of methods) {
+        item.setAttribute('aria-pressed', String(item === method));
+        const panel = item.getAttribute('aria-controls')!;
+        document.getElementById(panel)!.hidden = item !== method;
+
+        const snippet = document.getElementById(
+          panel.replace('install-', 'snippet-'),
+        );
+
+        if (snippet) snippet.hidden = item !== method;
+      }
+    };
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    '#integration [data-copy]',
+  )) {
+    const label = button.textContent;
+    const code = document.getElementById(button.dataset.copy!)!;
+    let timer: number;
+
+    button.onclick = async () => {
+      window.clearTimeout(timer);
+
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        button.textContent = 'Copied';
+      } catch {
+        window.getSelection()?.selectAllChildren(code);
+        button.textContent = 'Select and copy';
+      }
+
+      timer = window.setTimeout(() => (button.textContent = label), 2000);
+    };
+  }
+</script>

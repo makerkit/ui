@@ -4,6 +4,10 @@
 
 **Built with** Lexical (`lexical` and `@lexical/react`) powers the composer and rich text editor. Floating UI (`@floating-ui/dom`) positions the toolbar and suggestions. `htmlparser2` parses imported HTML.
 
+Try the full-page [customer account example](https://ui.makerkit.dev/screens/account). Update account health and post an internal note. Filter the activity history to see each kind of entry.
+
+Compose a newsletter in [Email marketing](https://ui.makerkit.dev/screens/email-marketing#campaign-editor). The editor and live preview share one document, and sending is simulated.
+
 ## Example
 
 ```tsx

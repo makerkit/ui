@@ -4,6 +4,10 @@
 
 Use File Manager for an authorized directory of project files or client deliverables. Customers can navigate folders, filter and sort the current folder, switch views, inspect earlier versions and manage files. The app supplies storage, access policy and writes.
 
+Try the full-page [production studio example](https://ui.makerkit.dev/screens/studio). Edit the campaign brief and open the updated preview in Files.
+
+Try the [client portal file gallery](https://ui.makerkit.dev/screens/client-portal#shared-files). Open a shared design to preview or download the same SVG.
+
 ## Installation
 
 Run `npx @makerkit/cli plugins add file-manager` if the package is missing. The package uses React 19, Lucide and the host Button, Dialog and Input.

@@ -1,6 +1,7 @@
 ---
 import { Code } from 'astro:components';
 import { Code2, Eye, RotateCcw } from 'lucide-react';
+import PreviewSpinner from './PreviewSpinner';
 import Widget from './Widget';
 import { playgrounds } from '../playgrounds';
 import type { Family } from '../catalog';
@@ -118,7 +119,7 @@ const demos = await Promise.all(
             ]}
           >
             <Widget client:only="react" {file} defer={family.id === 'agentic' && index > 0}>
-              <p slot="fallback" role="status">Loading example…</p>
+              <PreviewSpinner slot="fallback" area="example" />
             </Widget>
           </div>
         </div>

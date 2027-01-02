@@ -6,6 +6,8 @@
 
 Build an automation or resource state editor inside a React 19 app. The application owns the records, authorization, transactions, scheduling and execution. You can use the same UI with an existing engine.
 
+Try the full-page [lead intake example](https://ui.makerkit.dev/screens/intake). Open Automation to edit a draft follow-up workflow for sales enquiries.
+
 ## Open an empty editor
 
 Run `npx @makerkit/cli plugins add workflow-builder` at the kit root to install the source in `packages/ui/src/plugins/workflow-builder`. Check the existing package first and review custom edits against their original base before upgrading.

@@ -6,6 +6,10 @@
 
 Use this package when one collection needs search, conditions or named views. Keep its state above the layout switch. The package works on lists, tables and boards. It does not fetch records, authorize a query, store user data or navigate by itself.
 
+Try the full-page [sales pipeline example](https://ui.makerkit.dev/screens/pipeline). Search for a company, move a deal and switch to the table. Open the company to edit the value and watch the forecast update.
+
+Choose **High value** and create a personal view. Switch between the board, table, close calendar and forecast to see the same matching deals. In the [daily report](https://ui.makerkit.dev/screens/analytics#daily-report), **High traffic** limits both the chart and the CSV download.
+
 ## Installation
 
 Run `npx @makerkit/cli plugins add filters` at the kit root. The plugin installs editable source in `packages/ui/src/plugins/filters`. Verify the host supplies React 19, Tailwind scanning the workspace packages and public Button, Input, Dialog, Select, DropdownMenu and Calendar exports. There is no table, board or router dependency. Use the client entry for components and the pure `@kit/filters/model` entry in a loader.

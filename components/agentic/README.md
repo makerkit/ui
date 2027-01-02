@@ -4,6 +4,8 @@
 
 Build a streaming assistant or embed a single tool result, approval or file review in an existing page. Your app supplies the model, tool execution, permissions and storage.
 
+Try the full-page [production studio example](https://ui.makerkit.dev/screens/studio). Edit a suggested step in Production plan and open the updated text file in Files.
+
 ## Installation
 
 Run `npx @makerkit/cli plugins add agentic` from the kit root. Include the installed source in your Tailwind scan. Built with React 19, Lucide and the host Button, Dialog, Dropdown Menu, Input, Select and Textarea. No AI SDK or global provider is required.
