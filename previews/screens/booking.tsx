@@ -21,6 +21,7 @@ import {
   addDays,
   bounds,
   civil,
+  clock,
   iso,
   range,
   type View,
@@ -38,10 +39,12 @@ import {
 } from '@kit/calendar/scheduling';
 import { MetricCard, MetricGroup } from '@kit/metrics';
 import { Button } from '@kit/ui/button';
+import { Checkbox } from '@kit/ui/checkbox';
 import { Dialog, DialogContent, DialogTitle } from '@kit/ui/dialog';
 
 import { useReservations } from './booking/reservations';
 import { RoomPicker, RoomSummary, rooms } from './booking/rooms';
+import { completeDemo } from './demo-completion';
 import { Workspace, useSection, type WorkspaceOptions } from './workspace';
 
 const today = '2027-06-14';
@@ -277,6 +280,8 @@ export default function Booking(props: WorkspaceOptions) {
   const [view, switchView] = useState<View>('day');
   const [date, jump] = useState(today);
   const [room, pick] = useState<string>(rooms[0].id);
+  const [sample, setSample] = useState(true);
+  const [highlight, highlightBooking] = useState('');
   const [viewerZone, changeZone] = useState<string>();
   const zone = viewerZone ?? hours.timeZone;
   const [selected, inspect] = useState('');
@@ -290,6 +295,7 @@ export default function Booking(props: WorkspaceOptions) {
 
   const active = records.filter((r) => r.status === 'confirmed');
   const current = records.find((r) => r.id === selected);
+  const recent = active.find((r) => r.id === highlight);
   const { days } = range(date, view);
 
   const visible = active.filter((r) =>
@@ -317,6 +323,11 @@ export default function Booking(props: WorkspaceOptions) {
   ]);
 
   function booked(record: Reservation) {
+    if (record.status === 'confirmed' && record.version === 1) {
+      completeDemo();
+      highlightBooking(record.id);
+    }
+
     save((rows) => [record, ...rows.filter((r) => r.id !== record.id)]);
     if (current) jump(civil(record.startsAt, hours.timeZone));
   }
@@ -331,10 +342,15 @@ export default function Booking(props: WorkspaceOptions) {
 
     return (
       <BookingWidget
+        className="@max-4xl:data-[stage=choose]:[&_[data-slot=booking-summary]]:px-3! @max-4xl:data-[stage=choose]:[&_[data-slot=booking-summary]]:py-2! @max-4xl:data-[stage=choose]:[&_[data-slot=booking-summary]+div]:p-3! @max-4xl:data-[stage=choose]:[&_[data-slot=booking-summary]>:first-child]:hidden @max-4xl:data-[stage=choose]:[&_h3]:sr-only"
         adapter={adapter}
         service={service}
         policy={<RoomSummary room={service} />}
-        scope={'harbour:desk:1:' + (record?.id ?? room)}
+        scope={'harbour:desk:1:' + (record?.id ?? room + ':' + sample)}
+        {...(sample &&
+          !record && {
+            attendee: { name: 'Jamie Woods', email: 'jamie@example.com' },
+          })}
         {...(record
           ? { initial: record }
           : { onDateChange: jump, onTimeZoneChange: changeZone })}
@@ -354,6 +370,7 @@ export default function Booking(props: WorkspaceOptions) {
             <div className="flex flex-wrap gap-2 border-t pt-4">
               <Button
                 onClick={() => {
+                  switchView('day');
                   jump(civil(b.startsAt, hours.timeZone));
                   viewSchedule();
                 }}
@@ -410,12 +427,20 @@ export default function Booking(props: WorkspaceOptions) {
     >
       <div
         className={
-          'space-y-5 px-3 pb-6 sm:px-4 ' +
-          (nav.page === 'New booking' ? 'mx-auto max-w-[66rem]' : '')
+          'group/booking @container px-3 pb-6 sm:px-4 ' +
+          (nav.page === 'New booking'
+            ? 'mx-auto max-w-[66rem] space-y-2'
+            : 'space-y-5')
         }
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-xl font-semibold tracking-tight">{nav.page}</h1>
+          {nav.page === 'New booking' && (
+            <label className="text-muted-foreground flex cursor-pointer items-center gap-2 py-1 text-xs group-has-[[data-stage]:not([data-stage=choose])]/booking:hidden sm:text-sm">
+              <Checkbox checked={sample} onCheckedChange={setSample} />
+              Use sample guest
+            </label>
+          )}
           {nav.page !== 'New booking' && (
             <Button onClick={() => nav.go('New booking')}>
               <CalendarPlus />
@@ -443,6 +468,11 @@ export default function Booking(props: WorkspaceOptions) {
               />
             </MetricGroup>
             <ResourceCalendar
+              initialHour={
+                recent && date === civil(recent.startsAt, hours.timeZone)
+                  ? zoned(recent.startsAt, hours.timeZone).hour
+                  : 9
+              }
               resources={rooms}
               getResource={(r) => ({
                 id: r.id,
@@ -457,9 +487,22 @@ export default function Booking(props: WorkspaceOptions) {
                 end: r.endsAt,
                 id: r.id,
                 title: r.participants[0]!,
+                ...(r.id === highlight && { status: 'Just booked' }),
                 resources: [r.serviceId!],
                 color: roomFor(r.serviceId).color,
               })}
+              renderEvent={(r, layout) =>
+                r.id === highlight && layout === 'day' ? (
+                  <span className="bg-primary text-primary-foreground grid w-full min-w-0 gap-0.5 rounded px-1.5 py-1 text-start">
+                    <span className="truncate font-semibold">
+                      {r.participants[0]}
+                    </span>
+                    <span className="text-[11px]">
+                      {clock(r.startsAt, hours.timeZone, 'en-GB')} · Booked
+                    </span>
+                  </span>
+                ) : undefined
+              }
               date={date}
               onDateChange={jump}
               timeZone={hours.timeZone}
@@ -484,7 +527,7 @@ export default function Booking(props: WorkspaceOptions) {
           </>
         )}
         {nav.page === 'New booking' && (
-          <div className="space-y-5">
+          <div className="space-y-3">
             <RoomPicker
               value={room}
               onChange={pick}

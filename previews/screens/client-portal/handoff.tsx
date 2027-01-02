@@ -1,6 +1,6 @@
 'use client';
 
-import { MapPin, Printer } from 'lucide-react';
+import { ArrowRight, CircleCheck, MapPin, Printer } from 'lucide-react';
 import { useState } from 'react';
 
 import { DataTable } from '@kit/data-table';
@@ -45,12 +45,16 @@ export function useHandoff({
   inspect,
   review,
   post,
+  project,
+  studio,
 }: {
   decision: 'approved' | 'changes' | null;
   files: ReadonlyArray<{ id: string; url: string }>;
   inspect: (id: string) => void;
   review: () => void;
   post: (message: string) => void;
+  project: () => void;
+  studio: () => void;
 }) {
   const [done, setDone] = useState(['logo', 'palette']);
 
@@ -79,6 +83,20 @@ export function useHandoff({
   });
 
   const pending = tasks.filter((t) => !t.complete).length;
+  const verified = done.includes('details');
+
+  function confirm(id: string) {
+    if (done.includes(id) || (id === 'print' && (!approved || !verified)))
+      return;
+
+    setDone([...done, id]);
+
+    post(
+      id === 'print'
+        ? 'Confirmed print handoff for packaging V3.'
+        : 'Confirmed the delivery address for Sola Coffee.',
+    );
+  }
 
   function instruction() {
     if (!pending) return 'Print handoff confirmed. All tasks are complete.';
@@ -86,13 +104,37 @@ export function useHandoff({
     if (decision === 'changes')
       return 'The studio needs to send a revised proof before print handoff.';
 
-    if (!done.includes('details'))
+    if (!verified)
       return 'Verify delivery to Sola Coffee, 24 Grove Street, Bristol before releasing the files.';
 
     if (!approved)
       return 'Delivery address verified. Approve packaging V3 to release the files.';
 
     return 'Packaging V3 approved and delivery address verified. Ready for print handoff.';
+  }
+
+  function studioUpdate() {
+    if (!approved)
+      return {
+        status: 'Prepare a new proof before print.',
+        message:
+          'Thanks for the feedback. I’ll send a revised proof before we go to print.',
+      };
+
+    if (!pending)
+      return {
+        status: 'Print release confirmed · 24 Grove Street, Bristol',
+        message:
+          'Thanks for confirming the handoff. The files are ready for the printer.',
+      };
+
+    return {
+      status: verified
+        ? 'Delivery address verified · Waiting for print release'
+        : 'Waiting for delivery address confirmation',
+      message:
+        'Thanks for approving the artwork. Please finish the print handoff so we can release the files.',
+    };
   }
 
   const list = useRecordViews(tasks, fields, {
@@ -111,19 +153,54 @@ export function useHandoff({
 
   return {
     pending,
+    studio: studioUpdate(),
     table: (
-      <div className="space-y-5">
+      <div
+        className={
+          list.rows.length
+            ? 'space-y-5'
+            : 'flex grow flex-col gap-5 [@media(max-height:680px)]:gap-2 [@media(max-height:680px)]:[&>section]:space-y-1 [@media(max-height:680px)]:[&>section]:py-2'
+        }
+      >
         <section className="space-y-3 rounded-xl border p-5 **:data-[slot=progress-indicator]:bg-emerald-600">
           <ProgressMetric
             label="Handoff checklist"
             value={tasks.length - pending}
             target={tasks.length}
           />
-          <p className="text-muted-foreground text-sm">{instruction()}</p>
+          <div role="status" className="flex items-start gap-2 text-sm">
+            {!pending && (
+              <CircleCheck className="size-5 shrink-0 text-emerald-600" />
+            )}
+            <p>{instruction()}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {!pending && (
+              <Button onClick={project}>
+                View completed project <ArrowRight />
+              </Button>
+            )}
+            {!verified && decision !== 'changes' && (
+              <Button onClick={() => confirm('details')}>
+                <MapPin /> Confirm address
+              </Button>
+            )}
+            {pending > 0 && verified && approved && (
+              <Button onClick={() => confirm('print')}>
+                <Printer /> Confirm handoff
+              </Button>
+            )}
+            {decision && (
+              <Button variant="outline" onClick={studio}>
+                View as studio
+              </Button>
+            )}
+          </div>
         </section>
         <DataTable
           data={list.rows}
           toolbar={list.toolbar}
+          empty={list.empty('tasks')}
           caption="Handoff checklist"
           getRowId={(r) => r.id}
           pagination={false}
@@ -184,25 +261,11 @@ export function useHandoff({
                 </Button>
               );
 
-            if (task.complete) return null;
-
-            return (
-              <Button
-                size="sm"
-                disabled={task.blocked}
-                onClick={() => {
-                  setDone([...done, task.id]);
-
-                  post(
-                    task.id === 'print'
-                      ? 'Confirmed print handoff for packaging V3.'
-                      : 'Confirmed the delivery address for Sola Coffee.',
-                  );
-                }}
-              >
-                {task.id === 'print' ? 'Confirm handoff' : 'Confirm address'}
+            return task.blocked ? (
+              <Button size="sm" disabled>
+                Confirm handoff
               </Button>
-            );
+            ) : null;
           }}
         />
       </div>

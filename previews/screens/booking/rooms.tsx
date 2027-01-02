@@ -65,22 +65,29 @@ export function RoomPicker({
   onChange: (id: string) => void;
 }) {
   const prefix = useId();
+  const selected = rooms.find((room) => room.id === value)!;
 
   return (
     <div
       role="group"
       aria-label="Room"
-      className="grid grid-cols-3 gap-2 has-[~[data-stage]:not([data-stage=choose])]:hidden sm:gap-4"
+      className="grid grid-cols-3 gap-2 has-[~[data-stage]:not([data-stage=choose])]:hidden sm:gap-3"
     >
-      <span className="col-span-full flex items-center justify-between text-sm">
-        <span className="font-medium">Choose a room</span>
+      <span className="col-span-full flex items-center justify-between text-xs sm:text-sm">
+        <span className="font-medium sm:hidden">
+          {selected.capacity} seats · {selected.amenity}
+        </span>
+        <span className="hidden font-medium sm:inline">
+          Choose a room · 60 min
+        </span>
         <span className="text-muted-foreground text-xs sm:text-sm">
-          Openings for{' '}
+          <span className="hidden sm:inline">Openings for </span>
           {formatDay(date, 'en-GB', {
             weekday: 'short',
             day: 'numeric',
             month: 'short',
           })}
+          <span className="sm:hidden"> · 60 min</span>
         </span>
       </span>
       {rooms.map((room, i) => {
@@ -101,7 +108,7 @@ export function RoomPicker({
           >
             <span
               className={
-                'relative grid h-20 place-items-center overflow-hidden sm:h-36 ' +
+                'relative grid h-16 place-items-center overflow-hidden sm:h-28 [@media(min-height:720px)]:sm:h-36 ' +
                 room.canvas
               }
             >
@@ -120,7 +127,7 @@ export function RoomPicker({
                 )}
               </span>
             </span>
-            <span className="grid items-center gap-y-1.5 px-2 py-2.5 sm:grid-cols-[1fr_auto] sm:px-4 sm:py-3.5">
+            <span className="grid items-center gap-y-1 px-2 py-2 sm:grid-cols-[1fr_auto] sm:px-4 sm:py-2.5">
               <span className="block text-sm font-semibold tracking-tight sm:text-base">
                 {room.name}
               </span>
@@ -128,7 +135,7 @@ export function RoomPicker({
                 id={description}
                 className="text-muted-foreground contents text-xs font-normal"
               >
-                <span className="flex flex-col gap-x-3 gap-y-1 sm:col-span-2 sm:flex-row sm:flex-wrap sm:items-center">
+                <span className="sr-only gap-x-3 gap-y-1 sm:not-sr-only sm:col-span-2 sm:flex sm:flex-wrap sm:items-center">
                   <span className="inline-flex items-center gap-1">
                     <Users className="size-3.5" />
                     {room.capacity} seats

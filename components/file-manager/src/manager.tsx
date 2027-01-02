@@ -21,7 +21,7 @@ import {
 } from '@kit/ui/dialog';
 import { Input } from '@kit/ui/input';
 
-import { FileBrowser, FileGlyph, sizeLabel } from './browser';
+import { FileBrowser, FilePreview } from './browser';
 import {
   accepts,
   canMove,
@@ -46,6 +46,7 @@ export interface FileManagerProps {
   defaultView?: 'grid' | 'list';
   onWrite?: (request: FileWrite) => Promise<FileResult>;
   onUpload?: FileUpload;
+  renderEmpty?: (state: { query: string; clear: () => void }) => ReactNode;
   renderPreview?: (
     file: ManagedFile,
     version: FileVersion | undefined,
@@ -73,6 +74,7 @@ function Workspace({
   onWrite,
   onUpload,
   renderPreview,
+  renderEmpty,
   className,
 }: FileManagerProps) {
   const index = useMemo(() => fileIndex(entries), [entries]);
@@ -80,6 +82,7 @@ function Workspace({
   const current = index.byId.get(location);
   const folder = current?.kind === 'folder' ? current : index.root;
   const [query, search] = useState('');
+  const input = useRef<HTMLInputElement>(null);
   const [recent, sort] = useState(false);
   const [grid, view] = useState(defaultView === 'grid');
   const [selection, select] = useState<FileRef>();
@@ -261,6 +264,7 @@ function Workspace({
           <Search className="text-muted-foreground absolute top-2 left-2.5 size-4" />
           <Input
             type="search"
+            ref={input}
             aria-label={t('Search folder')}
             className="pl-8"
             value={query}
@@ -335,6 +339,15 @@ function Workspace({
         folder={folder}
         grid={grid}
         query={query}
+        empty={() =>
+          renderEmpty?.({
+            query,
+            clear: () => {
+              search('');
+              input.current?.focus();
+            },
+          })
+        }
         recent={recent}
         navigate={navigate}
         inspect={(entry) => select(reference(entry))}
@@ -376,48 +389,14 @@ function Workspace({
           {!draft && item && !stale && (
             <>
               {item.kind === 'file' && (
-                <>
-                  <div
-                    className="bg-muted/40 max-h-[42dvh] overflow-auto rounded-lg border p-4"
-                    data-slot="file-preview"
-                  >
-                    {renderPreview?.(item, version) ?? (
-                      <div className="grid justify-items-center gap-3 py-6">
-                        <FileGlyph entry={item} large />
-                        <span>{sizeLabel(version?.bytes ?? item.bytes)}</span>
-                      </div>
-                    )}
-                  </div>
-                  {!!item.versions?.length && (
-                    <div
-                      role="group"
-                      aria-label={t('Version history')}
-                      className="flex flex-wrap gap-2"
-                    >
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        aria-pressed={!version}
-                        onClick={() => choose(undefined)}
-                      >
-                        {t('Current')}
-                      </Button>
-                      {item.versions.map((v) => (
-                        <Button
-                          key={v.id}
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          aria-pressed={version === v}
-                          onClick={() => choose(v.id)}
-                        >
-                          {v.label}
-                        </Button>
-                      ))}
-                    </div>
-                  )}
-                </>
+                <FilePreview
+                  item={item}
+                  version={version}
+                  choose={choose}
+                  translate={t}
+                >
+                  {renderPreview?.(item, version)}
+                </FilePreview>
               )}
               {onWrite && !version && (
                 <div className="flex flex-wrap gap-2">

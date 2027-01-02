@@ -7,9 +7,14 @@ const shared =
 export const screens = [
   {
     slug: 'email-marketing',
+    highlights: ['editor', 'filters', 'metrics'],
+    task: 'Edit the Dolomites campaign and simulate a send.',
+    outcome: 'Send simulated',
+    build: 'Let team members draft campaigns and restrict who can send them.',
     name: 'Email marketing',
     workspace: 'Fieldnotes',
     team: 'Marketing',
+    category: 'Sales & marketing',
     description:
       'Build a newsletter, test engagement rules against subscribers and preview the recipients before a simulated send.',
     prompt:
@@ -17,19 +22,75 @@ export const screens = [
   },
   {
     slug: 'client-portal',
+    highlights: ['approvals', 'file-manager', 'timeline'],
+    task: 'Approve Sola’s packaging to unlock the print handoff.',
+    outcome: 'Artwork approved',
+    build:
+      'Use team permissions to control who reviews artwork and releases files.',
     name: 'Client portal',
     workspace: 'Forma Studio',
     team: 'Client services',
+    category: 'Customer service',
     description:
       'Review packaging artwork, request changes and confirm the delivery address before releasing the files for print.',
     prompt:
       'Create a client project portal with ProgressMetric from @kit/metrics for milestones, @kit/approvals for versioned design reviews, @kit/file-manager for shared deliverables and @kit/timeline for project history. Use @kit/data-table and @kit/filters for the handoff checklist, gating final release on approval and the delivery address. Pair Composer from @kit/editor with RichText from @kit/editor/render for feedback. Keep decisions, project progress and activity consistent. Recheck the project membership, file version and client visibility on every read and write. Require a note for changes and reconcile decisions by request ID.',
   },
   {
+    slug: 'agentic-workspace',
+    highlights: ['agentic', 'metrics', 'data-table'],
+    task: 'Explore partner orders and save the chart as a report.',
+    outcome: 'Report saved',
+    build: 'Scope each analysis and saved report to the signed-in team.',
+    name: 'AI sales analyst',
+    workspace: 'Prism',
+    team: 'AI analyst',
+    category: 'AI & analytics',
+    description:
+      'Find out which channels drove revenue growth, model a change in orders and draft a team update with a simulated sales analyst.',
+    prompt:
+      'Build a sales analysis workspace using AgentWorkspace, AgentTranscript, AgentComposer, ToolCall and SessionNavigation from @kit/agentic. Show progress with AgentPlan. Use AgentQuestion to confirm the channel and percentage before modeling a change in order volume. Keep projections separate from recorded sales and let the user edit a team update before saving a snapshot. Connect the existing AI provider through an authorized server adapter. Keep drafts, cancellation, event cursors and pending tools isolated per session. Render weekly comparisons from authorized aggregates with TimeSeriesChart from @kit/metrics/charts and expose the matching ledger in @kit/data-table. Use Citation and EvidencePanel from @kit/agentic with exact versioned passages. Confirm saving a report through Approval, capture the source revisions and allow CSV download of authorized results. Recheck access on every tool, export and report write. Keep model instructions separate from untrusted records.',
+  },
+  {
+    slug: 'neobank',
+    highlights: ['approvals', 'money-input', 'data-table'],
+    task: 'Approve a supplier payment and check the balance.',
+    outcome: 'Payment approved',
+    build: 'Separate requesters and reviewers with team roles.',
+    name: 'Business banking',
+    workspace: 'Aster Studio',
+    team: 'Neobank',
+    category: 'Finance',
+    description:
+      'Move money between business accounts, review supplier payments and control team card spending in Meridian’s simulated banking workspace.',
+    prompt:
+      'Build a business neobank workspace using @kit/metrics/charts for daily balances, UsageMeter from @kit/metrics for team card limits, and @kit/data-table with @kit/filters for a searchable, exportable transaction history. Use @kit/money-input for integer USD cents and ApprovalReview from @kit/approvals for supplier payments. Keep pending payments separate from posted entries. Post both sides of an internal transfer atomically. Enforce reviewer separation, current balances, frozen cards, remaining limits and record versions on the server. Use idempotent requests and reconcile uncertain outcomes against the banking provider before retrying. Use only masked card details and simulated operations in the demo.',
+  },
+  {
+    slug: 'accounting',
+    highlights: ['money-input', 'data-table', 'metrics'],
+    task: 'Match three bank transactions to balance the books.',
+    outcome: 'Books balanced',
+    build: 'Use workspace roles to control who can reconcile the books.',
+    name: 'Accounting',
+    workspace: 'Daybook',
+    team: 'Finance',
+    category: 'Finance',
+    description:
+      'Create invoices and bills, record partial payments and reconcile bank transactions. Track overdue balances and compare cash flow with profit and loss.',
+    prompt:
+      'Build an accounting workspace with @kit/data-table for invoices, supplier bills and bank transactions. Use @kit/filters for saved views, @kit/money-input for USD line rates and payments in integer cents, and @kit/metrics/charts for monthly cash flow. Calculate balances from confirmed allocations. Exclude drafts from outstanding totals. Match or undo a statement allocation without changing cash twice. Preserve an audit trail and use authorized, versioned, idempotent writes with transactional checks on the account, currency, amount and remaining balance. Show profit and loss by issue date for approved entries and cash flow by statement date. Export only the selected reporting period.',
+  },
+  {
     slug: 'analytics',
+    highlights: ['custom-dashboard', 'metrics', 'integration-center'],
+    task: 'Rearrange a chart or export high-traffic days.',
+    outcome: 'Dashboard task complete',
+    build: 'Give each team a private dashboard and gate exports by plan.',
     name: 'Growth dashboard',
     workspace: 'Pulse',
     team: 'Analytics',
+    category: 'AI & analytics',
     description:
       'Rearrange charts, filter high-traffic days and export the matching rows with your choice of columns.',
     prompt:
@@ -37,20 +98,46 @@ export const screens = [
   },
   {
     slug: 'support',
+    highlights: ['inbox', 'editor', 'logic-engine'],
+    task: 'Reply to Lena and resolve her ticket.',
+    outcome: 'Ticket resolved',
+    build: 'Use team permissions to give agents access to the right queues.',
     name: 'Support desk',
     workspace: 'Relay Support',
     team: 'Support',
+    category: 'Customer service',
     description:
       'Triage unassigned tickets, test routing rules and assign a suggested owner. Reply to customers and resolve conversations.',
     prompt:
       'Use @kit/inbox for the staff desk, @kit/entity-picker for eligible agents, and @kit/editor for scoped replies. Add a triage queue with @kit/data-table, saved views from @kit/filters and suggested owners from @kit/logic-engine. Require a staff action to assign an eligible owner. Keep drafts per conversation. Connect the team, assigned and resolved queues to the same tickets. Reauthorize messages and assignments on the server.',
   },
   {
+    slug: 'clinic',
+    highlights: ['calendar', 'entity-picker', 'timeline'],
+    task: 'Check in the 11 AM patient and watch the waiting room.',
+    outcome: 'Patient checked in',
+    build: 'Give each clinic its own team and restrict access by staff role.',
+    name: 'Clinic appointments',
+    team: 'Healthcare',
+    category: 'Scheduling',
+    workspace: 'Willow Clinic',
+    description:
+      'Book and move appointments across three clinicians, check patients in and fill openings from the waitlist.',
+    prompt:
+      'Build a clinic front desk with ResourceCalendar from @kit/calendar/scheduling and TimeSlotPicker from @kit/calendar/booking. Use the clinic time zone and authoritative availability for each clinician, patient and visit duration. Use @kit/entity-picker for patient selection, @kit/data-table with @kit/filters for appointment and patient views, @kit/metrics for daily counts and @kit/timeline for patient activity. Support registration, waitlisting, booking, rescheduling, cancellation, arrival, start and completion. Validate every transition and recheck clinician and patient conflicts, permissions and versions in the same transaction. Remove a waitlist entry only on successful booking or explicit removal. Restrict records to authorized staff, keep patient data out of analytics and use fictional demo records.',
+  },
+  {
     slug: 'booking',
+    highlights: ['calendar', 'filters', 'properties'],
+    task: 'Book a room and see it on the staff calendar.',
+    outcome: 'Room booked',
+    build:
+      'Use team roles to separate guests from staff who manage availability.',
     preview: '#new-booking',
     name: 'Room bookings',
     workspace: 'Harbour Rooms',
     team: 'Scheduling',
+    category: 'Scheduling',
     description:
       'Compare room layouts and available times. Book a slot, find reservations by guest or date and manage opening hours.',
     prompt:
@@ -58,9 +145,14 @@ export const screens = [
   },
   {
     slug: 'pipeline',
+    highlights: ['kanban', 'data-table', 'filters'],
+    task: 'Move Summit to Won and check the forecast.',
+    outcome: 'Deal won',
+    build: 'Give each sales team its own deals, contacts and forecast.',
     name: 'Sales pipeline',
     workspace: 'Summit CRM',
     team: 'Sales',
+    category: 'Sales & marketing',
     description:
       'Save a view of high-value deals. Move a card or edit the table and see the close calendar and forecast update.',
     prompt:
@@ -68,9 +160,14 @@ export const screens = [
   },
   {
     slug: 'studio',
+    highlights: ['calendar', 'entity-picker', 'file-manager'],
+    task: 'Reassign the creative kickoff to a new crew member.',
+    outcome: 'Crew updated',
+    build: 'Organize each production around its own team, files and roles.',
     name: 'Production studio',
     workspace: 'Daylight Studio',
     team: 'Creative operations',
+    category: 'Scheduling',
     description:
       'Schedule a shoot, assign crew and complete activities in bulk from the run sheet. Edit the brief and review production files.',
     prompt:
@@ -78,9 +175,14 @@ export const screens = [
   },
   {
     slug: 'intake',
+    highlights: ['forms', 'logic-engine', 'workflow-builder'],
+    task: 'Pause the 25-seat rule and compare the routes.',
+    outcome: 'Lead routing updated',
+    build: 'Route enquiries to the right team and control who edits the rules.',
     name: 'Lead intake',
     workspace: 'Atlas Intake',
     team: 'Operations',
+    category: 'Sales & marketing',
     description:
       'Filter leads by team size, inspect the answers behind a proposed route and adjust the rules and follow-up workflow.',
     prompt:
@@ -88,9 +190,14 @@ export const screens = [
   },
   {
     slug: 'budgets',
+    highlights: ['approvals', 'money-input', 'logic-engine'],
+    task: 'Approve the $8,500 request and check the reserve.',
+    outcome: 'Request approved',
+    build: 'Use team permissions to separate spending requests from approvals.',
     name: 'Budget requests',
     workspace: 'Ledger',
     team: 'Finance',
+    category: 'Finance',
     description:
       'Test approval thresholds on pending requests, compare proposed limits and reconcile approved spending with the ledger.',
     prompt:
@@ -98,9 +205,14 @@ export const screens = [
   },
   {
     slug: 'account',
+    highlights: ['metrics', 'properties', 'timeline'],
+    task: 'Add the follow-up, then raise the seat limit to 120.',
+    outcome: 'Seat limit updated',
+    build: 'Connect team membership and billing to your seat policy.',
     name: 'Customer account',
     workspace: 'Orbit Success',
     team: 'Customer success',
+    category: 'Customer service',
     description:
       'Track seat usage and account health. Test renewal rules, schedule a follow-up and record the outcome in account history.',
     prompt:

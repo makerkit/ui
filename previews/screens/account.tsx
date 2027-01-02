@@ -2,6 +2,7 @@
 
 import {
   FolderOpen,
+  Download,
   GitBranch,
   StickyNote,
   Activity,
@@ -16,7 +17,7 @@ import {
 import { useState } from 'react';
 
 import { Composer } from '@kit/editor';
-import { fromText } from '@kit/editor/model';
+import { excerpt, fromText } from '@kit/editor/model';
 import { RichText } from '@kit/editor/render';
 import { FileManager, type FileEntry } from '@kit/file-manager';
 import { defineFilters } from '@kit/filters';
@@ -35,20 +36,15 @@ import {
 } from '@kit/timeline';
 import { Button } from '@kit/ui/button';
 
-import { history, type Entry } from './account/history';
+import { healthOptions, plans, history, type Entry } from './account/history';
 import { useDecisionRules } from './decision-rules';
-import { Workspace, useSection, type WorkspaceOptions } from './workspace';
-
-const healthOptions = [
-  { value: 'Healthy', label: 'Healthy', color: 'green' },
-  { value: 'Needs attention', label: 'Needs attention', color: 'amber' },
-  { value: 'At risk', label: 'At risk', color: 'red' },
-] as const;
-
-const plans = ['Team', 'Business', 'Enterprise'].map((value) => ({
-  label: value,
-  value,
-}));
+import { completeDemo } from './demo-completion';
+import {
+  fileEmpty,
+  Workspace,
+  useSection,
+  type WorkspaceOptions,
+} from './workspace';
 
 const usage = [45, 52, 48, 60, 64, 63, 74, 71, 76, 82, 79, 88];
 const scope = 'north:orbit:success:1';
@@ -157,10 +153,10 @@ export default function Account(props: WorkspaceOptions) {
       modified: '2027-01-02',
       revision: '1',
     },
-    ...notes.map((e, i) => ({
+    ...notes.map((e) => ({
       id: e.id,
       kind: 'file' as const,
-      name: 'Account note ' + (notes.length - i) + '.json',
+      name: e.title,
       parentId: 'root',
       bytes: new Blob([JSON.stringify(e.document)]).size,
       modified: new Date(e.createdAt).toISOString(),
@@ -212,32 +208,53 @@ export default function Account(props: WorkspaceOptions) {
             <>
               <h1 className="mb-4 text-xl font-semibold">Account documents</h1>
               <FileManager
+                renderEmpty={fileEmpty}
                 entries={files}
                 scopeKey={scope}
                 renderPreview={(file) => {
-                  const note = entries.find((e) => e.id === file.id);
+                  const note = notes.find((e) => e.id === file.id);
+                  if (!note) return null;
 
                   return (
-                    note?.kind === 'note' && <RichText value={note.document} />
+                    <div className="space-y-4">
+                      <RichText value={note.document} />
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        nativeButton={false}
+                        render={
+                          <a
+                            href={
+                              'data:application/json;charset=utf-8,' +
+                              encodeURIComponent(JSON.stringify(note.document))
+                            }
+                            download={note.title + '.json'}
+                          />
+                        }
+                      >
+                        <Download />
+                        Export JSON
+                      </Button>
+                    </div>
                   );
                 }}
               />
             </>
           ) : (
             <>
-              <header className="mb-7 flex flex-wrap items-center gap-4 border-b pb-6">
-                <span className="grid size-14 place-items-center rounded-2xl bg-violet-600 text-white shadow-sm">
-                  <Orbit size={34} />
+              <header className="mb-3 flex flex-wrap items-center gap-2 border-b pb-3 sm:mb-7 sm:gap-4 sm:pb-6">
+                <span className="grid size-10 place-items-center rounded-xl bg-violet-600 text-white shadow-sm sm:size-14 sm:rounded-2xl">
+                  <Orbit className="size-6 sm:size-8" />
                 </span>
                 <div>
                   <p className="text-muted-foreground text-xs">
                     Customer success
                   </p>
-                  <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+                  <h1 className="mt-1 text-xl font-semibold tracking-tight sm:text-3xl">
                     Orbit Studio
                   </h1>
                 </div>
-                <div className="flex w-full items-center gap-3 text-sm sm:ms-auto sm:block sm:w-auto sm:text-end">
+                <div className="ms-auto text-end text-xs sm:text-sm">
                   <div className="font-medium">{plan} plan</div>
                   <div className="text-muted-foreground mt-1 flex items-center justify-end gap-1.5 text-xs">
                     <span className={'size-2 rounded-full ' + healthColor} />
@@ -245,10 +262,10 @@ export default function Account(props: WorkspaceOptions) {
                   </div>
                 </div>
               </header>
-              <div className="grid items-start gap-8 md:grid-cols-[minmax(18rem,1fr)_minmax(0,1.65fr)] lg:gap-12">
+              <div className="grid items-start gap-3 md:grid-cols-[minmax(18rem,1fr)_minmax(0,1.65fr)] md:gap-8 lg:gap-12">
                 {nav.page === 'Overview' && (
-                  <aside className="min-w-0 space-y-6">
-                    <section className="bg-card rounded-xl border p-5 shadow-xs">
+                  <aside className="contents min-w-0 md:block md:space-y-6">
+                    <section className="bg-card rounded-xl border p-3 shadow-xs sm:p-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h2 className="flex items-center gap-2 text-sm font-medium">
                           <ChartNoAxesColumn size={16} />
@@ -287,7 +304,7 @@ export default function Account(props: WorkspaceOptions) {
                           'Weekly active seats, oldest first: ' +
                           series.join(', ')
                         }
-                        className="mt-3 flex h-24 items-end gap-1.5 border-b"
+                        className="mt-3 flex h-16 items-end gap-1.5 border-b sm:h-24"
                       >
                         {series.map((value, i) => (
                           <div
@@ -310,96 +327,99 @@ export default function Account(props: WorkspaceOptions) {
                         />
                       </div>
                     </section>
-                    <PropertyGroup title="Account details">
-                      <PropertyList density="compact" labelWidth="36%">
-                        <EditableProperty
-                          label="Health"
-                          icon={<Activity size={15} />}
-                          type="status"
-                          options={healthOptions}
-                          value={health}
-                          required
-                          commit="immediate"
-                          onSave={(next) => {
-                            setHealth(next);
+                    <div className="order-1">
+                      <PropertyGroup title="Account details">
+                        <PropertyList density="compact" labelWidth="36%">
+                          <EditableProperty
+                            label="Health"
+                            icon={<Activity size={15} />}
+                            type="status"
+                            options={healthOptions}
+                            value={health}
+                            required
+                            commit="immediate"
+                            onSave={(next) => {
+                              setHealth(next);
 
-                            change(
-                              'changed account health from ' +
-                                health +
-                                ' to ' +
-                                next,
-                            );
-                          }}
-                        />
-                        <EditableProperty
-                          label="Plan"
-                          icon={<Layers size={15} />}
-                          type="select"
-                          options={plans}
-                          value={plan}
-                          required
-                          commit="immediate"
-                          onSave={(next) => {
-                            setPlan(next);
+                              change(
+                                'changed account health from ' +
+                                  health +
+                                  ' to ' +
+                                  next,
+                              );
+                            }}
+                          />
+                          <EditableProperty
+                            label="Plan"
+                            icon={<Layers size={15} />}
+                            type="select"
+                            options={plans}
+                            value={plan}
+                            required
+                            commit="immediate"
+                            onSave={(next) => {
+                              setPlan(next);
 
-                            change(
-                              'changed the plan from ' + plan + ' to ' + next,
-                            );
-                          }}
-                        />
-                        <EditableProperty
-                          label="Seat limit"
-                          type="number"
-                          integer
-                          min={seats}
-                          required
-                          value={limit}
-                          onSave={(next) => {
-                            setLimit(next);
+                              change(
+                                'changed the plan from ' + plan + ' to ' + next,
+                              );
+                            }}
+                          />
+                          <EditableProperty
+                            label="Seat limit"
+                            type="number"
+                            integer
+                            min={seats}
+                            required
+                            value={limit}
+                            onSave={(next) => {
+                              setLimit(next);
+                              if (next !== limit) completeDemo();
 
-                            change(
-                              'changed the seat limit from ' +
-                                limit +
-                                ' to ' +
-                                next,
-                            );
-                          }}
-                        />
-                        <EditableProperty
-                          label="Renewal"
-                          icon={<CalendarDays size={15} />}
-                          type="date"
-                          required
-                          value={renewal}
-                          onSave={(next) => {
-                            setRenewal(next);
+                              change(
+                                'changed the seat limit from ' +
+                                  limit +
+                                  ' to ' +
+                                  next,
+                              );
+                            }}
+                          />
+                          <EditableProperty
+                            label="Renewal"
+                            icon={<CalendarDays size={15} />}
+                            type="date"
+                            required
+                            value={renewal}
+                            onSave={(next) => {
+                              setRenewal(next);
 
-                            change(
-                              'moved the renewal from ' +
-                                renewal +
-                                ' to ' +
-                                next,
-                            );
-                          }}
-                        />
-                        <Property
-                          label="Industry"
-                          icon={<Building2 size={15} />}
-                        >
-                          Design services
-                        </Property>
-                        <Property label="Contact" icon={<Users size={15} />}>
-                          Lena Ortiz
-                        </Property>
-                        <Property
-                          label="Email"
-                          icon={<Mail size={15} />}
-                          copy="lena@orbit.test"
-                        >
-                          lena@orbit.test
-                        </Property>
-                      </PropertyList>
-                    </PropertyGroup>
+                              change(
+                                'moved the renewal from ' +
+                                  renewal +
+                                  ' to ' +
+                                  next,
+                              );
+                            }}
+                          />
+                          <Property
+                            label="Industry"
+                            icon={<Building2 size={15} />}
+                          >
+                            Design services
+                          </Property>
+                          <Property label="Contact" icon={<Users size={15} />}>
+                            Lena Ortiz
+                          </Property>
+                          <Property
+                            label="Email"
+                            icon={<Mail size={15} />}
+                            copy="lena@orbit.test"
+                          >
+                            lena@orbit.test
+                          </Property>
+                        </PropertyList>
+                      </PropertyGroup>
+                    </div>
                   </aside>
                 )}
                 <section
@@ -407,7 +427,7 @@ export default function Account(props: WorkspaceOptions) {
                     'min-w-0 space-y-4 ' +
                     (nav.page === 'Notes'
                       ? 'col-span-full mx-auto w-full max-w-3xl'
-                      : '')
+                      : 'contents md:block')
                   }
                 >
                   {nav.page === 'Overview' && (
@@ -488,74 +508,83 @@ export default function Account(props: WorkspaceOptions) {
                       ))}
                     </section>
                   )}
-                  <h2 className="text-lg font-semibold tracking-tight">
-                    Account activity
-                  </h2>
-                  <Composer
-                    value={draft}
-                    onChange={write}
-                    scopeKey={scope}
-                    label="Internal note"
-                    placeholder="Write an internal note…"
-                    submitLabel="Add note"
-                    minHeight={76}
-                    onSubmit={({ document }, { requestId }) => {
-                      const entry: Entry = {
-                        id: requestId,
-                        kind: 'note',
-                        author: 'You',
-                        createdAt: Date.now(),
-                        document,
-                      };
+                  <div className="order-2 space-y-4">
+                    <h2 className="text-lg font-semibold tracking-tight">
+                      Account activity
+                    </h2>
+                    <Composer
+                      value={draft}
+                      onChange={write}
+                      scopeKey={scope}
+                      label="Internal note"
+                      placeholder="Write an internal note…"
+                      submitLabel="Add note"
+                      minHeight={76}
+                      onSubmit={({ document }, { requestId }) => {
+                        const entry: Entry = {
+                          id: requestId,
+                          kind: 'note',
+                          title:
+                            excerpt(document, 52)
+                              .replaceAll(/[\\/]/g, ' ')
+                              .trim() || 'Renewal note',
+                          author: 'You',
+                          createdAt: Date.now(),
+                          document,
+                        };
 
-                      setEntries((items) =>
-                        items.some((item) => item.id === requestId)
-                          ? items
-                          : [entry, ...items],
-                      );
+                        setEntries((items) =>
+                          items.some((item) => item.id === requestId)
+                            ? items
+                            : [entry, ...items],
+                        );
 
-                      write(fromText(''));
-                      setCategory('all');
-                    }}
-                  />
-                  {nav.page === 'Overview' && (
-                    <ActivityFilters
-                      value={category}
-                      onChange={setCategory}
-                      options={[
-                        { value: 'all', label: 'All activity' },
-                        { value: 'note', label: 'Notes' },
-                        { value: 'change', label: 'Changes' },
-                      ]}
+                        write(fromText(''));
+                        setCategory('all');
+                      }}
                     />
-                  )}
-                  <ActivityTimeline
-                    items={entries.filter((entry) =>
-                      nav.page === 'Notes'
-                        ? entry.kind === 'note'
-                        : category === 'all' || category === entry.kind,
+                    {nav.page === 'Overview' && (
+                      <ActivityFilters
+                        value={category}
+                        onChange={setCategory}
+                        options={[
+                          { value: 'all', label: 'All activity' },
+                          { value: 'note', label: 'Notes' },
+                          { value: 'change', label: 'Changes' },
+                        ]}
+                      />
                     )}
-                    getId={(item) => item.id}
-                    getTimestamp={(item) => item.createdAt}
-                    now={Date.now()}
-                    timeZone="UTC"
-                    renderItem={(item) => {
-                      const person = {
-                        kind: 'person',
-                        name: item.author,
-                      } as const;
+                    <ActivityTimeline
+                      items={entries.filter((entry) =>
+                        nav.page === 'Notes'
+                          ? entry.kind === 'note'
+                          : category === 'all' || category === entry.kind,
+                      )}
+                      getId={(item) => item.id}
+                      getTimestamp={(item) => item.createdAt}
+                      now={Date.now()}
+                      timeZone="UTC"
+                      renderItem={(item) => {
+                        const person = {
+                          kind: 'person',
+                          name: item.author,
+                        } as const;
 
-                      return item.kind === 'note' ? (
-                        <Comment author={person} createdAt={item.createdAt}>
-                          <RichText value={item.document} />
-                        </Comment>
-                      ) : (
-                        <ActivityItem actor={person} timestamp={item.createdAt}>
-                          {item.description}
-                        </ActivityItem>
-                      );
-                    }}
-                  />
+                        return item.kind === 'note' ? (
+                          <Comment author={person} createdAt={item.createdAt}>
+                            <RichText value={item.document} />
+                          </Comment>
+                        ) : (
+                          <ActivityItem
+                            actor={person}
+                            timestamp={item.createdAt}
+                          >
+                            {item.description}
+                          </ActivityItem>
+                        );
+                      }}
+                    />
+                  </div>
                 </section>
               </div>
             </>

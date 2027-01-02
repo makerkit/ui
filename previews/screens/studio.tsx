@@ -2,6 +2,7 @@
 
 import {
   CalendarDays,
+  CalendarRange,
   Clapperboard,
   FileText,
   FolderOpen,
@@ -21,60 +22,26 @@ import { EditableProperty, PropertyList } from '@kit/properties';
 import { Button } from '@kit/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@kit/ui/dialog';
 
+import { completeDemo } from './demo-completion';
 import { useRecordViews } from './record-views';
-import { Workspace, useSection, type WorkspaceOptions } from './workspace';
-
-const crew = ['Maya', 'Alex', 'Sam'].map((name) => ({
-  id: name.toLowerCase(),
-  label: name,
-}));
-
-const crewTone: Record<string, string> = {
-  alex: 'bg-sky-500',
-  sam: 'bg-violet-500',
-  maya: 'bg-teal-500',
-};
-
-const crewName = (id: string) => crew.find((p) => p.id === id)!.label;
-
-const initial = [
-  'Creative kickoff',
-  'Location scouting',
-  'Confirm cast',
-  'Styling review',
-  'Record interviews',
-  'Product photography',
-  'Shoot campaign film',
-  'Record voiceover',
-  'Edit first cut',
-  'Review film',
-  'Grade footage',
-  'Approve trailer',
-  'Send press kit',
-  'Schedule newsletter',
-  'Launch event',
-  'Campaign recap',
-  'Client check-in',
-  'Collect samples',
-  'Tech rehearsal',
-  'Fit check',
-  'Music review',
-  'Cut social clips',
-  'Photo selects',
-  'Export masters',
-  'Launch briefing',
-].map((title, i) => ({
-  id: 'event-' + i,
-  title,
-  date:
-    '2027-03-' +
-    String([2, 5, 8, 12, 15, 17, 18, 25, 29][i - 16] ?? i * 2 + 1).padStart(
-      2,
-      '0',
-    ),
-  owner: crew[i % 3]!.id,
-  ready: i < 6 || (i >= 16 && i < 19),
-}));
+import {
+  ArtPreview,
+  CampaignCover,
+  ShootAgenda,
+  artwork,
+  crew,
+  crewName,
+  crewTone,
+  initial,
+  dateLabel,
+  renderBrief,
+} from './studio/campaign';
+import {
+  fileEmpty,
+  Workspace,
+  useSection,
+  type WorkspaceOptions,
+} from './workspace';
 
 const shootFields = defineFilters<(typeof initial)[number]>([
   { id: 'title', type: 'text', label: 'Activity' },
@@ -114,6 +81,7 @@ const brief: DocumentDraft = {
 export default function Studio(props: WorkspaceOptions) {
   const [person, filter] = useState('');
   const [anchor, jump] = useState('2027-03-12');
+  const [calendar, setCalendar] = useState(false);
   const [events, setEvents] = useState(initial);
   const [selected, select] = useState('');
   const [draft, edit] = useState(brief);
@@ -153,7 +121,7 @@ export default function Studio(props: WorkspaceOptions) {
 
   const completed = visible.filter((e) => e.ready).length;
   const event = events.find((e) => e.id === selected);
-  const launch = events.find((e) => e.id === 'event-14')!.date;
+  const launch = dateLabel(events.find((e) => e.id === 'event-14')!.date, true);
 
   const documents = [
     {
@@ -198,6 +166,15 @@ export default function Studio(props: WorkspaceOptions) {
       revision: '1',
       modified: '2027-03-12',
     },
+    ...artwork.map((asset) => ({
+      kind: 'file' as const,
+      name: asset.name,
+      id: asset.name,
+      parentId: 'root',
+      revision: '1',
+      modified: '2027-03-12',
+      bytes: asset.bytes,
+    })),
     ...documents.map((d) => ({
       kind: 'file' as const,
       name: d.name + '.txt',
@@ -246,28 +223,41 @@ export default function Studio(props: WorkspaceOptions) {
         },
       }}
     >
-      <div className="space-y-5 px-3 pb-5 sm:px-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="me-auto text-xl font-semibold tracking-tight">
-            {nav.page === 'Schedule' ? 'Spring campaign' : nav.page}
-          </h1>
-          <span className="text-muted-foreground text-xs">
-            Coast Athletics · Launch {launch}
-          </span>
+      <div className="mx-auto max-w-6xl space-y-4 px-3 pb-5 sm:px-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="me-auto">
+            <h1 className="text-xl font-semibold tracking-tight">
+              {nav.page === 'Schedule' ? 'Spring campaign' : nav.page}
+            </h1>
+            <p className="text-muted-foreground mt-1 text-xs">
+              {nav.page !== 'Schedule' && 'Coast Athletics · '}Launch {launch}
+            </p>
+          </div>
           {nav.page === 'Schedule' && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => nav.go('Run sheet')}
-            >
-              <Table2 />
-              Run sheet
-            </Button>
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setCalendar(!calendar)}
+              >
+                {calendar ? <CalendarRange /> : <CalendarDays />}
+                {calendar ? 'Agenda' : 'Calendar'}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => nav.go('Run sheet')}
+                aria-label="Run sheet"
+              >
+                <Table2 />
+                <span className="hidden sm:inline">Run sheet</span>
+              </Button>
+            </>
           )}
         </div>
         {nav.page === 'Schedule' && (
           <>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               <div
                 className="bg-muted flex gap-1 rounded-lg p-1"
                 role="group"
@@ -286,7 +276,7 @@ export default function Studio(props: WorkspaceOptions) {
                   </Button>
                 ))}
               </div>
-              <div className="text-muted-foreground ms-auto flex items-center gap-3 text-xs">
+              <div className="text-muted-foreground flex items-center gap-3 text-xs sm:ms-auto">
                 <div className="bg-muted w-28 overflow-hidden rounded-full">
                   <div
                     className="h-1.5 bg-emerald-500"
@@ -299,34 +289,45 @@ export default function Studio(props: WorkspaceOptions) {
                 {completed} of {visible.length} complete
               </div>
             </div>
-            <Calendar
-              events={visible}
-              date={anchor}
-              onDateChange={jump}
-              now="2027-03-12T12:00:00Z"
-              getEvent={(e): EventData => ({
-                ...e,
-                kind: 'date',
-                color: e.ready ? 'positive' : 'accent',
-              })}
-              renderEvent={(e) => (
-                <span className="truncate">
-                  {crewName(e.owner)} · {e.title}
-                </span>
-              )}
-              onEventClick={(e) => select(e.id)}
-              onMove={async ({ record, next }) => {
-                if (next.kind !== 'date') return 'rejected';
+            {!calendar ? (
+              <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+                <CampaignCover open={nav.go} />
+                <ShootAgenda
+                  events={visible}
+                  select={select}
+                  filtered={!!person}
+                />
+              </div>
+            ) : (
+              <Calendar
+                events={visible}
+                date={anchor}
+                onDateChange={jump}
+                now="2027-03-12T12:00:00Z"
+                getEvent={(e): EventData => ({
+                  ...e,
+                  kind: 'date',
+                  color: e.ready ? 'positive' : 'accent',
+                })}
+                renderEvent={(e) => (
+                  <span className="truncate">
+                    {crewName(e.owner)} · {e.title}
+                  </span>
+                )}
+                onEventClick={(e) => select(e.id)}
+                onMove={async ({ record, next }) => {
+                  if (next.kind !== 'date') return 'rejected';
 
-                setEvents((items) =>
-                  items.map((e) =>
-                    e.id === record.id ? { ...e, date: next.date } : e,
-                  ),
-                );
+                  setEvents((items) =>
+                    items.map((e) =>
+                      e.id === record.id ? { ...e, date: next.date } : e,
+                    ),
+                  );
 
-                return 'accepted';
-              }}
-            />
+                  return 'accepted';
+                }}
+              />
+            )}
           </>
         )}
         {nav.page === 'Run sheet' && (
@@ -360,6 +361,7 @@ export default function Studio(props: WorkspaceOptions) {
               caption="Production run sheet"
               data={sheet.rows.toSorted((a, b) => a.date.localeCompare(b.date))}
               toolbar={sheet.toolbar}
+              empty={sheet.empty('activities')}
               getRowId={(row) => row.id}
               layout="auto"
               pagination={{ mode: 'client', initialSize: 10 }}
@@ -444,6 +446,7 @@ export default function Studio(props: WorkspaceOptions) {
                   onClick={() => {
                     filter('');
                     jump(e.date);
+                    setCalendar(true);
                     nav.go('Schedule');
                   }}
                 >
@@ -458,6 +461,7 @@ export default function Studio(props: WorkspaceOptions) {
             value={draft}
             onChange={edit}
             values={{ client: 'Coast Athletics', launch }}
+            renderLayout={renderBrief}
           />
         )}
         {nav.page === 'Production plan' && (
@@ -472,10 +476,14 @@ export default function Studio(props: WorkspaceOptions) {
         )}
         {nav.page === 'Files' && (
           <FileManager
+            renderEmpty={fileEmpty}
             scopeKey="daylight:spring:1"
             entries={files}
             defaultView="grid"
             renderPreview={(file) => {
+              const art = artwork.find((a) => a.name === file.id);
+              if (art) return <ArtPreview asset={art} />;
+
               const doc = documents.find((d) => d.name === file.id)!;
 
               return (
@@ -508,7 +516,7 @@ export default function Studio(props: WorkspaceOptions) {
                   label="Crew member"
                   value={event.owner}
                   onChange={(owner) => {
-                    if (!owner) return;
+                    if (!owner || owner === event.owner) return;
 
                     setEvents((items) =>
                       items.map((e) =>
@@ -517,6 +525,7 @@ export default function Studio(props: WorkspaceOptions) {
                     );
 
                     if (person) filter(owner);
+                    completeDemo();
                   }}
                 />
               </div>

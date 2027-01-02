@@ -34,7 +34,13 @@ import {
   type Asset,
 } from './client-portal/artwork';
 import { useHandoff } from './client-portal/handoff';
-import { Workspace, useSection, type WorkspaceOptions } from './workspace';
+import { completeDemo } from './demo-completion';
+import {
+  fileEmpty,
+  Workspace,
+  useSection,
+  type WorkspaceOptions,
+} from './workspace';
 
 const scope = 'forma:sola:alex:1';
 type Review = ApprovalItem<{ design: string }, 'approved' | 'changes'>;
@@ -182,6 +188,7 @@ export default function ClientPortal(props: WorkspaceOptions) {
   const [draft, write] = useState(() => fromText(''));
   const [preview, show] = useState<Asset>();
   const [asset, select] = useState<Asset>(assets[0]);
+  const [studio, showStudio] = useState(false);
   const last = posts[0]!;
 
   const handoff = useHandoff({
@@ -190,9 +197,16 @@ export default function ClientPortal(props: WorkspaceOptions) {
     review: () => nav.go('Approvals'),
     inspect: (id) => show(assets.find((f) => f.id === id)),
     post: (message) => post(crypto.randomUUID(), fromText(message)),
+    studio: () => showStudio(true),
+    project: () => {
+      select(assets[0]);
+      nav.go('Project');
+    },
   });
 
-  const completed = review.decision === 'approved' ? 3 : 2;
+  const approved = review.decision === 'approved';
+  const completed = 2 + Number(approved) + Number(!handoff.pending);
+  const updateId = 'studio-' + completed;
 
   const nav = useSection([
     ['Project', LayoutDashboard],
@@ -204,8 +218,8 @@ export default function ClientPortal(props: WorkspaceOptions) {
 
   const project = nav.page === 'Project';
 
-  function post(id: string, body: EditorDocument) {
-    const entry = { id, body, author: 'Alex Morgan', time: Date.now() };
+  function post(id: string, body: EditorDocument, author = 'Alex Morgan') {
+    const entry = { id, body, author, time: Date.now() };
     update((rows) => (rows.some((r) => r.id === id) ? rows : [entry, ...rows]));
   }
 
@@ -257,7 +271,7 @@ export default function ClientPortal(props: WorkspaceOptions) {
         },
       }}
     >
-      <div className="mx-auto max-w-6xl space-y-6 px-3 pb-8 sm:px-5">
+      <div className="mx-auto max-w-6xl space-y-4 px-3 pb-8 sm:px-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">
@@ -349,7 +363,7 @@ export default function ClientPortal(props: WorkspaceOptions) {
               </section>
             </div>
             <aside className="grid min-w-0 gap-5">
-              <Milestones completed={handoff.pending ? completed : 4} />
+              <Milestones completed={completed} />
               <section className="space-y-4 rounded-xl border p-5">
                 <h2 className="font-semibold tracking-tight">Latest message</h2>
                 <div className="flex items-center gap-2.5">
@@ -378,16 +392,38 @@ export default function ClientPortal(props: WorkspaceOptions) {
           </div>
         )}
         {nav.page === 'Approvals' && (
-          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(20rem,1fr)]">
-            <div className="space-y-4">
-              <div className="overflow-hidden rounded-xl border">
-                {view(assets[0])}
-              </div>
-              <DownloadFile file={assets[0]} />
+          <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(20rem,1fr)] lg:gap-5">
+            <div className="overflow-hidden rounded-xl border">
+              {view(assets[0])}
             </div>
             <ApprovalReview
+              className="min-w-0 lg:row-span-2"
               scopeKey={scope}
               item={review}
+              renderContext={() =>
+                review.decision && (
+                  <div className="grid justify-items-start gap-2">
+                    <p className="text-sm font-medium" role="status">
+                      {approved
+                        ? (handoff.pending
+                            ? 'Packaging approved'
+                            : 'Handoff complete') +
+                          ' · ' +
+                          completed +
+                          ' of 4 milestones complete'
+                        : 'Changes sent to Forma Studio'}
+                    </p>
+                    {approved && handoff.pending > 0 && (
+                      <Button onClick={() => nav.go('Handoff')}>
+                        Continue to handoff <ArrowRight />
+                      </Button>
+                    )}
+                    <Button variant="outline" onClick={() => showStudio(true)}>
+                      View as studio
+                    </Button>
+                  </div>
+                )
+              }
               onDecide={async (change) => {
                 if (review.decision || !isApprovalWrite(change, review))
                   return 'stale';
@@ -401,6 +437,7 @@ export default function ClientPortal(props: WorkspaceOptions) {
 
                 save({
                   ...review,
+                  description: '',
                   decisionLabel,
                   decision: change.decision,
                   revision,
@@ -425,13 +462,18 @@ export default function ClientPortal(props: WorkspaceOptions) {
                   ),
                 );
 
+                if (change.decision === 'approved') completeDemo();
                 return 'applied';
               }}
             />
+            <div>
+              <DownloadFile file={assets[0]} />
+            </div>
           </div>
         )}
         {nav.page === 'Shared files' && (
           <FileManager
+            renderEmpty={fileEmpty}
             entries={files}
             scopeKey={scope}
             defaultView="list"
@@ -479,6 +521,39 @@ export default function ClientPortal(props: WorkspaceOptions) {
             />
           </div>
         )}
+        <Dialog open={studio} onOpenChange={showStudio}>
+          <DialogContent className="max-h-[94dvh] overflow-auto sm:max-w-md">
+            <DialogTitle>Forma Studio · Sola Coffee</DialogTitle>
+            <p className="text-muted-foreground text-sm">
+              Sample role preview · Maya Lin, design lead
+            </p>
+            <div className="overflow-hidden rounded-lg border">
+              <Artwork file={assets[0]} />
+              <div className="space-y-1 p-3 text-sm">
+                <p className="font-medium">
+                  Alex Morgan · {review.decisionLabel}
+                </p>
+                <p className="wrap-anywhere whitespace-pre-wrap">
+                  {review.history.at(-1)?.note}
+                </p>
+                <p className="text-muted-foreground">{handoff.studio.status}</p>
+              </div>
+            </div>
+            <p className="text-sm">{handoff.studio.message}</p>
+            <Button
+              onClick={() => {
+                post(updateId, fromText(handoff.studio.message), 'Maya Lin');
+                showStudio(false);
+                nav.go('Messages');
+              }}
+            >
+              <MessagesSquare />
+              {posts.some((p) => p.id === updateId)
+                ? 'View client conversation'
+                : 'Send sample reply as Maya'}
+            </Button>
+          </DialogContent>
+        </Dialog>
         <Dialog
           open={!!preview}
           onOpenChange={(open) => {

@@ -181,7 +181,7 @@ export function DocumentBuilder<T extends CustomBlock = never>(
     translate: t = english,
   } = props;
 
-  const [preview, toggle] = useState(false);
+  const [preview, setPreview] = useState(false);
   // A custom editor may retain a callback after its draft or permissions change.
   const isCurrent = useCurrentView(preview ? null : props);
   const [refs] = useState(() => new Map<string, HTMLTextAreaElement>());
@@ -263,14 +263,33 @@ export function DocumentBuilder<T extends CustomBlock = never>(
           String(value.blocks.length),
         )}
       </span>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => toggle(!preview)}
+      <div
+        role="group"
+        aria-label={t('Document builder')}
+        className="bg-muted inline-flex gap-1 rounded-lg p-1"
       >
-        {t(preview ? 'Back to editor' : 'Preview')}
-      </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="aria-pressed:bg-background aria-pressed:shadow-xs"
+          aria-label={preview ? t('Back to editor') : undefined}
+          aria-pressed={!preview}
+          onClick={() => setPreview(false)}
+        >
+          {t('Editor')}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="aria-pressed:bg-background aria-pressed:shadow-xs"
+          aria-pressed={preview}
+          onClick={() => setPreview(true)}
+        >
+          {t('Preview')}
+        </Button>
+      </div>
     </>
   );
 

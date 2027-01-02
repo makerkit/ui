@@ -1,8 +1,19 @@
 import type { EditorDocument } from '@kit/editor';
 import { fromText } from '@kit/editor/model';
 
+export const healthOptions = [
+  { value: 'Healthy', label: 'Healthy', color: 'green' },
+  { value: 'Needs attention', label: 'Needs attention', color: 'amber' },
+  { value: 'At risk', label: 'At risk', color: 'red' },
+] as const;
+
+export const plans = ['Team', 'Business', 'Enterprise'].map((value) => ({
+  label: value,
+  value,
+}));
+
 export type Entry = { id: string; author: string; createdAt: number } & (
-  | { kind: 'note'; document: EditorDocument }
+  | { kind: 'note'; title: string; document: EditorDocument }
   | { kind: 'change'; description: string }
 );
 
@@ -13,6 +24,7 @@ export function history(): Entry[] {
     {
       id: 'n1',
       kind: 'note',
+      title: 'Office expansion and renewal call',
       createdAt: now - 3600000,
       author: 'Sam Rivera',
       document: fromText(
@@ -29,6 +41,7 @@ export function history(): Entry[] {
     {
       id: 'n3',
       kind: 'note',
+      title: 'Design team onboarding',
       createdAt: now - 86400000,
       author: 'Alex Reed',
       document: fromText(

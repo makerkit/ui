@@ -3,7 +3,7 @@ import { expect, it } from 'vite-plus/test';
 
 import { fromText, composerValue } from '@kit/editor/model';
 
-import { ConversationList } from '../src';
+import { ConversationList, Inbox } from '../src';
 import { ReplyReview } from '../src/ai';
 import { ChatConversation, ChatWidget, type InboxTranslate } from '../src/chat';
 import {
@@ -500,4 +500,25 @@ it('keeps subsequent edits when the first send is confirmed later', () => {
   drafts.reconcile('chat', 'a', true);
   expect(drafts.read('chat').document).toEqual(document);
   expect(drafts.read('chat').attempt).toBeUndefined();
+});
+
+it('shows a custom reader prompt only when there is no selection', () => {
+  const props = {
+    list: <div>Tickets</div>,
+    onBack: () => {},
+    selected: null,
+    children: 'Conversation',
+  };
+
+  expect(render(<Inbox {...props} />)).toContain(
+    'Choose a conversation to read and reply.',
+  );
+
+  expect(render(<Inbox {...props} empty="No tickets" />)).toContain(
+    'No tickets',
+  );
+
+  expect(
+    render(<Inbox {...props} selected="t1" empty="No tickets" />),
+  ).not.toContain('No tickets');
 });

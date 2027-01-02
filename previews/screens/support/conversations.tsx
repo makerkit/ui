@@ -1,5 +1,10 @@
+import { Inbox, MessageSquareText } from 'lucide-react';
+
 import type { EditorDocument } from '@kit/editor';
+import { defineFilters } from '@kit/filters';
 import type { Message } from '@kit/inbox';
+
+import { ScreenEmpty } from '../workspace';
 
 export const me = { id: 'alex', label: 'Alex Morgan' };
 
@@ -22,9 +27,9 @@ export function conversations() {
     [
       'Lena Ortiz',
       'Moving to an annual plan',
-      'Could we switch our 25 seats to annual billing?',
-      'Absolutely. We can apply the unused balance to the first invoice.',
-      'Great, can you also send a copy to our finance lead?',
+      'Can we pay annually for 100 seats?',
+      'I’ll send a quote.',
+      'Could you copy our finance lead?',
     ],
     [
       'Jonas Fischer',
@@ -70,7 +75,7 @@ export function conversations() {
         'Beacon',
         'Daylight',
       ][i]!,
-      seats: [25, 12, 18, 60, 8, 23, 16][i]!,
+      seats: [100, 12, 18, 60, 8, 23, 16][i]!,
       subject: subject!,
       messages,
       owner: i === 1 || i === 4 ? null : staff[i % 3]!.id,
@@ -81,3 +86,70 @@ export function conversations() {
 }
 
 export type Ticket = ReturnType<typeof conversations>[number];
+
+export const ticketFields = defineFilters<Ticket>([
+  { id: 'subject', label: 'Subject', type: 'text' },
+  { id: 'seats', label: 'Seats', type: 'number' },
+  { id: 'company', label: 'Company', type: 'text' },
+  {
+    id: 'owner',
+    label: 'Assigned to',
+    type: 'select',
+    options: staff.map((s) => ({ label: s.label, value: s.id })),
+  },
+  {
+    id: 'waiting',
+    label: 'Awaiting reply',
+    type: 'boolean',
+    get: (t) => t.messages.at(-1)?.author.role === 'customer',
+  },
+]);
+
+export const triageCatalog = {
+  fields: ticketFields,
+  outcomes: staff.map((s) => ({ value: s.id, label: s.label })),
+};
+
+export function QueueEmpty({
+  hasItems,
+  query,
+  clear,
+  hasOpen,
+  go,
+}: {
+  query: string;
+  clear: () => void;
+  hasItems: boolean;
+  hasOpen: boolean;
+  go: (page: string) => void;
+}) {
+  if (hasItems)
+    return (
+      <ScreenEmpty
+        icon={MessageSquareText}
+        title="Select a conversation"
+        description="Choose a ticket to see its messages and reply."
+      />
+    );
+
+  if (query)
+    return (
+      <ScreenEmpty
+        icon={MessageSquareText}
+        title="No matching conversations"
+        description="Try a different name or subject."
+        action={{ label: 'Show conversations', onClick: clear }}
+      />
+    );
+
+  return (
+    <ScreenEmpty
+      icon={Inbox}
+      title="No conversations here"
+      action={{
+        label: hasOpen ? 'Open inbox' : 'View resolved tickets',
+        onClick: () => go(hasOpen ? 'Inbox' : 'Resolved'),
+      }}
+    />
+  );
+}

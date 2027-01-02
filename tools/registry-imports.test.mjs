@@ -32,6 +32,23 @@ await test('release notes match the workspace version and packages stay private'
 // while this test prevents a workspace alias or relative import hiding a fork.
 await test('customer examples use only public package entry points', () => {
   const examples = {
+    'screens/empty-state': [],
+    'screens/demo-completion': [],
+    'screens/agentic-workspace': ['agentic', 'data-table'],
+    'screens/agentic-workspace/conversation': ['agentic'],
+    'screens/agentic-workspace/outputs': ['agentic'],
+    'screens/agentic-workspace/runs': ['agentic'],
+    'screens/agentic-workspace/analysis': ['agentic', 'metrics'],
+    'screens/neobank': ['data-table'],
+    'screens/neobank/bank': ['approvals'],
+    'screens/neobank/forms': ['money-input', 'approvals'],
+    'screens/neobank/cards': ['metrics'],
+    'screens/neobank/activity': ['filters', 'data-table', 'metrics'],
+    'screens/accounting': ['data-table'],
+    'screens/accounting/ledger': [],
+    'screens/accounting/forms': ['money-input'],
+    'screens/accounting/register': ['filters', 'data-table'],
+    'screens/accounting/report': ['metrics', 'data-table'],
     'screens/record-views': ['filters'],
     'screens/decision-rules': ['data-table', 'filters', 'logic-engine'],
     'screens/client-portal/handoff': ['filters', 'data-table', 'metrics'],
@@ -54,8 +71,13 @@ await test('customer examples use only public package entry points', () => {
       'timeline',
     ],
     'screens/client-portal/artwork': [],
+    'screens/clinic': ['calendar', 'metrics', 'timeline'],
+    'screens/clinic/schedule': ['calendar'],
+    'screens/clinic/records': ['data-table', 'filters'],
+    'screens/clinic/visits': ['calendar', 'entity-picker'],
     'screens/booking/rooms': ['calendar'],
     'screens/booking': ['calendar', 'metrics'],
+    'screens/analytics/layout': ['custom-dashboard'],
     'screens/analytics': [
       'filters',
       'metrics',
@@ -64,6 +86,7 @@ await test('customer examples use only public package entry points', () => {
       'importer',
       'data-table',
     ],
+    'screens/studio/campaign': [],
     'screens/studio': [
       'filters',
       'data-table',
@@ -74,15 +97,15 @@ await test('customer examples use only public package entry points', () => {
       'file-manager',
       'properties',
     ],
-    'screens/support/conversations': ['editor', 'inbox'],
+    'screens/support/conversations': ['editor', 'inbox', 'filters'],
     'screens/support': [
-      'filters',
       'data-table',
       'editor',
       'entity-picker',
       'inbox',
       'properties',
     ],
+    'screens/intake/response': ['form-review', 'logic-engine'],
     'screens/intake': [
       'filters',
       'forms',
@@ -101,7 +124,9 @@ await test('customer examples use only public package entry points', () => {
       'properties',
       'timeline',
     ],
+    'screens/budgets/summary': [],
     'screens/budgets': ['money-input', 'approvals', 'data-table', 'filters'],
+    'screens/pipeline/deals': [],
     'screens/pipeline': [
       'calendar',
       'metrics',
@@ -194,21 +219,27 @@ await test('customer examples use only public package entry points', () => {
 
       if (
         path.startsWith('screens/') &&
-        value === '../record-views' &&
+        (value === '../workspace' ||
+          value === '../record-views' ||
+          value === '../demo-completion') &&
         path.split('/').length === 3
       )
         continue;
 
       if (path.startsWith('screens/') && value.startsWith('./')) {
-        const module = 'screens/' + value.slice(2);
+        const folder = path.slice(0, path.lastIndexOf('/'));
+        const module = folder + '/' + value.slice(2);
 
         assert.ok(
           ([
             'screens/workspace',
+            'screens/empty-state',
+            'screens/demo-completion',
             'screens/record-views',
             'screens/decision-rules',
           ].includes(module) ||
-            module.startsWith(path + '/')) &&
+            module.startsWith(path + '/') ||
+            (folder.startsWith('screens/') && /^\.\/[a-z-]+$/.test(value))) &&
             Object.hasOwn(examples, module),
           target + ' imports ' + value,
         );

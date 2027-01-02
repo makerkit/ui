@@ -6,6 +6,8 @@
 
 Start with a date field on a record. Add timed meetings, editable hours or a reservation workflow only when your app needs them.
 
+Try the [clinic front desk](https://ui.makerkit.dev/screens/clinic). Select a free half hour on the clinician schedule, register a fictional patient and review the visit. Reschedule it, check in or fill a newly freed slot from the waitlist. Both patient and clinician availability use the same in-memory appointments.
+
 Try the [meeting-room booking desk](https://ui.makerkit.dev/screens/booking). Compare [room layouts, equipment and openings](https://ui.makerkit.dev/screens/booking#new-booking) for the same day and time zone. Reserve a room, move or cancel the reservation and check the updated inventory. Opening hours and date exceptions apply to new bookings and rescheduling. The example uses local sample data.
 
 Try the full-page [production studio example](https://ui.makerkit.dev/screens/studio). Move a shoot and check the updated shot schedule in Files.

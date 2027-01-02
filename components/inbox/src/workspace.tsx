@@ -29,6 +29,7 @@ export function Inbox({
   children,
   details,
   selected,
+  empty,
   onBack,
   bar,
   listWidth = 344,
@@ -43,6 +44,7 @@ export function Inbox({
   defaultDetailsOpen?: boolean;
   details?: ReactNode;
   selected: string | null;
+  empty?: ReactNode;
   onBack: () => void;
   bar?: ReactNode;
   listWidth?: number;
@@ -212,10 +214,12 @@ export function Inbox({
     }
 
     return (
-      <div className="text-muted-foreground flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-        <MessagesSquare size={30} strokeWidth={1.5} />
-        <p>{t('Choose a conversation to read and reply.')}</p>
-      </div>
+      empty ?? (
+        <div className="text-muted-foreground flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+          <MessagesSquare size={30} strokeWidth={1.5} />
+          <p>{t('Choose a conversation to read and reply.')}</p>
+        </div>
+      )
     );
   }
 

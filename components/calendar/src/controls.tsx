@@ -412,6 +412,9 @@ export function TimezonePicker({
     [device] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone),
     at = useCurrentTime(suppliedAt);
 
+  const name = value.replaceAll('_', ' ');
+  const offset = value === 'UTC' ? '' : 'UTC' + zoned(at, value).offset;
+
   const zones = open
     ? [
         ...new Set([
@@ -449,20 +452,29 @@ export function TimezonePicker({
             type="button"
             variant="outline"
             disabled={!!disabled}
-            className="h-8 max-w-full min-w-0"
-            aria-label={
-              label +
-              ' ' +
-              value.replaceAll('_', ' ') +
-              (value === 'UTC' ? '' : ' · UTC' + zoned(at, value).offset)
-            }
+            className="h-auto min-h-8 max-w-full min-w-0 justify-between gap-2 py-1.5"
+            aria-label={label + ' ' + name + (offset ? ' · ' + offset : '')}
           />
         }
       >
-        <span className="truncate">
-          {value.replaceAll('_', ' ')}
-          {value !== 'UTC' && ' · UTC' + zoned(at, value).offset}
+        <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-start leading-5">
+          <span className="wrap-anywhere whitespace-normal">{name}</span>
+          {offset && (
+            <span className="text-muted-foreground text-xs tabular-nums">
+              {offset}
+            </span>
+          )}
         </span>
+        <svg
+          aria-hidden="true"
+          className="text-muted-foreground size-4 shrink-0"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        >
+          <path d="m4 6 4 4 4-4" />
+        </svg>
       </PopoverTrigger>
       <PopoverContent>
         <Input

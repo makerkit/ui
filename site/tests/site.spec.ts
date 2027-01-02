@@ -303,7 +303,10 @@ test.describe('MakerKit marketing site', () => {
   }) => {
     await page.goto(marketing + '/ui#studio-booking');
     await page.evaluate(() => document.documentElement.classList.add('dark'));
-    await expect(page.locator('iframe[src*="/embed/"]')).toHaveCount(1);
+
+    await expect(page.locator('#examples iframe[src*="/embed/"]')).toHaveCount(
+      1,
+    );
     // Usage docs may open on the UI site. Examples must stay embedded.
     const uiLinks = page.locator(
       'a[href*="ui.makerkit.dev"], a[href*=":4321"]',
@@ -336,7 +339,9 @@ test.describe('MakerKit marketing site', () => {
     const click = async (name: string) =>
       frame.getByRole('button', { name, exact: true }).first().click();
 
-    await expect(page.getByText('Loading example…')).toHaveCount(0);
+    await expect(
+      page.locator('#examples').getByText('Loading example…'),
+    ).toHaveCount(0);
 
     await expect(
       frame.getByRole('button', { name: 'Competing reservation' }),
@@ -394,7 +399,10 @@ test.describe('MakerKit marketing site', () => {
       frame.getByRole('button', { name: 'Competing reservation' }),
     ).toBeVisible();
 
-    await expect(page.getByText('Loading example…')).toHaveCount(0);
+    await expect(
+      page.locator('#examples').getByText('Loading example…'),
+    ).toHaveCount(0);
+
     await expect(frame.locator('html')).not.toHaveClass(/dark/);
     await expect(page.locator('html')).toHaveClass(/dark/);
     await button(page, 'Walkthrough').click();
@@ -455,7 +463,7 @@ test.describe('MakerKit marketing site', () => {
   test('Form Studio respects the marketing flag even with a stale directory', async ({
     page,
   }) => {
-    const count = formStudioEnabled ? 24 : 23;
+    const count = formStudioEnabled ? 25 : 24;
     const visible = formStudioEnabled ? 1 : 0;
 
     await page.route('**/api/variants', (route) =>
@@ -577,6 +585,7 @@ test.describe('MakerKit marketing site', () => {
     await expect(tabs).toHaveText([
       'Lead routing',
       'Studio booking',
+      'Coding agent',
       'Sales Pipeline',
       'Shared inbox',
       'Custom Dashboard',
@@ -607,7 +616,7 @@ test.describe('MakerKit marketing site', () => {
     ).toBeVisible();
 
     const items = page.locator('#components').getByRole('button');
-    await expect(items).toHaveCount(formStudioEnabled ? 24 : 23);
+    await expect(items).toHaveCount(formStudioEnabled ? 25 : 24);
 
     await expect(
       page.locator('[data-track-example="form-studio"]'),

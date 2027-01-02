@@ -6,6 +6,7 @@ import {
   Table2,
   Headphones,
   Inbox as Tray,
+  MessageSquareText,
   UserRound,
   UserRoundPlus,
 } from 'lucide-react';
@@ -13,10 +14,9 @@ import { useState } from 'react';
 
 import { DataTable } from '@kit/data-table';
 import { Composer, type EditorDocument } from '@kit/editor';
-import { fromText } from '@kit/editor/model';
+import { fromText, inspectDocument } from '@kit/editor/model';
 import { RichText } from '@kit/editor/render';
 import { AssigneePicker, entityOption } from '@kit/entity-picker';
-import { defineFilters } from '@kit/filters';
 import {
   Inbox,
   ConversationList,
@@ -29,39 +29,25 @@ import { Property, PropertyList } from '@kit/properties';
 import { Button } from '@kit/ui/button';
 
 import { useDecisionRules } from './decision-rules';
+import { completeDemo } from './demo-completion';
 import { useRecordViews } from './record-views';
 import {
   agent,
   conversations,
+  ticketFields,
+  triageCatalog,
+  QueueEmpty,
   me,
   staff,
   tones,
   type Ticket,
 } from './support/conversations';
-import { Workspace, useSection, type WorkspaceOptions } from './workspace';
-
-const ticketFields = defineFilters<Ticket>([
-  { id: 'subject', label: 'Subject', type: 'text' },
-  { id: 'seats', label: 'Seats', type: 'number' },
-  { id: 'company', label: 'Company', type: 'text' },
-  {
-    id: 'owner',
-    label: 'Assigned to',
-    type: 'select',
-    options: staff.map((s) => ({ label: s.label, value: s.id })),
-  },
-  {
-    id: 'waiting',
-    label: 'Awaiting reply',
-    type: 'boolean',
-    get: (t) => t.messages.at(-1)?.author.role === 'customer',
-  },
-]);
-
-const triageCatalog = {
-  fields: ticketFields,
-  outcomes: staff.map((s) => ({ value: s.id, label: s.label })),
-};
+import {
+  ScreenEmpty,
+  Workspace,
+  useSection,
+  type WorkspaceOptions,
+} from './workspace';
 
 export default function Support(props: WorkspaceOptions) {
   const [tickets, save] = useState(conversations);
@@ -150,6 +136,23 @@ export default function Support(props: WorkspaceOptions) {
 
   const ticket =
     items.find((t) => t.id === selected) ?? (selected ? items[0] : null);
+
+  const blank = (
+    <QueueEmpty
+      hasItems={items.length > 0}
+      query={query}
+      clear={() => search('')}
+      hasOpen={!!active.length}
+      go={nav.go}
+    />
+  );
+
+  const draft = ticket && drafts[ticket.id];
+
+  const sample =
+    ticket?.id === tickets[0]!.id &&
+    ticket.messages.at(-1)?.author.role === 'customer' &&
+    (!draft || inspectDocument(draft).empty);
 
   function update(id: string, patch: Partial<(typeof tickets)[number]>) {
     save((rows) =>
@@ -245,6 +248,20 @@ export default function Support(props: WorkspaceOptions) {
             caption="Ticket triage"
             getRowId={(row) => row.id}
             toolbar={queue.toolbar}
+            empty={
+              active.length ? (
+                queue.empty('tickets')
+              ) : (
+                <ScreenEmpty
+                  icon={CheckCheck}
+                  title="All tickets resolved"
+                  action={{
+                    label: 'View resolved tickets',
+                    onClick: () => nav.go('Resolved'),
+                  }}
+                />
+              )
+            }
             data={queue.rows}
             pagination={false}
             layout="auto"
@@ -330,9 +347,13 @@ export default function Support(props: WorkspaceOptions) {
         </div>
       )}
       {nav.page !== 'Triage' && nav.page !== 'Routing rules' && (
-        <div className="mx-3 h-[calc(100dvh-4.5rem)] overflow-hidden rounded-xl border sm:mx-4">
+        <div className="mx-3 h-[calc(100dvh-4.5rem)] overflow-hidden rounded-xl border sm:mx-4 [@media(max-height:640px)]:[&_[data-slot=bubble-content]]:py-1.5! [@media(max-height:640px)]:[&_[data-slot=message-scroller-content]]:py-1! [@media(max-height:640px)]:[&_[data-slot=message-scroller-item]]:mt-2!">
           <h1 className="sr-only">Customer support</h1>
           <Inbox
+            className="@container/queue"
+            empty={
+              <div className="grid h-full overflow-y-auto p-4">{blank}</div>
+            }
             selected={ticket?.id ?? null}
             onBack={() => select(null)}
             listWidth={305}
@@ -419,7 +440,11 @@ export default function Support(props: WorkspaceOptions) {
                 active={ticket?.id ?? null}
                 onSelect={select}
                 search={{ value: query, onChange: search }}
-                empty="No matching conversations"
+                empty={
+                  <div className="grid min-h-full @min-[725px]/queue:hidden">
+                    {blank}
+                  </div>
+                }
                 getItem={(t) => ({
                   ...t,
                   time: new Date(t.messages.at(-1)!.at).toLocaleTimeString(
@@ -465,6 +490,7 @@ export default function Support(props: WorkspaceOptions) {
                           variant="outline"
                           onClick={() => {
                             update(ticket.id, { closed: !ticket.closed });
+                            if (!ticket.closed) completeDemo();
                             search('');
                             select(ticket.id);
                             nav.go(ticket.closed ? 'Inbox' : 'Resolved');
@@ -477,13 +503,54 @@ export default function Support(props: WorkspaceOptions) {
                   />
                 }
                 composer={
-                  !ticket.closed && (
+                  ticket.closed ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                      <span className="flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-300">
+                        <CheckCheck className="size-4" /> Ticket resolved
+                      </span>
+                      {!!active.length && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            const csv = active.find(
+                              (item) => item.subject === 'CSV export',
+                            );
+
+                            triage.choose(csv?.id ?? active[0]!.id);
+                            nav.go('Routing rules');
+                          }}
+                        >
+                          <GitBranch /> See how tickets are assigned
+                        </Button>
+                      )}
+                    </div>
+                  ) : (
                     <Composer
                       scopeKey={'relay:alex:1:' + ticket.id}
                       label="Reply"
                       placeholder={'Reply to ' + ticket.customer.name + '…'}
                       submitLabel="Send reply"
-                      value={drafts[ticket.id] ?? fromText('')}
+                      value={draft ?? fromText('')}
+                      actions={({ insertText }) =>
+                        sample && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            aria-label="Try a sample reply"
+                            className="gap-1 px-1! text-xs text-sky-700 dark:text-sky-300"
+                            onClick={() =>
+                              insertText(
+                                'Of course, Lena! I’ve copied your finance lead on the annual quote for all 100 seats.',
+                              )
+                            }
+                          >
+                            <MessageSquareText className="hidden size-3.5 min-[350px]:block" />
+                            Sample reply
+                          </Button>
+                        )
+                      }
                       onChange={(doc) =>
                         write((previous) => ({ ...previous, [ticket.id]: doc }))
                       }

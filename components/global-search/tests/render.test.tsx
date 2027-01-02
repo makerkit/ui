@@ -8,9 +8,12 @@ import { GlobalSearch } from '../src/index';
 it('renders one launcher without fetching or emitting recent matches on the server', () => {
   const load = vi.fn(async () => [{ id: '1', title: 'Private ticket' }]);
 
+  const renderEmpty = vi.fn(() => null);
+
   const html = renderToStaticMarkup(
     <GlobalSearch
       scopeKey="help:7:rev1"
+      renderEmpty={renderEmpty}
       sources={[{ id: 'tickets', label: 'Tickets', load }]}
       recent={[
         { sourceId: 'tickets', item: { id: '1', title: 'Private ticket' } },
@@ -23,6 +26,7 @@ it('renders one launcher without fetching or emitting recent matches on the serv
   expect(html).toContain('aria-keyshortcuts="Control+k Meta+k"');
   expect(html).not.toContain('Private ticket');
   expect(load).not.toHaveBeenCalled();
+  expect(renderEmpty).not.toHaveBeenCalled();
 });
 
 it('keeps custom record fields and forwards the accessible label through a custom trigger', () => {

@@ -8,6 +8,8 @@ Run `npx @makerkit/cli plugins add money-input` from your project root for a sta
 
 Try the full-page [budget requests example](https://ui.makerkit.dev/screens/budgets). Enter an allocation in whole dollars, approve it and check the remaining reserve.
 
+Try [Daybook](https://ui.makerkit.dev/screens/accounting) to add invoice lines, apply partial payments and reconcile the bank feed. Amounts stay in USD cents through entry, settlement and reporting.
+
 ## Build an invoice amount field
 
 Use `@kit/money-input` in client forms. The controlled value is a safe integer in minor units, or null for an empty or malformed draft. USD 12.50 is 1250, JPY 1250 is 1250 and KWD 1.250 is 1250. Amounts never pass through decimal multiplication. The `@kit/properties` adapter uses this same input and retains its major or minor unit contract. The optional second argument of onValueChange reports a parsing error so a form can distinguish malformed text from an empty field. Pass error for application validation and aria-describedby for help text.

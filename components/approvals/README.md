@@ -4,6 +4,8 @@
 
 Give a reviewer the original request, proposed changes and authorized actions together. Use `ApprovalReview` on a record page or `ApprovalQueue` to work through a list. The app owns authorization, data and mutations. The UI captures the revision being reviewed and keeps the decision and note together while saving.
 
+Try [business banking](https://ui.makerkit.dev/screens/neobank#payments). Review a supplier payment as a second team member, then check its effect on the account balance and transaction history. All funds and approvals are simulated.
+
 Try the full-page [budget requests example](https://ui.makerkit.dev/screens/budgets). Choose a request, compare the limits and confirm a decision. The queue, reserve and decision history update together.
 
 In the [client portal](https://ui.makerkit.dev/screens/client-portal), approve a packaging proof or request changes with a reason. The decision updates project progress and appears in Messages.

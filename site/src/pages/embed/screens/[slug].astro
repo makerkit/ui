@@ -1,0 +1,27 @@
+---
+import PreviewSpinner from '../../../components/PreviewSpinner';
+import Shell from '../../../components/Shell.astro';
+import Widget from '../../../components/Widget';
+import { screens } from '../../../screens';
+
+export function getStaticPaths() {
+  return screens.map(({ slug, name, description }) => ({
+    params: { slug },
+    props: { slug, name, description },
+  }));
+}
+
+const { slug, name, description } = Astro.props;
+---
+
+<Shell title={name} {description} screenSlug={slug} embed>
+  <main id="main" data-widget={slug}>
+    <Widget
+      client:only="react"
+      embed={'screens/' + slug}
+      file={'../../../previews/screens/' + slug + '.tsx'}
+    >
+      <PreviewSpinner slot="fallback" area="screen" />
+    </Widget>
+  </main>
+</Shell>

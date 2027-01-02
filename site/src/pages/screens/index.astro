@@ -2,6 +2,8 @@
 import { ArrowUpRight, Search } from 'lucide-react';
 import Shell from '../../components/Shell.astro';
 import { screens } from '../../screens';
+
+const categories = new Set<string>(screens.map((screen) => screen.category));
 ---
 
 <Shell
@@ -15,13 +17,29 @@ import { screens } from '../../screens';
     <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">
       Application screens
     </h1>
-    <div class="mt-4 flex flex-wrap items-end justify-between gap-5">
-      <p class="max-w-xl text-pretty text-muted-foreground sm:text-lg">
-        Explore {screens.length} interactive apps built with{' '}
-        {new Set(screens.flatMap((s) => s.components.map((c) => c.id))).size}{' '}
-        components. Switch sections, edit sample data and copy the React source.
-      </p>
-      <label class="flex h-10 w-full items-center gap-2 rounded-lg border px-3 text-sm text-muted-foreground focus-within:ring-2 focus-within:ring-ring sm:w-80">
+    <p class="mt-4 max-w-xl text-pretty text-muted-foreground sm:text-lg">
+      Explore {screens.length} UI demos built with{' '}
+      {new Set(screens.flatMap((s) => s.components.map((c) => c.id))).size}{' '}
+      components. Edit sample data and copy the React source. Reload to reset.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
+      <div
+        class="grid w-full grid-cols-2 gap-1 rounded-xl bg-muted/70 p-1 text-xs font-medium min-[480px]:grid-cols-3 sm:text-[13px] md:flex md:w-auto"
+        role="group"
+        aria-label="Filter apps by category"
+      >
+        {['', ...categories].map((category) => (
+          <button
+            type="button"
+            data-filter={category}
+            aria-pressed={category ? 'false' : 'true'}
+            class="rounded-lg px-2 py-2 text-muted-foreground hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm md:px-3 md:py-1.5"
+          >
+            {category || 'All apps'}
+          </button>
+        ))}
+      </div>
+      <label class="flex h-10 w-full items-center gap-2 rounded-lg border px-3 text-sm text-muted-foreground focus-within:ring-2 focus-within:ring-ring lg:max-w-80 lg:min-w-64 lg:flex-1">
         <Search size={16} />
         <input
           id="screen-filter"
@@ -35,16 +53,19 @@ import { screens } from '../../screens';
     <p
       id="screen-status"
       aria-live="polite"
-      class="mt-6 text-sm text-muted-foreground empty:hidden"
+      class="mt-4 text-sm text-muted-foreground empty:hidden"
     ></p>
-    <div class="mt-10 grid gap-x-7 gap-y-12 lg:grid-cols-2">
+    <div class="mt-6 grid gap-x-7 gap-y-12 lg:grid-cols-2">
       {screens.map(
-        ({ name, slug, href, team, description, components, workspace }) => (
+        ({ name, slug, href, team, category, description, components, workspace, task }) => (
           <article
+            data-slug={slug}
+            data-category={category}
             data-keywords={[
               name,
               workspace,
               team,
+              task,
               description,
               ...components.flatMap((c) => [c.id, c.title]),
             ]
@@ -52,6 +73,13 @@ import { screens } from '../../screens';
               .toLowerCase()}
             class="flex min-w-0 flex-col gap-5"
           >
+            <div>
+              <p class="text-sm font-medium text-muted-foreground">{workspace} · {team}</p>
+              <h2 class="mt-1 text-2xl font-semibold tracking-tight">
+                <a class="hover:underline" {href}>{name}</a>
+              </h2>
+              <p class="mt-2 text-pretty text-muted-foreground">{task}</p>
+            </div>
             <a
               {href}
               aria-label={'Preview ' + name}
@@ -66,17 +94,12 @@ import { screens } from '../../screens';
                   src={'/screens/' + slug + '-' + theme + '.png'}
                   width="1440"
                   height="900"
+                  loading="lazy"
                   alt=""
                 />
               ))}
             </a>
             <div class="flex flex-1 flex-col items-start">
-              <p class="text-sm font-medium text-muted-foreground">{team}</p>
-              <h2 class="mt-1 text-2xl font-semibold tracking-tight">
-                <a class="hover:underline" {href}>
-                  {name}
-                </a>
-              </h2>
               <p class="mt-2 text-pretty text-muted-foreground">
                 {description}
               </p>
@@ -105,12 +128,26 @@ import { screens } from '../../screens';
 </Shell>
 
 <script>
+  import { trackScreen } from '../../demo-analytics';
+
+  document.querySelector('main')?.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest('article a[href^="/screens/"]');
+    if (link) trackScreen('demo-opened', link.closest('article')?.dataset.slug);
+  });
+
   const input = document.querySelector<HTMLInputElement>('#screen-filter')!;
   const status = document.getElementById('screen-status')!;
+
+  const filters = document.querySelectorAll<HTMLButtonElement>(
+    '#main button[data-filter]',
+  );
 
   const cards = document.querySelectorAll<HTMLElement>(
     'article[data-keywords]',
   );
+
+  let category = '';
 
   function filterScreens() {
     const query = input.value.toLowerCase().trim();
@@ -118,20 +155,33 @@ import { screens } from '../../screens';
     let count = 0;
 
     for (const card of cards) {
-      card.hidden = !words.every((word) =>
-        card.dataset.keywords!.includes(word),
-      );
+      card.hidden =
+        (category !== '' && card.dataset.category !== category) ||
+        !words.every((word) => card.dataset.keywords!.includes(word));
 
       if (!card.hidden) count++;
     }
 
     status.textContent = '';
-    if (!query) return;
+    if (!query && !category) return;
 
     if (count)
       status.textContent =
         count === 1 ? '1 matching app' : count + ' matching apps';
-    else status.textContent = 'No matching apps. Try “calendar” or “inbox”.';
+    else status.textContent = category
+      ? 'No matching apps. Try another search or select All apps.'
+      : 'No matching apps. Try “calendar” or “inbox”.';
+  }
+
+  for (const button of filters) {
+    button.addEventListener('click', () => {
+      category = button.dataset.filter!;
+
+      for (const option of filters)
+        option.setAttribute('aria-pressed', String(option === button));
+
+      filterScreens();
+    });
   }
 
   input.addEventListener('input', filterScreens);

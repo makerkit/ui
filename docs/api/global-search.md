@@ -61,6 +61,10 @@ export interface GlobalSearchProps<T extends SearchHit = SearchHit> {
     onSelect: (match: SearchMatch<T>, actionId?: string) => void;
     recent?: ReadonlyArray<SearchMatch<T>>;
     getActions?: (match: SearchMatch<T>) => ReadonlyArray<SearchAction>;
+    renderEmpty?: (state: {
+        query: string;
+        clear: () => void;
+    }) => ReactNode;
     renderIcon?: (match: SearchMatch<T>) => ReactNode;
     label?: string;
     shortcut?: boolean;

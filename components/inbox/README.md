@@ -48,6 +48,8 @@ Each message needs a stable id, `at` timestamp, `author` with id, role and name,
 
 ## Add support to an existing SaaS workspace
 
+Pass `empty` to `Inbox` to show a custom reader prompt when no conversation is selected. The separate `ConversationList` empty state handles queues with no items, including on narrow screens.
+
 1. Resolve the authenticated account, actor, access revision and resource on the server. Authorize every participant and channel identity independently. A matching name, phone or email cannot establish identity.
 2. Give `Inbox` a bounded height, a selected ID, an onBack callback and slots for `InboxSidebar`, `ConversationList`, an active `Conversation` and optionally `ConversationDetails`. Keep URL selection in your router. Invalidate selected records and drafts when permissions change. Render an explicit loading, denied or retry panel in the relevant slot. The component measures its container and collapses panels on small screens. Details start closed. Pass `defaultDetailsOpen` for account-heavy workflows. To put the details button in the header on wide layouts, pass a function as the Inbox child and use its details button argument in ConversationHeader.actions. On narrow screens the workspace provides it next to Back.
 3. Pass the app's queue definitions and authoritative counts. Keep the search query, cursor, ordering and checked IDs above the list. Scope bulk actions by tenant, actor, selection and filters. Resolve and authorize selected records again inside the write. Arrow keys, Home and End move focus between rows. Enter opens one. Back restores focus to the selected row when available.

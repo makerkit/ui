@@ -5,9 +5,6 @@ import {
   FilePlus2,
   ArrowLeft,
   BriefcaseBusiness,
-  CheckCheck,
-  CircleDollarSign,
-  Clock3,
   GitBranch,
   Wallet,
 } from 'lucide-react';
@@ -22,9 +19,16 @@ import { Input } from '@kit/ui/input';
 import { Textarea } from '@kit/ui/textarea';
 
 import { initial, request, type Request } from './budgets/requests';
+import { BudgetSummary, sum, usd } from './budgets/summary';
 import { useDecisionRules } from './decision-rules';
+import { completeDemo } from './demo-completion';
 import { useRecordViews } from './record-views';
-import { Workspace, useSection, type WorkspaceOptions } from './workspace';
+import {
+  ScreenEmpty,
+  Workspace,
+  useSection,
+  type WorkspaceOptions,
+} from './workspace';
 
 const budgetFields = defineFilters<Request>([
   { id: 'title', label: 'Budget', type: 'text' },
@@ -45,14 +49,6 @@ const routing = {
     label: value,
   })),
 };
-
-const currency = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 0,
-});
-
-const usd = (amount: number) => currency.format(amount);
 
 const statusColors = {
   pending: 'bg-amber-500/10 text-amber-800 dark:text-amber-300',
@@ -131,8 +127,8 @@ export default function Budgets(props: WorkspaceOptions) {
 
   const current = rows.find((r) => r.id === selected) ?? rows[0];
   const pending = requests.filter((r) => !r.decision);
-  const sum = (items: Request[]) => items.reduce((n, r) => n + r.increase, 0);
-  const approved = sum(requests.filter((r) => r.decision === 'approved'));
+  const allocations = requests.filter((r) => r.decision === 'approved');
+  const approved = sum(allocations);
   const reserve = 40000;
 
   const nav = useSection([
@@ -158,6 +154,13 @@ export default function Budgets(props: WorkspaceOptions) {
     nav.go('Requests');
     select(row.id);
     read(true);
+
+    if (window.matchMedia('(max-width: 1023px)').matches)
+      requestAnimationFrame(() =>
+        document
+          .getElementById('budget-summary')
+          ?.scrollIntoView({ block: 'start' }),
+      );
   }
 
   const columns: ColumnDef<Request>[] = [
@@ -243,7 +246,7 @@ export default function Budgets(props: WorkspaceOptions) {
         },
       }}
     >
-      <div className="mx-auto max-w-[1440px] space-y-5 px-3 pb-6 sm:px-4">
+      <div className="mx-auto max-w-[1440px] space-y-3 px-3 pb-6 sm:px-4">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-xl font-semibold tracking-tight">
             {nav.page === 'Requests' ? 'Budget requests' : nav.page}
@@ -255,6 +258,7 @@ export default function Budgets(props: WorkspaceOptions) {
           {nav.page !== 'New request' && (
             <Button
               className="ms-auto sm:ms-1"
+              variant="outline"
               onClick={() => nav.go('New request')}
             >
               <FilePlus2 />
@@ -262,44 +266,12 @@ export default function Budgets(props: WorkspaceOptions) {
             </Button>
           )}
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-          <div className="col-span-2 rounded-xl bg-teal-950 p-5 text-white sm:col-span-1 dark:bg-teal-900">
-            <div className="flex items-center gap-2 text-sm text-teal-100">
-              <CircleDollarSign size={16} />
-              Available reserve
-            </div>
-            <p className="my-2 text-2xl font-semibold tracking-tight">
-              {usd(reserve - approved)}
-            </p>
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/20">
-              <div
-                className="h-full bg-teal-300"
-                style={{ width: (1 - approved / reserve) * 100 + '%' }}
-              />
-            </div>
-          </div>
-          {[
-            { name: 'Pending', Icon: Clock3, items: pending },
-            {
-              name: 'Approved',
-              Icon: CheckCheck,
-              items: requests.filter((r) => r.decision === 'approved'),
-            },
-          ].map(({ name, Icon, items }) => (
-            <div key={name} className="bg-card rounded-xl border p-5 shadow-xs">
-              <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                <Icon size={16} />
-                {name}
-              </div>
-              <p className="mt-2 text-2xl font-semibold tracking-tight">
-                {usd(sum(items))}
-              </p>
-              <p className="text-muted-foreground text-xs">
-                {items.length} {items.length === 1 ? 'request' : 'requests'}
-              </p>
-            </div>
-          ))}
-        </div>
+        <BudgetSummary
+          pending={pending}
+          approved={allocations}
+          reserve={reserve}
+          reading={nav.page === 'Requests' && reading && !!current}
+        />
         {nav.page === 'New request' && (
           <form
             className="grid max-w-4xl gap-5 rounded-xl border p-5 text-sm lg:grid-cols-2"
@@ -399,7 +371,27 @@ export default function Budgets(props: WorkspaceOptions) {
           <DataTable
             caption="Approved allocations"
             toolbar={ledger.toolbar}
-            data={ledger.rows}
+            empty={
+              allocations.length ? (
+                ledger.empty('allocations')
+              ) : (
+                <ScreenEmpty
+                  icon={BookOpen}
+                  title="No allocations yet"
+                  description="Approved requests will appear in the ledger."
+                  action={{
+                    label: 'Review requests',
+                    onClick: () => nav.go('Requests'),
+                  }}
+                />
+              )
+            }
+            data={ledger.rows.toSorted(
+              (a, b) => Number(b.id === selected) - Number(a.id === selected),
+            )}
+            rowProps={(row) => ({
+              className: selected === row.id ? 'bg-teal-500/10' : '',
+            })}
             renderTools={() => (
               <span className="text-sm font-medium">
                 {usd(sum(ledger.rows))} allocated
@@ -412,11 +404,18 @@ export default function Budgets(props: WorkspaceOptions) {
           />
         )}
         {nav.page === 'Requests' && (
-          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(23rem,1fr)]">
+          <div
+            className={
+              current
+                ? 'grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(23rem,1fr)]'
+                : 'flex grow flex-col'
+            }
+          >
             <div
               className={
-                'min-w-0 space-y-3 ' +
-                (reading && current ? 'hidden lg:block' : '')
+                current
+                  ? 'min-w-0 space-y-3 ' + (reading ? 'hidden lg:block' : '')
+                  : 'flex grow flex-col gap-3'
               }
             >
               <div
@@ -448,17 +447,10 @@ export default function Budgets(props: WorkspaceOptions) {
                 getRowId={getId}
                 pagination={false}
                 layout="auto"
-                empty={
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      queue.reset();
-                      setView('All');
-                    }}
-                  >
-                    Show all requests
-                  </Button>
-                }
+                empty={queue.empty('requests', () => {
+                  queue.reset();
+                  setView('All');
+                })}
                 rowProps={(row) => ({
                   className:
                     current?.id === row.id
@@ -487,11 +479,12 @@ export default function Budgets(props: WorkspaceOptions) {
             {current && (
               <div
                 className={
-                  'min-w-0 space-y-3 ' + (reading ? '' : 'hidden lg:block')
+                  'min-w-0 space-y-2 ' + (reading ? '' : 'hidden lg:block')
                 }
               >
                 <Button
                   className="lg:hidden"
+                  size="sm"
                   variant="outline"
                   onClick={() => read(false)}
                 >
@@ -499,29 +492,49 @@ export default function Budgets(props: WorkspaceOptions) {
                   All requests
                 </Button>
                 <ApprovalReview
+                  className="[&>div:first-child]:gap-2! [&>div:first-child]:p-3!"
                   renderContext={(r) =>
-                    !r.decision && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
-                        <div>
-                          <span className="text-muted-foreground block text-xs">
-                            Recommended reviewer
-                          </span>
-                          <strong className="font-medium">
-                            {routingRules.decide(current)}
-                          </strong>
+                    r.decision === 'approved' ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          if (!ledger.rows.some((row) => row.id === r.id))
+                            ledger.reset();
+
+                          select(r.id);
+                          nav.go('Ledger');
+                        }}
+                      >
+                        <BookOpen />
+                        View ledger entry
+                      </Button>
+                    ) : (
+                      !r.decision && (
+                        <div className="grid gap-1 text-sm">
+                          <div className="text-muted-foreground flex items-center justify-between gap-1 text-xs">
+                            <span>
+                              Reviewer · {routingRules.decide(current)}
+                            </span>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => {
+                                routingRules.choose(r.id);
+                                nav.go('Review policy');
+                              }}
+                            >
+                              <GitBranch /> Test policy
+                            </Button>
+                          </div>
+                          <div className="flex items-center justify-between gap-1 rounded-lg bg-teal-500/10 px-2.5 py-1.5">
+                            Reserve after approval
+                            <strong className="font-semibold tabular-nums">
+                              {usd(reserve - approved - current.increase)}
+                            </strong>
+                          </div>
                         </div>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => {
-                            routingRules.choose(r.id);
-                            nav.go('Review policy');
-                          }}
-                        >
-                          <GitBranch />
-                          Test policy
-                        </Button>
-                      </div>
+                      )
                     )
                   }
                   scopeKey="studio:finance:1"
@@ -563,6 +576,7 @@ export default function Budgets(props: WorkspaceOptions) {
                       ),
                     );
 
+                    if (write.decision === 'approved') completeDemo();
                     setView('All');
                     select(current.id);
                     return 'applied';

@@ -19,10 +19,12 @@ import { TimeSeriesChart } from '@kit/metrics/charts';
 import { Button } from '@kit/ui/button';
 
 import { useDecisionRules } from './decision-rules';
+import { completeDemo } from './demo-completion';
 import {
   CampaignEditor,
   Cover,
   Segment,
+  campaigns,
   draft,
   segments,
   templates,
@@ -36,7 +38,12 @@ import {
   thresholds,
 } from './email-marketing/subscribers';
 import { useRecordViews } from './record-views';
-import { Workspace, useSection, type WorkspaceOptions } from './workspace';
+import {
+  ScreenEmpty,
+  Workspace,
+  useSection,
+  type WorkspaceOptions,
+} from './workspace';
 
 const segmentTone: Record<string, string> = {
   Engaged: 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300',
@@ -46,44 +53,13 @@ const segmentTone: Record<string, string> = {
 const allSubscribers = segments[0]!;
 const getId = (item: { id: string }) => item.id;
 
+function status(item: Campaign) {
+  if (item.result?.simulated) return 'Simulated';
+  return item.result ? 'Sent' : 'Draft';
+}
+
 const percent = (n: number, total: number) =>
   ((100 * n) / total).toFixed(1) + '%';
-
-const titles = [
-  'The quiet side of Lake Como',
-  'Overnight on the north ridge',
-  'Our guide to mountain huts',
-  'Three swimming spots in Tyrol',
-  'A night under the stars',
-  'The trail to Lago di Braies',
-  'A slow weekend in Lucerne',
-  'Cabins for the long weekend',
-  'Early spring in the Alps',
-  'The best lakeside walks',
-  'A pocket guide to stargazing',
-  'Meet the trail makers',
-];
-
-function campaigns(): Campaign[] {
-  return [
-    draft(templates[0]!, 'next'),
-    ...titles.map((subject, i) => {
-      const delivered = 240 - i * 5;
-      const opened = [148, 122, 134, 101, 116, 91, 89, 108, 82, 91, 65, 74][i]!;
-
-      return {
-        ...draft(templates[2 - (i % 3)]!, 'issue-' + i),
-        subject,
-        date: 'Jun ' + (28 - i * 2),
-        result: {
-          delivered,
-          opened,
-          clicked: Math.round(opened * (0.12 + (i % 4) * 0.045)),
-        },
-      };
-    }),
-  ];
-}
 
 function Performance({
   sent,
@@ -164,6 +140,7 @@ export default function EmailMarketing(props: WorkspaceOptions) {
   const active = audience.filter((p) => p.active);
   const drafts = items.filter((c) => !c.result);
   const sent = items.filter((c) => c.result);
+  const history = sent.filter((c) => !c.result?.simulated);
   const current = items.find((c) => c.id === selected);
   const featured = drafts[0] ?? sent[0]!;
 
@@ -256,8 +233,8 @@ export default function EmailMarketing(props: WorkspaceOptions) {
       {
         id: 'status',
         header: 'Status',
-        accessorFn: (c) => (c.result ? 'Sent' : 'Draft'),
-        size: 100,
+        accessorFn: status,
+        size: 114,
         cell: ({ row: { original: c } }) => (
           <span
             className={
@@ -268,7 +245,7 @@ export default function EmailMarketing(props: WorkspaceOptions) {
             }
           >
             <span className="size-1.5 rounded-full bg-current" />
-            {c.result ? 'Sent' : 'Draft'}
+            {status(c)}
           </span>
         ),
       },
@@ -278,18 +255,26 @@ export default function EmailMarketing(props: WorkspaceOptions) {
         header: 'Open rate',
         size: 108,
         accessorFn: (c) =>
-          c.result ? c.result.opened / c.result.delivered : undefined,
+          c.result && !c.result.simulated
+            ? c.result.opened / c.result.delivered
+            : undefined,
         cell: ({ row: { original: c } }) =>
-          c.result ? percent(c.result.opened, c.result.delivered) : '—',
+          c.result && !c.result.simulated
+            ? percent(c.result.opened, c.result.delivered)
+            : '—',
       },
       {
         id: 'clicks',
         header: 'Click rate',
         size: 108,
         accessorFn: (c) =>
-          c.result ? c.result.clicked / c.result.delivered : undefined,
+          c.result && !c.result.simulated
+            ? c.result.clicked / c.result.delivered
+            : undefined,
         cell: ({ row: { original: c } }) =>
-          c.result ? percent(c.result.clicked, c.result.delivered) : '—',
+          c.result && !c.result.simulated
+            ? percent(c.result.clicked, c.result.delivered)
+            : '—',
       },
       { accessorKey: 'date', header: 'Updated', size: 95 },
     ];
@@ -297,6 +282,14 @@ export default function EmailMarketing(props: WorkspaceOptions) {
     return (
       <DataTable
         caption="Campaign history"
+        empty={
+          <ScreenEmpty
+            icon={Mail}
+            title="No drafts yet"
+            description="Start a campaign to write your next newsletter."
+            action={{ label: 'Create draft', onClick: () => create() }}
+          />
+        }
         columns={columns}
         data={rows}
         getRowId={getId}
@@ -344,7 +337,7 @@ export default function EmailMarketing(props: WorkspaceOptions) {
         items: items.map((c) => ({
           id: c.id,
           title: c.subject || 'Untitled campaign',
-          description: c.result ? 'Sent' : 'Draft',
+          description: status(c),
         })),
         open,
       }}
@@ -355,7 +348,10 @@ export default function EmailMarketing(props: WorkspaceOptions) {
             <h1 className="text-xl font-semibold tracking-tight">
               {overview ? 'Email marketing' : nav.page}
             </h1>
-            <Button onClick={() => create()}>
+            <Button
+              variant={overview ? 'outline' : 'default'}
+              onClick={() => create()}
+            >
               <Plus />
               New campaign
             </Button>
@@ -368,6 +364,7 @@ export default function EmailMarketing(props: WorkspaceOptions) {
             recipients={recipients(current)}
             patch={updateCampaign}
             duplicate={() => create(current.template, current)}
+            openExample={() => open(history[0]!.id)}
             close={() => {
               show('All');
               nav.go('Campaigns');
@@ -376,46 +373,48 @@ export default function EmailMarketing(props: WorkspaceOptions) {
               const delivered = recipients(current);
               if (!delivered || current.result) return;
 
-              updateCampaign({ result: { delivered, opened: 0, clicked: 0 } });
+              updateCampaign({
+                result: { delivered, opened: 0, clicked: 0, simulated: true },
+              });
+
+              completeDemo();
             }}
           />
         )}
         {overview && (
           <>
             <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)]">
-              <Performance sent={sent} subscribers={active.length} />
-              <section className="bg-card flex min-w-0 flex-col overflow-hidden rounded-xl border">
-                <div className="relative min-h-40 flex-1">
+              <section className="bg-card flex min-w-0 flex-col overflow-hidden rounded-xl border lg:order-last">
+                <div className="relative min-h-40 flex-1 sm:min-h-52">
                   <div className="absolute inset-0">
                     <Cover template={featured.template} />
                   </div>
                   <span className="absolute start-4 top-4 rounded-full bg-white/95 px-2.5 py-1 text-xs font-medium text-zinc-900">
-                    {featured.result ? 'Last sent' : 'Latest draft'}
+                    {featured.result ? status(featured) : 'Latest draft'}
                   </span>
                 </div>
-                <div className="space-y-3 p-5">
+                <div className="space-y-2 p-4 sm:space-y-3 sm:p-5">
                   <h2 className="line-clamp-2 text-lg font-semibold tracking-tight wrap-anywhere">
                     {featured.subject || 'Untitled campaign'}
                   </h2>
                   <p className="text-muted-foreground text-sm">
                     {featured.audience} · {recipients(featured)} recipients
                   </p>
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => open(featured.id)}
-                  >
+                  <Button className="w-full" onClick={() => open(featured.id)}>
                     {featured.result ? (
                       'View report'
                     ) : (
                       <>
                         <Pencil />
-                        Continue editing
+                        {featured.id === 'next'
+                          ? 'Edit sample campaign'
+                          : 'Continue editing'}
                       </>
                     )}
                   </Button>
                 </div>
               </section>
+              <Performance sent={history} subscribers={active.length} />
             </div>
             <div className="flex items-center justify-between">
               <h2 className="font-semibold tracking-tight">Recent campaigns</h2>
@@ -496,6 +495,10 @@ export default function EmailMarketing(props: WorkspaceOptions) {
             </div>
             <DataTable
               caption="Audience"
+              empty={mailingList.empty('subscribers', () => {
+                mailingList.reset();
+                choose(allSubscribers);
+              })}
               getRowId={(p) => p.id}
               data={matching}
               toolbar={mailingList.toolbar}

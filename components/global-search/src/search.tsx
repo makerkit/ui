@@ -48,6 +48,7 @@ export interface GlobalSearchProps<T extends SearchHit = SearchHit> {
   onSelect: (match: SearchMatch<T>, actionId?: string) => void;
   recent?: ReadonlyArray<SearchMatch<T>>;
   getActions?: (match: SearchMatch<T>) => ReadonlyArray<SearchAction>;
+  renderEmpty?: (state: { query: string; clear: () => void }) => ReactNode;
   renderIcon?: (match: SearchMatch<T>) => ReactNode;
   label?: string;
   shortcut?: boolean;
@@ -508,9 +509,18 @@ function Results<T extends SearchHit>(
           className="text-muted-foreground text-center text-sm"
         >
           {loading && <p className="p-4">{t('Searching…')}</p>}
-          {!rows.length && !loading && !errors.length && (
-            <p className="p-8">{t('No results. Try a different search.')}</p>
-          )}
+          {!rows.length &&
+            !loading &&
+            !errors.length &&
+            (props.renderEmpty?.({
+              query: text,
+              clear: () => {
+                setText('');
+                selectSource(null);
+              },
+            }) ?? (
+              <p className="p-8">{t('No results. Try a different search.')}</p>
+            ))}
           {!!rows.length && (
             <span className="sr-only">
               {t('Results')}: {rows.length}

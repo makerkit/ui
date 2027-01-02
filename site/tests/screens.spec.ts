@@ -13,7 +13,11 @@ test('open screens from the navigation, copy both sources and adapt the prompt',
     .getByRole('link', { name: 'Screens' })
     .click();
 
-  await expect(page.locator('article')).toHaveCount(10);
+  const screens: { slug: string }[] = await (
+    await page.request.get('/api/screens')
+  ).json();
+
+  await expect(page.locator('article')).toHaveCount(screens.length);
 
   const catalog: { id: string }[] = await (
     await page.request.get('/api/variants')
@@ -154,29 +158,23 @@ test('phone layouts fit and the gallery points to working dark previews', async 
 }) => {
   await page.setViewportSize({ width: 360, height: 820 });
   await page.goto('/screens?theme=dark');
-  await expect(page.locator('article img:visible')).toHaveCount(10);
+
+  const screens: { slug: string }[] = await (
+    await page.request.get('/api/screens')
+  ).json();
+
+  await expect(page.locator('article img:visible')).toHaveCount(screens.length);
 
   for (const image of await page.locator('article img:visible').all()) {
     await expect(image).toHaveAttribute('src', /-dark.png$/);
+    await image.scrollIntoViewIfNeeded();
 
     await expect
       .poll(() => image.evaluate((el) => (el as HTMLImageElement).naturalWidth))
       .toBeGreaterThan(0);
   }
 
-  for (const slug of [
-    '',
-    '/email-marketing',
-    '/client-portal',
-    '/analytics',
-    '/support',
-    '/booking',
-    '/intake',
-    '/studio',
-    '/pipeline',
-    '/budgets',
-    '/account',
-  ]) {
+  for (const slug of ['', ...screens.map((app) => '/' + app.slug)]) {
     if (slug) await page.goto('/screens' + slug + '?theme=dark');
     await expect(page.locator('main h1')).toBeVisible();
 
@@ -192,13 +190,48 @@ const navigate = (page: Page, name: string) =>
     .getByRole('link', { name })
     .click();
 
+test('the workspace rail keeps links and opens a full drawer on mobile', async ({
+  page,
+}) => {
+  await page.goto('/screens/email-marketing');
+  const nav = page.getByRole('navigation', { name: 'Workspace' });
+  const toggle = button(page, 'Toggle sidebar');
+  const campaigns = nav.getByRole('link', { name: 'Campaigns' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(nav).toHaveCSS('width', '48px');
+  await expect(nav.getByText('Fieldnotes')).toBeHidden();
+  await expect(nav.getByRole('button', { name: /Notifications/ })).toBeHidden();
+  await button(page, 'Switch workspace').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('tooltip', { name: 'Overview' })).toBeVisible();
+  await campaigns.hover();
+  await expect(page.getByRole('tooltip', { name: 'Campaigns' })).toBeVisible();
+  await campaigns.click();
+  await expect(campaigns).toHaveAttribute('aria-current', 'page');
+  await button(page, 'Switch workspace').click();
+  await expect(page.getByText('Workspaces', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(nav).toBeHidden();
+  await toggle.click();
+  await expect(nav.getByText('Fieldnotes')).toBeVisible();
+  await expect(campaigns).toContainText('Campaigns');
+  await navigate(page, 'Members');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(nav).toHaveCSS('width', '48px');
+  await page.keyboard.press('Control+b');
+  await expect(nav.getByText('Fieldnotes')).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+});
+
 test('workspace navigation, search, notifications and mobile menu', async ({
   page,
 }) => {
   await page.goto('/screens/analytics');
-  await button(page, 'Toggle sidebar').click();
-  await expect(button(page, 'Switch workspace')).toBeHidden();
-  await button(page, 'Toggle sidebar').click();
   await page.getByRole('button', { name: /Notifications/ }).click();
   await button(page, 'June report ready').click();
   await expect(page.locator('main h1')).toHaveText('Daily report');

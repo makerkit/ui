@@ -65,6 +65,7 @@ export function useReservations(
       <DataTable
         caption="Room reservations"
         toolbar={list.toolbar}
+        empty={list.empty('bookings')}
         preferences={{ defaults: { columnPinning: { left: ['guest'] } } }}
         data={list.rows}
         getRowId={(r) => r.id}

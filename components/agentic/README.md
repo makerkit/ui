@@ -4,6 +4,8 @@
 
 Build a streaming assistant or embed a single tool result, approval or file review in an existing page. Your app supplies the model, tool execution, permissions and storage.
 
+Open the [agentic workspace](https://ui.makerkit.dev/screens/agentic-workspace) to compare quarterly sales. Open the analysis steps, trace a citation to the ledger or ask which channels drove growth. Try “What if partner orders fell by 20%?” Adjust the assumptions, run the scenario and choose **Draft update** to edit and save a summary. The analyst uses local sample data and requires no provider credentials.
+
 Try the full-page [production studio example](https://ui.makerkit.dev/screens/studio). Edit a suggested step in Production plan and open the updated text file in Files.
 
 ## Installation

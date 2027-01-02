@@ -8,7 +8,7 @@ import {
 } from 'react';
 
 import type { WorkspaceOptions } from '../../../previews/screens/workspace';
-import { Boundary } from './Canvas';
+import { Boundary, PreviewBridge } from './Canvas';
 import PreviewSpinner from './PreviewSpinner';
 
 const modules = import.meta.glob<{ default: ComponentType<WorkspaceOptions> }>([
@@ -16,7 +16,7 @@ const modules = import.meta.glob<{ default: ComponentType<WorkspaceOptions> }>([
   '../../../previews/logic-engine/{expenses,renewals,support}.tsx',
   '../widgets/*.tsx',
   '../../../previews/screens/*.tsx',
-  '!../../../previews/screens/{workspace,record-views,decision-rules}.tsx',
+  '!../../../previews/screens/{workspace,empty-state,record-views,decision-rules,demo-completion}.tsx',
   '!../widgets/form-studio.tsx',
   '../../../previews/agentic/{compose,history,tools,minimal,queue,plan,question,tasks,evidence,revisions}.tsx',
   '../../../previews/{calendar,importer,notification-center}/minimal.tsx',
@@ -30,10 +30,12 @@ if (process.env.NEXT_PUBLIC_ENABLE_FORM_STUDIO === 'true') {
 export default function Widget({
   file,
   defer = false,
+  embed,
   workspaces,
 }: {
   file: string;
   defer?: boolean;
+  embed?: string;
 } & WorkspaceOptions) {
   const [visited, visit] = useState(!defer);
   const [View] = useState(() => lazy(modules[file]!));
@@ -57,11 +59,17 @@ export default function Widget({
 
   return (
     <div ref={root}>
-      <Boundary key={version}>
+      <Boundary key={version} embed={embed}>
         <Suspense
-          fallback={<PreviewSpinner area={workspaces ? 'screen' : 'example'} />}
+          fallback={
+            <PreviewSpinner area={workspaces || embed ? 'screen' : 'example'} />
+          }
         >
-          {visited && <View {...(workspaces && { workspaces })} />}
+          {visited && (
+            <PreviewBridge slug={embed}>
+              <View {...(workspaces && { workspaces })} />
+            </PreviewBridge>
+          )}
         </Suspense>
       </Boundary>
     </div>

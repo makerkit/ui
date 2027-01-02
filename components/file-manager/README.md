@@ -8,6 +8,8 @@ Try the full-page [production studio example](https://ui.makerkit.dev/screens/st
 
 Try the [client portal file gallery](https://ui.makerkit.dev/screens/client-portal#shared-files). Open a shared design to preview or download the same SVG.
 
+Use `renderEmpty={({ query, clear }) => …}` to customize an empty folder or a search with no matches. Calling `clear()` resets the search and focuses the input while keeping the current folder open.
+
 ## Installation
 
 Run `npx @makerkit/cli plugins add file-manager` if the package is missing. The package uses React 19, Lucide and the host Button, Dialog and Input.

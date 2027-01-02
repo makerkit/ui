@@ -71,7 +71,7 @@ export const initial = [
     'Lena Ortiz',
     32000,
     8500,
-    'Add two production regions for the European launch. The estimate includes storage and network traffic through quarter end.',
+    'Fund two new regions for the EU launch.',
   ),
   request(
     'FIN-203',

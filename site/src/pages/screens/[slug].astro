@@ -49,12 +49,13 @@ const extra = await Promise.all(
 
 const modules = [snippet, ...extra.map((file) => file.content)];
 
-const helpers = ['record-views', 'decision-rules'].filter((name) =>
+const helpers = ['record-views', 'decision-rules', 'demo-completion'].filter((name) =>
   modules.some((code) => code.includes('/' + name + "'")),
 );
 
 const companions = [
   await sourceFile(base + 'workspace.tsx'),
+  await sourceFile(base + 'empty-state.tsx'),
   ...extra,
   ...(await Promise.all(
     helpers.map((name) => sourceFile(base + name + '.tsx')),
@@ -62,7 +63,7 @@ const companions = [
 ];
 ---
 
-<Shell title={name} {description}>
+<Shell title={name} {description} screenSlug={slug}>
   <header
     slot="toolbar"
     class="absolute right-2 top-2.5 z-10 flex items-center gap-1 rounded-lg bg-background text-xs text-muted-foreground sm:right-4 sm:gap-2"
@@ -94,6 +95,7 @@ const companions = [
       </button>
       <button
         id="code"
+        disabled
         class="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium hover:bg-muted"
         aria-haspopup="dialog"
       >
@@ -141,10 +143,25 @@ const companions = [
   </dialog>
 </Shell>
 <script>
+  import { trackScreen } from '../../demo-analytics';
+  const app = document.documentElement.dataset.screen;
   const dialog = document.querySelector<HTMLDialogElement>('#integration')!;
-  document.getElementById('code')!.onclick = () => dialog.showModal();
+  const code = document.querySelector<HTMLButtonElement>('#code')!;
+
+  code.onclick = () => {
+    dialog.showModal();
+    trackScreen('demo-code-opened', app);
+  };
+
+  code.disabled = false;
+
+  if (new URLSearchParams(location.search).get('setup') === 'kit') {
+    dialog.querySelector<HTMLButtonElement>('[aria-controls="install-1"]')?.click();
+    dialog.showModal();
+  }
 
   document.getElementById('reset')!.onclick = () => {
+    trackScreen('demo-reset', app);
     history.replaceState(null, '', location.pathname + location.search);
     document.getElementById('main')!.dispatchEvent(new Event('reset-example'));
   };

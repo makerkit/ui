@@ -3,6 +3,7 @@
 import {
   ChartSpline,
   Download,
+  GripVertical,
   LayoutDashboard,
   Plug,
   Table2,
@@ -27,15 +28,10 @@ import {
 } from '@kit/metrics/charts';
 import { Button } from '@kit/ui/button';
 
+import { stats, useInitialLayout, dashboardLabel } from './analytics/layout';
+import { completeDemo } from './demo-completion';
 import { useRecordViews } from './record-views';
 import { Workspace, useSection, type WorkspaceOptions } from './workspace';
-
-const stats = [
-  { key: 'visitors', label: 'Visitors', color: '#3b82f6' },
-  { key: 'trials', label: 'Trial starts', color: '#8b5cf6' },
-  { key: 'customers', label: 'New customers', color: '#0d9488' },
-  { key: 'revenue', label: 'Revenue', color: '#f59e0b' },
-] as const;
 
 const days = Array.from({ length: 30 }, (_, i) => {
   const desktop = Math.round(
@@ -110,64 +106,10 @@ const columns = [
   ...stats.map((s) => ({ id: s.key, label: s.label })),
 ];
 
-const layout: DashboardSnapshot = {
-  revision: '1',
-  widgets: [
-    ...stats.map(({ key, label }, i) => ({
-      id: key,
-      type: key,
-      title: label,
-      settings: {},
-      x: i * 3,
-      y: 0,
-      w: 3,
-      h: 2,
-    })),
-    {
-      id: 'traffic',
-      title: 'Visitors by device',
-      type: 'traffic',
-      settings: {},
-      x: 0,
-      y: 2,
-      w: 8,
-      h: 4,
-    },
-    {
-      id: 'devices',
-      title: 'Traffic share',
-      type: 'devices',
-      settings: {},
-      x: 8,
-      y: 2,
-      w: 4,
-      h: 4,
-    },
-    {
-      id: 'conversion',
-      title: 'Trial conversion',
-      type: 'conversion',
-      settings: {},
-      x: 0,
-      y: 6,
-      w: 5,
-      h: 4,
-    },
-    {
-      id: 'sales',
-      title: 'Daily revenue',
-      type: 'sales',
-      settings: {},
-      x: 5,
-      y: 6,
-      w: 7,
-      h: 4,
-    },
-  ],
-};
-
 export default function Analytics(props: WorkspaceOptions) {
-  const [dashboard, save] = useState(layout);
+  const initial = useInitialLayout();
+  const [saved, save] = useState<DashboardSnapshot>();
+  const dashboard = saved ?? initial;
   const [sourcesState, setSources] = useState(sources);
   const [range, setRange] = useState(30);
   const [selected, select] = useState(columns.map((c) => c.id));
@@ -201,6 +143,15 @@ export default function Analytics(props: WorkspaceOptions) {
   });
 
   const results = report.rows;
+  const filtered = results.length !== data.length;
+
+  const exportLabel =
+    'Export ' +
+    results.length +
+    ' matching ' +
+    (results.length === 1 ? 'day' : 'days');
+
+  const previous = days.slice(-range * 2, -range);
 
   const devices = [
     {
@@ -221,6 +172,35 @@ export default function Analytics(props: WorkspaceOptions) {
   const customers = data.reduce((sum, d) => sum + d.customers, 0);
 
   const catalog: WidgetDefinition[] = [
+    {
+      type: 'totals',
+      label: 'Key metrics',
+      size: { w: 12, h: 2 },
+      min: { w: 6, h: 2 },
+      render: () => (
+        <div className="@container">
+          <dl className="grid grid-cols-2 gap-2 @xl:grid-cols-4">
+            {stats.map(({ key, label, color }) => (
+              <div key={key}>
+                <dt className="text-muted-foreground flex items-center gap-1.5 text-xs">
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ background: color }}
+                  />
+                  {label}
+                </dt>
+                <dd className="text-lg font-semibold tracking-tight tabular-nums">
+                  {key === 'revenue' && '$'}
+                  {data
+                    .reduce((sum, d) => sum + d[key], 0)
+                    .toLocaleString('en-US')}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ),
+    },
     ...stats.map(({ key, label, color }) => {
       const total = data.reduce((sum, d) => sum + d[key], 0);
 
@@ -235,11 +215,19 @@ export default function Analytics(props: WorkspaceOptions) {
                 {key === 'revenue' ? '$' : ''}
                 {total.toLocaleString('en-US')}
               </strong>
-              <MetricDelta
-                value={data.at(-1)![key]}
-                previous={data[0]![key]}
-                comparisonLabel="last vs first day"
-              />
+              {previous.length === range ? (
+                <MetricDelta
+                  value={total}
+                  previous={previous.reduce((sum, d) => sum + d[key], 0)}
+                  comparisonLabel={'vs prior ' + range + ' days'}
+                />
+              ) : (
+                <MetricDelta
+                  value={data.at(-1)![key]}
+                  previous={data[0]![key]}
+                  comparisonLabel="last vs first day"
+                />
+              )}
             </div>
             <Sparkline
               label={label}
@@ -338,6 +326,7 @@ export default function Analytics(props: WorkspaceOptions) {
 
     link.download = 'pulse-june.csv';
     link.click();
+    if (filtered) completeDemo();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
@@ -378,11 +367,12 @@ export default function Analytics(props: WorkspaceOptions) {
           {nav.page === 'Daily report' && (
             <Button
               size="sm"
-              variant="outline"
+              aria-description={exportLabel}
               onClick={() => nav.go('Export')}
             >
               <Download />
               Export report
+              {filtered && <span aria-hidden>· {results.length} days</span>}
             </Button>
           )}
           {nav.page !== 'Integrations' && (
@@ -405,77 +395,90 @@ export default function Analytics(props: WorkspaceOptions) {
         {nav.page === 'Dashboard' && (
           <CustomDashboard
             title="June 2027"
+            translate={dashboardLabel}
             catalog={catalog}
             value={dashboard}
             onSave={async ({ widgets, requestId }) => {
               save({ widgets, revision: requestId });
+              completeDemo();
               return 'saved';
             }}
-          />
+          >
+            <span className="text-muted-foreground hidden items-center gap-1 text-xs lg:flex">
+              <GripVertical size={14} />
+              Move and resize charts
+            </span>
+          </CustomDashboard>
         )}
         {nav.page === 'Daily report' && (
           <>
             {report.toolbar}
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-              {results.length > 0 && (
-                <>
+            {!results.length && report.empty('days')}
+            {results.length > 0 && (
+              <>
+                <div className="flex flex-wrap items-center gap-3 text-sm">
                   Visitors since {results[0]!.date}
                   <MetricDelta
                     value={results.at(-1)!.visitors}
                     previous={results[0]!.visitors}
                   />
-                </>
-              )}
-              <Button
-                className="ms-auto"
-                size="sm"
-                variant="outline"
-                onClick={() => change(chart === 'area' ? 'bar' : 'area')}
-              >
-                {chart === 'area' ? 'Show bars' : 'Show area'}
-              </Button>
-            </div>
-            <TimeSeriesChart
-              data={results}
-              x="date"
-              type={chart}
-              height={220}
-              series={[
-                { key: 'desktop', label: 'Desktop', color: '#60a5fa' },
-                { key: 'mobile', label: 'Mobile', color: '#2563eb' },
-              ]}
-            />
-            <DataTable
-              caption="Daily growth"
-              data={results.toReversed()}
-              preferences={{ defaults: { columnPinning: { left: ['date'] } } }}
-              toolbar={
-                <span className="text-muted-foreground text-sm">
-                  {results.length} days · $
-                  {results
-                    .reduce((n, r) => n + r.revenue, 0)
-                    .toLocaleString('en-US')}{' '}
-                  revenue
-                </span>
-              }
-              getRowId={(row) => row.date}
-              columns={columns.map<ColumnDef<(typeof days)[number]>>((c) => ({
-                accessorKey: c.id,
-                header: c.label,
-                enableSorting: c.id !== 'date',
-                meta: { makerkit: { numeric: c.id !== 'date' } },
-                cell: ({ getValue }) =>
-                  (c.id === 'revenue' ? '$' : '') +
-                  getValue<string | number>().toLocaleString('en-US'),
-              }))}
-              pagination={{ mode: 'client', initialSize: 10 }}
-              layout="auto"
-            />
+                  <Button
+                    className="ms-auto"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => change(chart === 'area' ? 'bar' : 'area')}
+                  >
+                    {chart === 'area' ? 'Show bars' : 'Show area'}
+                  </Button>
+                </div>
+                <TimeSeriesChart
+                  data={results}
+                  x="date"
+                  type={chart}
+                  height={220}
+                  series={[
+                    { key: 'desktop', label: 'Desktop', color: '#60a5fa' },
+                    { key: 'mobile', label: 'Mobile', color: '#2563eb' },
+                  ]}
+                />
+                <DataTable
+                  caption="Daily growth"
+                  data={results.toReversed()}
+                  preferences={{
+                    defaults: { columnPinning: { left: ['date'] } },
+                  }}
+                  toolbar={
+                    <span className="text-muted-foreground text-sm">
+                      {results.length} days · $
+                      {results
+                        .reduce((n, r) => n + r.revenue, 0)
+                        .toLocaleString('en-US')}{' '}
+                      revenue
+                    </span>
+                  }
+                  getRowId={(row) => row.date}
+                  columns={columns.map<ColumnDef<(typeof days)[number]>>(
+                    (c) => ({
+                      accessorKey: c.id,
+                      header: c.label,
+                      enableSorting: c.id !== 'date',
+                      meta: { makerkit: { numeric: c.id !== 'date' } },
+                      cell: ({ getValue }) =>
+                        (c.id === 'revenue' ? '$' : '') +
+                        getValue<string | number>().toLocaleString('en-US'),
+                    }),
+                  )}
+                  pagination={{ mode: 'client', initialSize: 10 }}
+                  layout="auto"
+                />
+              </>
+            )}
           </>
         )}
         {nav.page === 'Export' && (
           <div className="grid max-w-4xl gap-4 rounded-xl border p-5 text-sm">
             {report.toolbar}
+            {!results.length && report.empty('days')}
             <h2 className="font-medium">
               Report columns · {results.length} days
             </h2>
@@ -484,9 +487,16 @@ export default function Analytics(props: WorkspaceOptions) {
               value={selected}
               onChange={select}
             />
-            <Button disabled={!results.length} onClick={download}>
+            <Button
+              disabled={!results.length}
+              aria-description={exportLabel}
+              onClick={download}
+            >
               <Download />
               Download CSV
+              {filtered && (
+                <span aria-hidden>· {results.length} matching days</span>
+              )}
             </Button>
           </div>
         )}

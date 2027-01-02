@@ -37,3 +37,36 @@ it('localizes an upload destination while keeping folder names and permissions i
   expect(markup).not.toContain('New folder');
   expect(markup).not.toContain('Local Intake');
 });
+
+it('only offers the folder empty state when there are no visible files', () => {
+  const root = {
+    id: 'home',
+    kind: 'folder',
+    name: 'Documents',
+    parentId: null,
+    modified: 'Today',
+    revision: '1',
+  } as const;
+
+  const props = { scopeKey: 'test', entries: [root] };
+  expect(render(<FileManager {...props} />)).toContain('This folder is empty.');
+
+  const renderEmpty = ({ query }: { query: string }) =>
+    query ? 'No matches' : 'No documents yet';
+
+  expect(
+    render(<FileManager {...props} renderEmpty={renderEmpty} />),
+  ).toContain('No documents yet');
+
+  const child = { ...root, id: 'more', parentId: 'home', name: 'Notes' };
+
+  expect(
+    render(
+      <FileManager
+        {...props}
+        entries={[root, child]}
+        renderEmpty={renderEmpty}
+      />,
+    ),
+  ).not.toContain('No documents yet');
+});

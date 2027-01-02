@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import './theme.css';
+@import './screen-themes.css';
 @import '../ui/generated/style-nova.css' layer(components);
 @source './';
 @source '../../previews';
@@ -41,7 +42,7 @@ html.dark {
 html[data-embed] {
   --inbox-height: 100dvh;
 }
-html[data-embed] [data-slot='agent-workspace'] {
+html[data-embed]:not([data-screen]) [data-slot='agent-workspace'] {
   height: 100dvh;
 }
 #preview {

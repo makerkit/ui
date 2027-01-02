@@ -137,13 +137,14 @@ export declare function safeLink(value: string): string | undefined;
 import { type ReactNode } from 'react';
 import type { InboxTranslate } from './model';
 export { type Queue, InboxSidebar, type ListItem, ConversationList, } from './conversation-list';
-export declare function Inbox({ sidebar, list, children, details, selected, onBack, bar, listWidth, defaultDetailsOpen, detailsWidth, className, translate, }: {
+export declare function Inbox({ sidebar, list, children, details, selected, empty, onBack, bar, listWidth, defaultDetailsOpen, detailsWidth, className, translate, }: {
     sidebar?: ReactNode;
     list: ReactNode;
     children: ReactNode | ((detailsButton: ReactNode) => ReactNode);
     defaultDetailsOpen?: boolean;
     details?: ReactNode;
     selected: string | null;
+    empty?: ReactNode;
     onBack: () => void;
     bar?: ReactNode;
     listWidth?: number;

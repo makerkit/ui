@@ -190,7 +190,7 @@ function Session<Answers>(props: BookingProps<Answers>) {
       <div className="grid min-w-0 @4xl:grid-cols-[minmax(13rem,1fr)_minmax(0,3fr)]">
         <aside
           data-slot="booking-summary"
-          className="bg-muted/25 grid content-start gap-3 border-b p-4 @2xl:p-6 @4xl:border-e @4xl:border-b-0"
+          className="bg-muted/25 grid min-w-0 grid-cols-1 content-start gap-3 border-b p-4 @2xl:p-6 @4xl:border-e @4xl:border-b-0"
         >
           <div className="min-w-0 wrap-anywhere">
             <h2 className="text-xl font-semibold tracking-tight">
@@ -230,9 +230,10 @@ function Session<Answers>(props: BookingProps<Answers>) {
             </div>
           ) : (
             <div className="flex min-w-0 flex-wrap gap-2">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <span className="text-muted-foreground">{t('Time zone')}</span>
                 <TimezonePicker
+                  label={t('Time zone')}
                   value={zone}
                   at={date + 'T12:00Z'}
                   disabled={op.disabled}

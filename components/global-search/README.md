@@ -6,6 +6,8 @@
 
 Try the full-page [support desk example](https://ui.makerkit.dev/screens/support). Press Ctrl/⌘ K and search for a customer or a queue to open it.
 
+Use `renderEmpty={({ query, clear }) => …}` to customize the message when no results match. The callback runs after loading finishes without errors. Calling `clear()` resets the query and source filter and focuses the search input.
+
 ## Installation
 
 Run `npx @makerkit/cli plugins add global-search` at the kit root. Include the editable package in the Tailwind source scan. Keep the loader, navigation and authorization in the application.

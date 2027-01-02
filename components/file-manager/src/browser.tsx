@@ -7,10 +7,17 @@ import {
   MoreHorizontal,
   Users,
 } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import { Button } from '@kit/ui/button';
 
-import type { Directory, FileEntry, FileIndex } from './model';
+import type {
+  Directory,
+  FileEntry,
+  FileIndex,
+  ManagedFile,
+  FileVersion,
+} from './model';
 
 export function sizeLabel(bytes: number) {
   if (bytes < 1024) {
@@ -60,7 +67,67 @@ export function FileGlyph({
   return <File className={size + ' text-muted-foreground'} />;
 }
 
+export function FilePreview({
+  item,
+  version,
+  children,
+  choose,
+  translate: t,
+}: {
+  choose: (id: string | undefined) => void;
+  translate: (label: string) => string;
+  item: ManagedFile;
+  version: FileVersion | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <div
+        className="bg-muted/40 max-h-[42dvh] overflow-auto rounded-lg border p-4"
+        data-slot="file-preview"
+      >
+        {children ?? (
+          <div className="grid justify-items-center gap-3 py-6">
+            <FileGlyph entry={item} large />
+            <span>{sizeLabel(version?.bytes ?? item.bytes)}</span>
+          </div>
+        )}
+      </div>
+      {!!item.versions?.length && (
+        <div
+          role="group"
+          aria-label={t('Version history')}
+          className="flex flex-wrap gap-2"
+        >
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-pressed={!version}
+            onClick={() => choose(undefined)}
+          >
+            {t('Current')}
+          </Button>
+          {item.versions.map((v) => (
+            <Button
+              key={v.id}
+              type="button"
+              size="sm"
+              variant="outline"
+              aria-pressed={version === v}
+              onClick={() => choose(v.id)}
+            >
+              {v.label}
+            </Button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
 export function FileBrowser({
+  empty,
   index,
   translate: t,
   folder,
@@ -70,6 +137,7 @@ export function FileBrowser({
   navigate,
   inspect,
 }: {
+  empty?: () => ReactNode;
   index: FileIndex;
   translate: (label: string, count?: number) => string;
   folder: Directory;
@@ -78,7 +146,7 @@ export function FileBrowser({
   recent: boolean;
   navigate: (folder: Directory) => void;
   inspect: (entry: FileEntry) => void;
-}) {
+}): ReactNode {
   const search = query.trim().toLowerCase();
   const counts = new Map<string, number>();
 
@@ -107,12 +175,14 @@ export function FileBrowser({
 
   if (!entries.length) {
     return (
-      <div className="text-muted-foreground grid justify-items-center gap-2 rounded-xl border border-dashed px-3 py-14 text-sm">
-        <Folder />
-        {search
-          ? t('No matching files or folders.')
-          : t('This folder is empty.')}
-      </div>
+      empty?.() ?? (
+        <div className="text-muted-foreground grid justify-items-center gap-2 rounded-xl border border-dashed px-3 py-14 text-sm">
+          <Folder />
+          {search
+            ? t('No matching files or folders.')
+            : t('This folder is empty.')}
+        </div>
+      )
     );
   }
 

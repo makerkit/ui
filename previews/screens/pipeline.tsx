@@ -3,23 +3,12 @@
 import {
   CalendarDays,
   ChartColumn,
-  Aperture,
-  Box,
-  CircleDashed,
   Columns3,
-  Gem,
+  GripVertical,
   Layers,
-  Mountain,
-  Orbit,
-  Radio,
-  Shell,
-  Sparkles,
   Table2,
-  Triangle,
-  Waves,
-  Zap,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Calendar } from '@kit/calendar';
 import { DataTable, type ColumnDef } from '@kit/data-table';
@@ -30,168 +19,10 @@ import { EditableProperty, Property, PropertyList } from '@kit/properties';
 import { Button } from '@kit/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@kit/ui/dialog';
 
+import { completeDemo } from './demo-completion';
+import { initial, stages, type Deal } from './pipeline/deals';
 import { useRecordViews } from './record-views';
 import { Workspace, useSection, type WorkspaceOptions } from './workspace';
-
-const stages = [
-  { id: 'Discovery', color: 'bg-sky-500', probability: 0.2 },
-  { id: 'Proposal', color: 'bg-violet-500', probability: 0.5 },
-  { id: 'Negotiation', color: 'bg-amber-500', probability: 0.8 },
-  { id: 'Won', color: 'bg-emerald-500', probability: 1 },
-];
-
-const seed = [
-  [
-    'd1',
-    'Summit',
-    Mountain,
-    'bg-blue-600',
-    'Enterprise rollout',
-    48000,
-    'Discovery',
-    'Ada Park',
-    'Jun 18',
-  ],
-  [
-    'd2',
-    'Flare Labs',
-    Zap,
-    'bg-rose-500',
-    'Team licenses',
-    12500,
-    'Discovery',
-    'Leo Wong',
-    'Jun 24',
-  ],
-  [
-    'd3',
-    'Waveform',
-    Waves,
-    'bg-cyan-600',
-    'Partner program',
-    21300,
-    'Discovery',
-    'Mia Jones',
-    'Jun 28',
-  ],
-  [
-    'd4',
-    'Outline',
-    Box,
-    'bg-zinc-800',
-    'Platform migration',
-    36000,
-    'Proposal',
-    'Mia Jones',
-    'Jun 13',
-  ],
-  [
-    'd5',
-    'Bloom',
-    Aperture,
-    'bg-orange-500',
-    'Design partnership',
-    28000,
-    'Proposal',
-    'Ada Park',
-    'Jun 19',
-  ],
-  [
-    'd6',
-    'Orbit',
-    Orbit,
-    'bg-indigo-600',
-    'Annual renewal',
-    16700,
-    'Proposal',
-    'Leo Wong',
-    'Jun 25',
-  ],
-  [
-    'd7',
-    'Lattice',
-    Layers,
-    'bg-teal-600',
-    'North America expansion',
-    72000,
-    'Negotiation',
-    'Leo Wong',
-    'Jun 12',
-  ],
-  [
-    'd8',
-    'Prism',
-    Triangle,
-    'bg-purple-600',
-    'Security add-on',
-    18500,
-    'Negotiation',
-    'Ada Park',
-    'Jun 16',
-  ],
-  [
-    'd9',
-    'Facet',
-    Gem,
-    'bg-pink-600',
-    'Annual contract',
-    34000,
-    'Negotiation',
-    'Mia Jones',
-    'Jun 21',
-  ],
-  [
-    'd10',
-    'Helix',
-    Shell,
-    'bg-violet-500',
-    'Studio upgrade',
-    24500,
-    'Won',
-    'Mia Jones',
-    'Jun 8',
-  ],
-  [
-    'd11',
-    'Beacon',
-    Radio,
-    'bg-emerald-600',
-    'Pilot conversion',
-    32000,
-    'Won',
-    'Leo Wong',
-    'Jun 4',
-  ],
-  [
-    'd12',
-    'Stellar',
-    Sparkles,
-    'bg-amber-600',
-    'Enterprise renewal',
-    45000,
-    'Won',
-    'Ada Park',
-    'Jun 2',
-  ],
-] satisfies Array<
-  [string, string, typeof Box, string, string, number, string, string, string]
->;
-
-const initial = seed.map(
-  ([id, company, icon, color, project, amount, stage, owner, close]) => ({
-    id,
-    company,
-    icon,
-    color,
-    project,
-    amount,
-    stage,
-    owner,
-    close: '2027-06-' + close.slice(4).padStart(2, '0'),
-  }),
-);
-
-type Deal = (typeof initial)[number];
 
 const fields = defineFilters<Deal>([
   { id: 'company', type: 'text', label: 'Company' },
@@ -236,7 +67,11 @@ export default function Pipeline(props: WorkspaceOptions) {
     ['Forecast', ChartColumn],
   ]);
 
-  const { rows: visible, toolbar } = useRecordViews(deals, fields, {
+  const {
+    rows: visible,
+    toolbar,
+    empty,
+  } = useRecordViews(deals, fields, {
     scope: 'summit:alex:deals:1',
     placeholder: 'Search deals…',
     expanded: true,
@@ -276,7 +111,24 @@ export default function Pipeline(props: WorkspaceOptions) {
 
   const current = deals.find((d) => d.id === selected);
 
+  const [win, showWin] = useState<Deal>();
+
+  useEffect(() => {
+    if (!win) return;
+    const timer = window.setTimeout(() => showWin(undefined), 9000);
+    return () => window.clearTimeout(timer);
+  }, [win]);
+
+  function announceWin(deal: Deal, stage: string) {
+    if (stage !== 'Won' || deal.stage === stage) return;
+    completeDemo();
+    showWin(deal);
+  }
+
+  const prior = stages.find((s) => s.id === win?.stage)?.probability ?? 0;
+
   function update(id: string, patch: Partial<Deal>) {
+    if (patch.stage && current) announceWin(current, patch.stage);
     setDeals((rows) => rows.map((d) => (d.id === id ? { ...d, ...patch } : d)));
   }
 
@@ -350,8 +202,42 @@ export default function Pipeline(props: WorkspaceOptions) {
         },
       }}
     >
-      <div className="mx-auto max-w-[1550px] px-3 pb-4 sm:px-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      {win && (
+        <div
+          role="status"
+          className="bg-card fixed end-3 bottom-3 z-30 max-w-[min(25rem,calc(100%-1.5rem))] rounded-xl border p-3 text-sm shadow-lg"
+        >
+          <p className="font-medium text-emerald-700 dark:text-emerald-400">
+            {win.company} won · +{usd(win.amount * (1 - prior))} weighted
+            forecast
+          </p>
+          <p className="text-muted-foreground my-1 text-xs">
+            {win.stage} already counted {prior * 100}% of {usd(win.amount)}. Won
+            counts 100%.
+          </p>
+          <div className="flex gap-2">
+            <Button
+              size="xs"
+              onClick={() => {
+                showWin(undefined);
+                open(undefined);
+                nav.go('Forecast');
+              }}
+            >
+              Forecast
+            </Button>
+            <Button
+              size="xs"
+              variant="ghost"
+              onClick={() => showWin(undefined)}
+            >
+              Dismiss
+            </Button>
+          </div>
+        </div>
+      )}
+      <div className="@container mx-auto max-w-[1550px] px-3 pb-4 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-xl font-semibold tracking-tight">
             {nav.page === 'Pipeline' ? 'Sales pipeline' : nav.page}
           </h1>
@@ -377,7 +263,7 @@ export default function Pipeline(props: WorkspaceOptions) {
             </div>
           )}
         </div>
-        <div className="bg-card my-4 grid grid-cols-2 gap-y-5 rounded-xl border py-5 sm:grid-cols-4">
+        <div className="bg-card my-3 grid grid-cols-2 gap-y-3 rounded-xl border py-3 sm:grid-cols-4 [@media(min-height:700px)]:sm:gap-y-5 [@media(min-height:700px)]:sm:py-5">
           {[
             ['Opportunities', visible.length],
             ['Open value', usd(total - won)],
@@ -410,7 +296,8 @@ export default function Pipeline(props: WorkspaceOptions) {
           </div>
         </div>
         <div className="mb-4 flex flex-wrap items-center gap-2">{toolbar}</div>
-        {nav.page === 'Close calendar' && (
+        {!visible.length && empty('deals')}
+        {visible.length > 0 && nav.page === 'Close calendar' && (
           <Calendar
             events={visible}
             now="2027-06-12T09:00:00Z"
@@ -424,7 +311,7 @@ export default function Pipeline(props: WorkspaceOptions) {
             onEventClick={(d) => open(d.id)}
           />
         )}
-        {nav.page === 'Forecast' && (
+        {visible.length > 0 && nav.page === 'Forecast' && (
           <div className="space-y-5">
             <MetricGroup>
               {lanes.map((lane) => (
@@ -457,11 +344,11 @@ export default function Pipeline(props: WorkspaceOptions) {
             />
           </div>
         )}
-        {nav.page === 'Pipeline' && (
+        {visible.length > 0 && nav.page === 'Pipeline' && (
           <>
-            {board && visible.length > 0 && (
+            {board && (
               <KanbanBoard
-                className="h-[max(29rem,calc(100dvh-19rem))] xl:[&_[data-slot=kanban-column]]:w-auto xl:[&_[data-slot=kanban-column]]:flex-1"
+                className="h-[max(29rem,calc(100dvh-19rem))] @min-[50rem]:[&_[data-slot=kanban-column]]:w-auto @min-[50rem]:[&_[data-slot=kanban-column]]:flex-1"
                 columns={lanes}
                 getId={getId}
                 getLabel={(deal) => deal.company}
@@ -474,22 +361,22 @@ export default function Pipeline(props: WorkspaceOptions) {
                       }
                     />
                     {lane.title}{' '}
-                    <span className="text-muted-foreground text-xs">
+                    <span className="text-muted-foreground text-xs @min-[50rem]:hidden @min-[60rem]:inline">
                       {lane.items.length}
                     </span>
                   </>
                 )}
                 renderColumnCount={(lane) => usd(sum(lane.items))}
                 renderCard={(deal) => (
-                  <div>
+                  <div className="text-sm">
                     {company(deal)}
-                    <div className="text-muted-foreground mt-3 text-xs">
+                    <div className="text-muted-foreground mt-2 text-xs">
                       {deal.project}
                     </div>
                     <div className="mt-1 text-lg font-semibold tracking-tight">
                       {usd(deal.amount)}
                     </div>
-                    <div className="text-muted-foreground mt-3 flex items-center gap-1.5 border-t pt-2 text-xs">
+                    <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-1.5 border-t pt-2 text-xs">
                       <span className="grid size-6 place-items-center rounded-full bg-indigo-500/10 text-[10px] font-medium text-indigo-700 dark:text-indigo-300">
                         {deal.owner
                           .split(' ')
@@ -501,6 +388,24 @@ export default function Pipeline(props: WorkspaceOptions) {
                         {dateLabel.format(new Date(deal.close))}
                       </span>
                     </div>
+                  </div>
+                )}
+                renderCardLayout={(_, { content, handle }) => (
+                  <div className="relative p-3">
+                    {content}
+                    {handle?.((props) => (
+                      <button
+                        {...props}
+                        type="button"
+                        className={
+                          props.className +
+                          ' absolute end-1 top-1.5 gap-0.5 px-1! text-xs'
+                        }
+                      >
+                        <GripVertical className="size-3 @min-[50rem]:@max-[54rem]:hidden" />
+                        Move
+                      </button>
+                    ))}
                   </div>
                 )}
                 onMove={async (move) => {
@@ -515,15 +420,10 @@ export default function Pipeline(props: WorkspaceOptions) {
                   if (index < 0) return 'rejected';
                   next.splice(index, 0, { ...moved, stage: move.to });
                   setDeals(next);
+                  announceWin(moved, move.to);
                   return 'accepted';
                 }}
               />
-            )}
-            {board && !visible.length && (
-              <div className="text-muted-foreground grid justify-items-center gap-3 rounded-xl border border-dashed py-20 text-sm">
-                <CircleDashed />
-                No matching deals
-              </div>
             )}
             {!board && (
               <DataTable

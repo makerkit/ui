@@ -1,5 +1,6 @@
 'use client';
 
+import { SearchX } from 'lucide-react';
 import { useState } from 'react';
 
 import {
@@ -17,6 +18,8 @@ import {
   type SavedView,
   type Write,
 } from '@kit/filters';
+
+import { ScreenEmpty } from './workspace';
 
 type View = SavedView<never>;
 type Preset = [name: string, ...conditions: Condition[]];
@@ -141,10 +144,20 @@ export function useRecordViews<T>(
     tabs
   );
 
+  const reset = () => select(views[0]!);
+
   return {
     rows,
+    empty: (noun: string, clear = reset) => (
+      <ScreenEmpty
+        icon={SearchX}
+        title={'No matching ' + noun}
+        description="Try a different search or clear the filters for this view."
+        action={{ label: 'Show all ' + noun, onClick: clear }}
+      />
+    ),
     toolbar,
     scope: options.scope + ':' + queryKey(query),
-    reset: () => select(views[0]!),
+    reset,
   };
 }

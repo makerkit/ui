@@ -92,19 +92,32 @@ export interface FileManagerProps {
     defaultView?: 'grid' | 'list';
     onWrite?: (request: FileWrite) => Promise<FileResult>;
     onUpload?: FileUpload;
+    renderEmpty?: (state: {
+        query: string;
+        clear: () => void;
+    }) => ReactNode;
     renderPreview?: (file: ManagedFile, version: FileVersion | undefined) => ReactNode;
     translate?: (label: string, count?: number) => string;
     className?: string;
 }
 export declare function FileManager(props: FileManagerProps): import("react").JSX.Element;
 
-import type { Directory, FileEntry, FileIndex } from './model';
+import type { ReactNode } from 'react';
+import type { Directory, FileEntry, FileIndex, ManagedFile, FileVersion } from './model';
 export declare function sizeLabel(bytes: number): string;
 export declare function FileGlyph({ entry, large, }: {
     entry: FileEntry;
     large?: boolean;
 }): import("react").JSX.Element;
-export declare function FileBrowser({ index, translate: t, folder, query, grid, recent, navigate, inspect, }: {
+export declare function FilePreview({ item, version, children, choose, translate: t, }: {
+    choose: (id: string | undefined) => void;
+    translate: (label: string) => string;
+    item: ManagedFile;
+    version: FileVersion | undefined;
+    children: ReactNode;
+}): import("react").JSX.Element;
+export declare function FileBrowser({ empty, index, translate: t, folder, query, grid, recent, navigate, inspect, }: {
+    empty?: () => ReactNode;
     index: FileIndex;
     translate: (label: string, count?: number) => string;
     folder: Directory;
@@ -113,7 +126,7 @@ export declare function FileBrowser({ index, translate: t, folder, query, grid, 
     recent: boolean;
     navigate: (folder: Directory) => void;
     inspect: (entry: FileEntry) => void;
-}): import("react").JSX.Element;
+}): ReactNode;
 
 import { type DragEvent } from 'react';
 import { type Directory, type FileIndex, type FileRef, type FileResult } from './model';

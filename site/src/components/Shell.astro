@@ -8,6 +8,7 @@ interface Props {
   title: string;
   description: string;
   embed?: boolean;
+  screenSlug?: string;
   explorer?: boolean;
 }
 
@@ -22,7 +23,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" class="style-nova" data-embed={embed ? 'true' : undefined}>
+<html lang="en" class="style-nova" data-embed={embed ? 'true' : undefined} data-screen={Astro.props.screenSlug}>
   <head>
     <meta charset="utf-8" />
     <meta name="color-scheme" content="light only" />
@@ -47,12 +48,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
       document.documentElement.classList.toggle('dark', theme === 'dark');
     </script>
-    <script
+    {!(embed && Astro.props.screenSlug) && <script
       is:inline
       defer
       src="https://umami-production-f047.up.railway.app/script.js"
       data-website-id="856bca71-7844-4d71-ae0e-4b577ee7ef31"
-    ></script>
+    ></script>}
   </head>
   <body>
     {!embed && (

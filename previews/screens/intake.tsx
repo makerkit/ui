@@ -11,7 +11,7 @@ import { useState } from 'react';
 
 import { DataTable } from '@kit/data-table';
 import { defineFilters } from '@kit/filters';
-import { SubmissionViewer, type HistoricalResponse } from '@kit/form-review';
+import type { HistoricalResponse } from '@kit/form-review';
 import { FormRenderer } from '@kit/forms';
 import { createPreviewSession, type Definition } from '@kit/forms/model';
 import {
@@ -30,6 +30,8 @@ import {
   type Workflow,
 } from '@kit/workflow-builder';
 
+import { completeDemo } from './demo-completion';
+import { LeadResponse, receivedLabel } from './intake/response';
 import { useRecordViews } from './record-views';
 import { Workspace, useSection, type WorkspaceOptions } from './workspace';
 
@@ -148,7 +150,7 @@ const seed: HistoricalResponse[] = [
   'Westlake',
   'Terrain',
 ].map((company, i) => ({
-  id: 'lead-' + i,
+  id: 'Enquiry ' + (208 - i),
   definition: form,
   revision: '1',
   received: '2027-06-' + (21 - i),
@@ -193,15 +195,19 @@ export default function Intake(props: WorkspaceOptions) {
       : 'Unnamed enquiry';
   }
 
-  function route() {
+  function route(definition: LogicDefinition) {
     try {
-      return compileLogic(rules, { fields, outcomes }, { now: new Date() });
+      return compileLogic(
+        definition,
+        { fields, outcomes },
+        { now: new Date() },
+      );
     } catch {
       return null;
     }
   }
 
-  const decide = route();
+  const decide = route(rules);
 
   const rows = responses.map((r) => ({
     ...r,
@@ -250,7 +256,25 @@ export default function Intake(props: WorkspaceOptions) {
   };
 
   const match = decide?.(sample);
-  const reason = rules.rules.find((rule) => rule.id === match?.ruleId)?.name;
+  const matchedRule = rules.rules.find((rule) => rule.id === match?.ruleId);
+
+  function updateRules(next: LogicDefinition) {
+    edit(next);
+    const evaluate = route(next);
+    if (!evaluate) return;
+
+    const sales = rows.filter(
+      (r) =>
+        evaluate({ seats: r.seats, project: textAnswer(r.answers.project) })
+          .outcome === 'Sales',
+    );
+
+    if (
+      decide &&
+      sales.length !== rows.filter((r) => r.team === 'Sales').length
+    )
+      completeDemo();
+  }
 
   function open(id: string) {
     if (!visible.some((row) => row.id === id)) {
@@ -261,7 +285,11 @@ export default function Intake(props: WorkspaceOptions) {
     select(id);
 
     if (window.matchMedia('(max-width: 1023px)').matches)
-      requestAnimationFrame(() => document.getElementById('response')?.focus());
+      requestAnimationFrame(() => {
+        const target = document.getElementById('response');
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: 'start' });
+      });
 
     nav.go('Enquiries');
   }
@@ -298,7 +326,7 @@ export default function Intake(props: WorkspaceOptions) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-xl font-semibold tracking-tight">{nav.page}</h1>
           {nav.page === 'Enquiries' && (
-            <Button onClick={() => nav.go('New enquiry')}>
+            <Button variant="outline" onClick={() => nav.go('New enquiry')}>
               <FilePlus2 />
               New enquiry
             </Button>
@@ -325,10 +353,20 @@ export default function Intake(props: WorkspaceOptions) {
                 />
               ))}
             </MetricGroup>
-            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_clamp(18rem,30vw,26rem)]">
+            <div
+              className={
+                visible.length
+                  ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_clamp(18rem,30vw,26rem)]'
+                  : 'flex grow flex-col'
+              }
+            >
               <DataTable
                 data={visible}
                 caption="Enquiries"
+                empty={inbox.empty('enquiries', () => {
+                  inbox.reset();
+                  filter('All');
+                })}
                 getRowId={(r) => r.id}
                 pagination={false}
                 toolbar={inbox.toolbar}
@@ -400,9 +438,13 @@ export default function Intake(props: WorkspaceOptions) {
                       </span>
                     ),
                   },
-                  { accessorKey: 'received', header: 'Received' },
+                  {
+                    accessorKey: 'received',
+                    header: 'Received',
+                    cell: ({ row }) => receivedLabel(row.original.received),
+                  },
                 ]}
-                renderStackedRow={(_, row) => (
+                renderStackedRow={(lead, row) => (
                   <div className="grid grid-cols-2 items-center gap-2 text-sm sm:grid-cols-4">
                     {row.cells.map((c) => (
                       <span
@@ -413,55 +455,28 @@ export default function Intake(props: WorkspaceOptions) {
                         {c.id === 'seats' && ' seats'}
                       </span>
                     ))}
+                    <Button
+                      className="col-span-full lg:hidden"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => open(lead.id)}
+                    >
+                      See route
+                    </Button>
                   </div>
                 )}
               />
-              {visible.length > 0 ? (
-                <section
-                  id="response"
-                  tabIndex={-1}
-                  className="bg-card space-y-4 rounded-xl border p-4"
-                >
-                  <h2 className="font-semibold">{company(current)}</h2>
-                  <SubmissionViewer response={current} />
-                  <div className="bg-muted/60 flex items-center gap-3 rounded-lg p-3 text-sm">
-                    <GitBranch size={16} />
-                    <div>
-                      <div className="font-medium">
-                        Proposed route · {current.team}
-                      </div>
-                      <div className="text-muted-foreground text-xs">
-                        {match
-                          ? (reason ?? 'Default route')
-                          : 'Finish the routing rules'}
-                      </div>
-                    </div>
-                  </div>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      select(current.id);
-                      filter('All');
-                      nav.go('Routing rules');
-                    }}
-                  >
-                    Test routing
-                  </Button>
-                </section>
-              ) : (
-                <div className="space-y-3 rounded-xl border p-4 text-sm">
-                  No enquiries match this route.
-                  <Button
-                    variant="outline"
-                    className="block"
-                    onClick={() => {
-                      inbox.reset();
-                      filter('All');
-                    }}
-                  >
-                    Show all enquiries
-                  </Button>
-                </div>
+              {visible.length > 0 && (
+                <LeadResponse
+                  key={current.id}
+                  lead={current}
+                  rule={matchedRule}
+                  test={() => {
+                    select(current.id);
+                    filter('All');
+                    nav.go('Routing rules');
+                  }}
+                />
               )}
             </div>
           </>
@@ -472,7 +487,7 @@ export default function Intake(props: WorkspaceOptions) {
               {...demo}
               submitLabel="Submit enquiry"
               onComplete={() => {
-                const id = crypto.randomUUID();
+                const id = 'Enquiry ' + (201 + responses.length);
 
                 save([
                   {
@@ -519,7 +534,7 @@ export default function Intake(props: WorkspaceOptions) {
               fields={fields}
               outcomes={outcomes}
               value={rules}
-              onChange={edit}
+              onChange={updateRules}
               sample={{ record: sample, clock: { now: new Date() } }}
             />
           </>

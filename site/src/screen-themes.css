@@ -1,0 +1,82 @@
+/* Set tokens on the document so sheets, menus and dialogs share the app theme. */
+[data-screen='email-marketing'] {
+  --primary: light-dark(var(--color-violet-700), var(--color-violet-300));
+}
+
+[data-screen='client-portal'] {
+  --primary: light-dark(var(--color-emerald-800), var(--color-emerald-300));
+}
+
+[data-screen='agentic-workspace'] {
+  --primary: light-dark(var(--color-teal-700), var(--color-teal-300));
+}
+
+[data-screen='pipeline'] {
+  --primary: light-dark(var(--color-indigo-700), var(--color-indigo-300));
+}
+
+[data-screen='clinic'] {
+  --primary: light-dark(var(--color-rose-700), var(--color-rose-300));
+}
+
+[data-screen='booking'] {
+  --primary: light-dark(var(--color-cyan-800), var(--color-cyan-300));
+}
+
+[data-screen='support'] {
+  --primary: light-dark(var(--color-sky-800), var(--color-sky-300));
+}
+
+[data-screen='analytics'] {
+  --primary: light-dark(var(--color-blue-700), var(--color-blue-400));
+}
+
+[data-screen='studio'] {
+  --primary: light-dark(var(--color-orange-800), var(--color-orange-300));
+}
+
+[data-screen='intake'] {
+  --primary: light-dark(var(--color-rose-800), var(--color-rose-300));
+}
+
+[data-screen='budgets'] {
+  --primary: light-dark(var(--color-teal-800), var(--color-teal-300));
+}
+
+[data-screen='neobank'] {
+  --primary: light-dark(var(--color-blue-600), var(--color-blue-300));
+}
+
+[data-screen='accounting'] {
+  --primary: light-dark(var(--color-sky-700), var(--color-sky-300));
+}
+
+[data-screen='account'] {
+  --primary: light-dark(var(--color-purple-700), var(--color-purple-300));
+}
+
+html[data-screen] {
+  --primary-foreground: light-dark(white, var(--color-zinc-950));
+  --ring: var(--primary);
+}
+
+/* Only borrow the hue so vivid accents don't overpower the dark surfaces. */
+@supports (color: oklch(from red l c h)) {
+  html.dark[data-screen] {
+    --background: oklch(from var(--primary) 0.18 0.02 h);
+    --card: oklch(from var(--primary) 0.225 0.019 h);
+    --popover: var(--card);
+    --muted: oklch(from var(--primary) 0.28 0.018 h);
+  }
+}
+
+[data-screen] nav[aria-label='Workspace'] a[aria-current='page'] {
+  background-color: color-mix(in oklab, var(--primary) 10%, transparent);
+  color: var(--primary);
+}
+
+@layer base {
+  [data-screen] :focus-visible {
+    outline-color: var(--ring);
+  }
+}

@@ -5,11 +5,13 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 
 import { Toaster } from '@kit/ui/sonner';
 
+import { trackScreen } from '../demo-analytics';
 import PreviewSpinner from './PreviewSpinner';
 
 type Props = { source: string; index: number; slug: string; embed?: boolean };
@@ -55,10 +57,20 @@ async function load({ source, index, embed }: Props) {
   return { default: View };
 }
 
-export class Boundary extends Component<{ children: ReactNode }> {
+export class Boundary extends Component<{
+  children: ReactNode;
+  embed?: string | undefined;
+}> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  componentDidCatch() {
+    const slug = this.props.embed;
+
+    if (slug && window.parent !== window) {
+      window.parent.postMessage({ type: 'makerkit-ui:error', slug }, '*');
+    }
   }
   render() {
     return this.state.failed ? (
@@ -82,8 +94,58 @@ function Mounted({
   slug: string;
   embed: boolean;
 }) {
+  return (
+    <PreviewBridge slug={embed ? slug : undefined}>
+      <div data-ready={slug}>
+        <View />
+        <Toaster />
+      </div>
+    </PreviewBridge>
+  );
+}
+
+export function PreviewBridge({
+  slug,
+  children,
+}: {
+  slug: string | undefined;
+  children: ReactNode;
+}) {
+  const viewed = useRef(false);
+
   useEffect(() => {
-    if (!embed || window.parent === window) return;
+    if (!slug && document.documentElement.dataset.screen) {
+      const app = document.documentElement.dataset.screen;
+      const input = new AbortController();
+
+      const interact = (event: Event) => {
+        if (!event.isTrusted) return;
+        input.abort();
+        trackScreen('demo-interacted', app);
+      };
+
+      const complete = () => trackScreen('demo-completed', app);
+
+      if (!viewed.current) {
+        viewed.current = true;
+        trackScreen('demo-viewed', app);
+      }
+
+      const main = document.querySelector('main');
+      main?.addEventListener('pointerdown', interact, { signal: input.signal });
+      main?.addEventListener('keydown', interact, { signal: input.signal });
+
+      window.addEventListener('makerkit-ui:completed', complete, {
+        once: true,
+      });
+
+      return () => {
+        input.abort();
+        window.removeEventListener('makerkit-ui:completed', complete);
+      };
+    }
+
+    if (!slug || window.parent === window) return;
     // Only a public story identifier leaves the frame.
     window.parent.postMessage({ type: 'makerkit-ui:ready', slug }, '*');
 
@@ -97,17 +159,57 @@ function Mounted({
       );
     }
 
-    window.addEventListener('message', receive);
-    return () => window.removeEventListener('message', receive);
-  }, [slug, embed]);
+    // Report the first interaction only. No record, input or page data leaves the frame.
+    function interact(event: Event) {
+      if (!event.isTrusted) return;
+      window.parent.postMessage({ type: 'makerkit-ui:interacted', slug }, '*');
+      stop();
+    }
 
-  return (
-    <div data-ready={slug}>
-      <View />
-      <Toaster />
-    </div>
-  );
+    function stop() {
+      window.removeEventListener('pointerdown', interact, true);
+      window.removeEventListener('keydown', interact, true);
+    }
+
+    window.addEventListener('message', receive);
+
+    function complete() {
+      window.parent.postMessage({ type: 'makerkit-ui:completed', slug }, '*');
+    }
+
+    function exitPreview(event: KeyboardEvent) {
+      if (
+        event.key === 'Escape' &&
+        !event.defaultPrevented &&
+        !document.querySelector(
+          '[role="dialog"], [role="menu"], [role="listbox"]',
+        )
+      )
+        window.parent.postMessage({ type: 'makerkit-ui:escape', slug }, '*');
+    }
+
+    if (slug.startsWith('screens/')) {
+      window.addEventListener('keydown', exitPreview);
+
+      window.addEventListener('makerkit-ui:completed', complete, {
+        once: true,
+      });
+
+      window.addEventListener('pointerdown', interact, true);
+      window.addEventListener('keydown', interact, true);
+    }
+
+    return () => {
+      stop();
+      window.removeEventListener('makerkit-ui:completed', complete);
+      window.removeEventListener('keydown', exitPreview);
+      window.removeEventListener('message', receive);
+    };
+  }, [slug]);
+
+  return children;
 }
+
 export default function Canvas(props: Props) {
   const [View] = useState(() => lazy<ComponentType>(() => load(props)));
   const [version, reset] = useState(0);
@@ -120,7 +222,7 @@ export default function Canvas(props: Props) {
   }, []);
 
   return (
-    <Boundary key={version}>
+    <Boundary key={version} embed={props.embed ? props.slug : undefined}>
       <Suspense
         fallback={<PreviewSpinner area={props.embed ? 'screen' : 'preview'} />}
       >

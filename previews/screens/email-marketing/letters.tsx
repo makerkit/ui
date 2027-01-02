@@ -1,6 +1,13 @@
 'use client';
 
-import { ArrowLeft, Copy, Mountain, Send } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChartNoAxesCombined,
+  CircleCheck,
+  Copy,
+  Mountain,
+  Send,
+} from 'lucide-react';
 import { useId, useState } from 'react';
 
 import { RichTextEditor, type EditorDocument } from '@kit/editor';
@@ -60,7 +67,12 @@ export type Campaign = {
   template: Template;
   audience: string;
   date: string;
-  result?: { delivered: number; opened: number; clicked: number };
+  result?: {
+    delivered: number;
+    opened: number;
+    clicked: number;
+    simulated?: boolean;
+  };
 };
 
 export const segments = [
@@ -81,6 +93,42 @@ export function draft(template: Template | undefined, id: string): Campaign {
     audience: segments[0]!,
     date: 'Today',
   };
+}
+
+const titles = [
+  'The quiet side of Lake Como',
+  'Overnight on the north ridge',
+  'Our guide to mountain huts',
+  'Three swimming spots in Tyrol',
+  'A night under the stars',
+  'The trail to Lago di Braies',
+  'A slow weekend in Lucerne',
+  'Cabins for the long weekend',
+  'Early spring in the Alps',
+  'The best lakeside walks',
+  'A pocket guide to stargazing',
+  'Meet the trail makers',
+];
+
+export function campaigns(): Campaign[] {
+  return [
+    draft(templates[0]!, 'next'),
+    ...titles.map((subject, i) => {
+      const delivered = 240 - i * 5;
+      const opened = [148, 122, 134, 101, 116, 91, 89, 108, 82, 91, 65, 74][i]!;
+
+      return {
+        ...draft(templates[2 - (i % 3)]!, 'issue-' + i),
+        subject,
+        date: 'Jun ' + (28 - i * 2),
+        result: {
+          delivered,
+          opened,
+          clicked: Math.round(opened * (0.12 + (i % 4) * 0.045)),
+        },
+      };
+    }),
+  ];
 }
 
 export function Segment({
@@ -252,6 +300,7 @@ export function CampaignEditor({
   patch,
   close,
   duplicate,
+  openExample,
   send,
 }: {
   item: Campaign;
@@ -259,6 +308,7 @@ export function CampaignEditor({
   patch: (changes: Partial<Campaign>) => void;
   close: () => void;
   duplicate: () => void;
+  openExample: () => void;
   send: () => void;
 }) {
   const [review, setReview] = useState(false);
@@ -286,15 +336,35 @@ export function CampaignEditor({
               </p>
               {result ? (
                 <>
-                  <p>
-                    {item.date === 'Today'
-                      ? 'Simulated today'
-                      : 'Sent ' + item.date}{' '}
-                    · {result.opened} opens · {result.clicked} clicks
-                  </p>
-                  <Button variant="outline" onClick={duplicate}>
-                    <Copy /> Duplicate as draft
-                  </Button>
+                  {result.simulated ? (
+                    <>
+                      <div
+                        className="space-y-1 rounded-lg bg-emerald-500/10 p-3 text-emerald-900 dark:text-emerald-200"
+                        role="status"
+                      >
+                        <p className="flex items-center gap-2 font-medium">
+                          <CircleCheck className="size-4" /> Simulation complete
+                        </p>
+                        <p>
+                          No email was sent. See a past campaign for sample
+                          opens and clicks.
+                        </p>
+                      </div>
+                      <Button onClick={openExample}>
+                        <ChartNoAxesCombined /> View sample results
+                      </Button>
+                    </>
+                  ) : (
+                    <p>
+                      Sent {item.date} · {result.opened} opens ·{' '}
+                      {result.clicked} clicks
+                    </p>
+                  )}
+                  <div>
+                    <Button variant="outline" onClick={duplicate}>
+                      <Copy /> Duplicate as draft
+                    </Button>
+                  </div>
                 </>
               ) : (
                 <>
@@ -378,7 +448,7 @@ export function CampaignEditor({
         </div>
         <div className="min-w-0 space-y-2">
           <p className="text-muted-foreground text-sm">
-            {result ? 'Sent email' : 'Email preview'}
+            {result && !result.simulated ? 'Sent email' : 'Email preview'}
           </p>
           <Letter item={item} />
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { GitBranch } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import { DataTable } from '@kit/data-table';
@@ -18,6 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@kit/ui/select';
+
+import { ScreenEmpty } from './workspace';
 
 const clock = { now: new Date('2027-06-14T12:00:00Z'), zone: 'UTC' };
 
@@ -182,6 +185,17 @@ function RulePreview<T extends { id: string }>({
       {test && records.length > 1 && (
         <DataTable
           caption="Rule impact"
+          empty={
+            <ScreenEmpty
+              icon={GitBranch}
+              title="No outcomes changed"
+              description="The draft rules give every record the same outcome as the current rules."
+              action={{
+                label: 'Show all records',
+                onClick: () => filter(false),
+              }}
+            />
+          }
           data={only ? changes : impact}
           getRowId={(row) => row.id}
           layout="auto"
